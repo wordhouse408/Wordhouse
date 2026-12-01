@@ -4,6 +4,7 @@ Every change is saved as its own version (a "commit"). Nothing is ever overwritt
 
 | Version | Date | What changed |
 |---|---|---|
+| 13 | 2026-12-01 | Clear right/wrong everywhere: right answers say so and move on; wrong answers show the right answer, why, and what you chose, then Continue (games, lessons, level checks). New "Choose the right word" lesson and how-they-differ tables (strength, tone, when to use, example) for 25 groups of close words like hard / challenging / tough |
 | 12 | 2026-12-01 | Harder words and thousands more: 4,960 words (everyday words removed), Learn 5 new words, games mix due, today's and yesterday's words, missed words repeat until right, fast right answers push a word out 7 days, then 1, 3, 6, 12 months; answer-then-learn card with praise, examples and how synonyms differ; daily goal summary |
 | 11 | 2026-12-01 | Grammar course from zero: 33 steps in 5 levels (Basic, Elementary, Intermediate, Upper intermediate, Advanced), level check at the start to skip ahead, steps unlock in order, pass a game (14/20) to complete a step or test out |
 | 10 | 2026-12-01 | My estate: one big map with 9 places (study, library, music room, living room, kitchen, bedroom, tennis court, garden, pool). Each skill builds its own place through 5 goals with stars, coins and a celebration; place opens for furniture at goal 3; 24 new items |

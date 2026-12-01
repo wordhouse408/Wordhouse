@@ -215,14 +215,21 @@ a.btn{display:inline-block;text-decoration:none;margin:4px 0 8px}
 @media (max-width:420px){.estate{gap:6px;padding:8px}.plot b{font-size:.74rem}}
 .stage.locked{opacity:.6}.stage.next{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}.stepn{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:50%;background:var(--surface-2);font-size:.8rem;margin-right:2px}.stepn.ok{background:var(--good-bg);color:var(--good)}
 .why{background:var(--surface-2);border-radius:12px;padding:8px 12px;margin:8px 0 0;line-height:1.45}
-.fb{margin-top:12px;border-radius:18px;padding:14px;background:var(--surface);border:2px solid var(--line);animation:fadein .2s}
-.fb.good{border-color:var(--good)}.fb.bad{border-color:#e8873a}
-.fbhead{font-weight:900;font-size:1.15rem;margin-bottom:6px}.fb.good .fbhead{color:var(--good)}.fbstreak{font-size:.85rem;color:#e8873a;margin-left:6px}
+.afb{margin-top:12px;border-radius:18px;padding:14px;background:var(--surface);border:2px solid var(--line);animation:fadein .2s}
+.afb.good{border-color:var(--good)}.afb.bad{border-color:#e8873a}
+.fbhead{font-weight:900;font-size:1.15rem;margin-bottom:6px}.afb.good .fbhead{color:var(--good)}.fbstreak{font-size:.85rem;color:#e8873a;margin-left:6px}
 .fbword{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.fbword b{font-size:1.2rem}.fbword i{color:var(--muted)}
-.fb .ex{font-style:italic;margin:4px 0}.fbsyn{background:var(--surface-2);border-radius:12px;padding:8px 12px;margin:8px 0}.fbsyn p{margin:4px 0}
-.fb .say{border:0;background:var(--surface-2);border-radius:99px;padding:2px 8px;cursor:pointer}
+.afb .ex{font-style:italic;margin:4px 0}.fbsyn{background:var(--surface-2);border-radius:12px;padding:8px 12px;margin:8px 0}.fbsyn p{margin:4px 0}
+.afb .say{border:0;background:var(--surface-2);border-radius:99px;padding:2px 8px;cursor:pointer}
 .btn.big{width:100%;margin-top:10px;padding:14px;font-size:1.05rem}
 .dsum{margin:8px auto;max-width:420px}.mlv{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.mlv span{background:var(--surface-2);border-radius:10px;padding:4px 8px;font-size:.8rem;display:flex;flex-direction:column;align-items:center}
+.verdict{margin-top:12px;border-radius:16px;padding:12px 14px;border:2px solid var(--line);background:var(--surface);animation:fadein .15s}
+.verdict.good{border-color:var(--good);background:var(--good-bg);cursor:pointer}.verdict.bad{border-color:#e8873a}
+.vhead{font-weight:900;font-size:1.08rem}.verdict.good .vhead{color:var(--good)}.verdict p{margin:6px 0}.wn{color:var(--muted)}
+.nt{background:var(--surface-2);border-radius:14px;padding:10px 12px;margin:10px 0}.ntr{padding:6px 0;border-top:1px solid var(--line)}.ntr:first-of-type{border-top:0}
+.ntr.hl{background:var(--surface);border-radius:10px;padding:6px 8px;box-shadow:0 0 0 2px var(--accent) inset}
+.ntw{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.nts{color:#e8873a;letter-spacing:1px;font-size:.8rem}.ntt{font-size:.75rem;background:var(--surface);border-radius:99px;padding:1px 8px;color:var(--muted)}
+.ntr p{margin:2px 0}.ntr .ex{font-style:italic;color:var(--muted)}
 .rooms{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .rooms button{border:2px solid var(--line);background:var(--surface);padding:6px 14px;border-radius:99px;font-weight:800;font-size:.9rem}
 .rooms button[aria-selected="true"]{border-color:var(--accent);color:var(--accent)}
@@ -270,7 +277,7 @@ a.btn{display:inline-block;text-decoration:none;margin:4px 0 8px}
 </div>
 <div class="toast" id="toast" hidden></div>
 
-<script src="words-pool-beginner.js"></script><script src="words-pool-intermediate.js"></script><script src="words-pool-advanced.js"></script><script src="words-intermediate.js"></script><script src="words-advanced.js"></script><script src="topics-grammar.js"></script><script src="topics-grammar-2.js"></script>
+<script src="words-pool-beginner.js"></script><script src="words-pool-intermediate.js"></script><script src="words-pool-advanced.js"></script><script src="words-intermediate.js"></script><script src="words-advanced.js"></script><script src="nuance.js"></script><script src="topics-grammar.js"></script><script src="topics-grammar-2.js"></script>
 <script>
 // ---------- content ----------
 const VOCAB = [
@@ -673,6 +680,13 @@ const SECS=()=>window.SECTIONS||{};
 const topicQ=(t,q)=>({prompt:esc(q.p||"Which sentence is correct?"),sub:t.title,opts:shuffle([q.a,...q.w]),ans:q.a,why:esc(q.y)});
 const topicQs=(sec,ids)=>(SECS()[sec]?SECS()[sec].topics:[]).filter(t=>!ids||ids.includes(t.id)).flatMap(t=>t.qs.map(q=>[t,q]));
 function buildTopic(sec,ids,n){ const bank=topicQs(sec,ids); return bank.length?take(bank,n).map(([t,q])=>topicQ(t,q)):[]; }
+// Close words: how they differ (nuance.js). NSET maps a word to its set.
+const NSETS=window.NUANCE||[]; const NSET={}; NSETS.forEach(S=>S.words.forEach(r=>{ if(!NSET[r[0]]) NSET[r[0]]=S; }));
+const STRENGTH=n=>"●".repeat(n)+"○".repeat(5-n);
+function nuanceTable(S,hl){ return `<div class="nt"><span class="eyebrow">Words for “${esc(S.idea)}”, and when to use each</span>${S.words.map(([w,st,tone,when,ex])=>`<div class="ntr ${w===hl?"hl":""}"><div class="ntw"><b>${esc(w)}</b><span class="nts" title="strength ${st} of 5">${STRENGTH(st)}</span><span class="ntt">${esc(tone)}</span></div><p>${esc(when)}</p><p class="ex">“${esc(ex)}”</p></div>`).join("")}</div>`; }
+function buildNuance(n=5){ const bank=NSETS.flatMap(S=>S.picks.map(pk=>[S,pk])); if(!bank.length) return [];
+  return take(bank,n).map(([S,[sit,right,why]])=>{ const others=shuffle(S.words.map(r=>r[0]).filter(w=>w!==right)).slice(0,3);
+    return {prompt:esc(sit),sub:"Choose the best word for this situation.",opts:shuffle([right,...others]),ans:right,why:esc(why)+nuanceTable(S,right)}; }); }
 function buildGrammar(n=5){ const g=buildTopic("grammar",null,n); if(g.length) return g; return buildGrammarOld(n); }
 function buildGrammarOld(n=5){
   return take(GRAMMAR,n).map(([s,opts,ans,why])=>({
@@ -729,6 +743,7 @@ const LESSONS={
   talk:{group:"conf",tag:"Everyday phrases",title:"Small talk",desc:"What to say when you meet people, say thanks, ask again or end a chat.",build:buildSmallTalk,icon:"💬"},
   role:{group:"conf",tag:"Role-play",title:"Real-life situations",desc:"Practise a full conversation: café, job interview, airport or phone call.",build:buildRoleplay,icon:"🎭"},
   speak:{group:"conf",tag:"Speaking practice",title:"Say it out loud",desc:"Hear a useful sentence, say it into the microphone and see how close you were.",build:buildSpeak,icon:"🎤"},
+  nuance:{group:"found",tag:"Right word",title:"Choose the right word",desc:"Hard or challenging? Big or vast? Learn which close word fits each situation, and why.",build:buildNuance,icon:"🎯"},
   grammar:{group:"found",tag:"English grammar",title:"Grammar by topic",desc:"Tenses, questions, articles and more. Learn each topic in a minute, then play its game.",build:buildGrammar,icon:"Aa",sec:"grammar"},
   vocab:{group:"found",tag:"Vocabulary",title:"Learn & play words",desc:"A level test, then word stories, synonyms, examples and real speech, plus the Word Rush game.",build:buildVocab,icon:"📖"},
   us:{group:"sound",tag:"American accent",title:"Listen like an American",desc:"Hear words in an American voice, pick what you heard and learn how Americans say it.",build:n=>buildOneAccent("en-US",n),icon:"🇺🇸"},
@@ -836,7 +851,10 @@ function renderVocab(){
     v.innerHTML=`<div class="quiz"><div class="qhead"><span>Level test · ${vs.i+1} of ${vs.qs.length}</span></div>
       <div class="prompt">What does <b>${esc(q[1])}</b> mean?</div><p class="sub">Not sure? Choose "I don't know". That's useful too.</p>
       <div class="opts">${shuffle(q[2]).map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join("")}<button class="opt" data-o="">I don't know</button></div></div>`;
-    document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{ if(b.dataset.o===q[3]) vs.right[q[0]]++; vs.i++; renderVocab(); });
+    v.querySelector(".quiz").insertAdjacentHTML("beforeend",`<div id="pfb" hidden></div>`);
+    document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{ if(vs.plock) return; vs.plock=true; const ok=b.dataset.o===q[3]; if(ok) vs.right[q[0]]++;
+      document.querySelectorAll(".opt").forEach(x=>{x.disabled=true; if(x.dataset.o===q[3])x.classList.add("ok"); else if(x===b&&b.dataset.o)x.classList.add("no");});
+      verdict($("pfb"),ok,q[3],`<b>${esc(q[1])}</b> means “${esc(q[3])}”.`,"",()=>{vs.plock=false;vs.i++;renderVocab();}); });
     return;
   }
   if(vs.screen==="hub"){
@@ -881,7 +899,7 @@ function renderVocab(){
     const body={
       meaning:`<p class="big-def">${esc(W.mean)}</p>`,
       origin:W.origin?`<p>${esc(W.origin)}</p><p class="from">📍 ${esc(W.from)}</p>`:"",
-      syn:`<ul class="syn">${W.syn.map(([s,d])=>`<li><b>${esc(s)}</b><span>${esc(d)}</span></li>`).join("")}</ul><p class="from">Similar words are close, not identical. The note says when to use each one.</p>`,
+      syn:`${NSET[W.w]?nuanceTable(NSET[W.w],W.w):""}<ul class="syn">${W.syn.map(([s,d])=>`<li><b>${esc(s)}</b><span>${esc(d)}</span></li>`).join("")}</ul><p class="from">Similar words are close, not identical. The note says when to use each one.</p>`,
       ex:`<ul class="exs">${ex.map(s=>`<li><span>${esc(s).replace(new RegExp("\\b("+W.w+")","i"),"<b>$1</b>")}</span><button class="icon" data-say="${esc(s)}" aria-label="Hear this sentence">🔊</button></li>`).join("")}</ul><p class="from">${accName} examples. Change your accent from the Vocabulary page.</p>`,
       real:`<div class="ygload" id="ygload" hidden><div class="spin"></div>Loading real people…</div><div id="ygbox" hidden><div id="ygw"></div>
         <div class="ygctl"><span id="ygstatus" class="from">Finding people who say “${esc(W.w)}”…</span>
@@ -986,9 +1004,11 @@ function gameQuestion(pool,all){
   const W=pool[Math.floor(Math.random()*pool.length)];
   const others=n=>shuffle(all.filter(x=>x.w!==W.w)).slice(0,n);
   const type=Math.floor(Math.random()*3); const why=`<b>${esc(W.w)}</b> (${esc(W.pos)}): ${esc(W.mean)}`;
-  if(type===0) return {p:`Which word means <i>${esc(W.mean)}</i>?`,opts:shuffle([W.w,...others(3).map(x=>x.w)]),ans:W.w,why};
-  if(type===1){ const [s,d]=W.syn[0]; return {p:`Which word is closest in meaning to <b>${esc(W.w)}</b>?`,opts:shuffle([s,...others(3).map(x=>x.syn[0][0])]),ans:s,why:`${why}<br><b>${esc(s)}</b>: ${esc(d)}`}; }
-  return {p:`What does <b>${esc(W.w)}</b> mean?`,opts:shuffle([W.mean,...others(3).map(x=>x.mean)]),ans:W.mean,why};
+  const o3=others(3), whose={};
+  if(type===0){ o3.forEach(x=>whose[x.w]=`<b>${esc(x.w)}</b> means: ${esc(x.mean)}`); return {p:`Which word means <i>${esc(W.mean)}</i>?`,opts:shuffle([W.w,...o3.map(x=>x.w)]),ans:W.w,why,whose}; }
+  if(type===1){ const [s,d]=W.syn[0]; o3.forEach(x=>whose[x.syn[0][0]]=`<b>${esc(x.syn[0][0])}</b> is close to <b>${esc(x.w)}</b> instead (${esc(x.mean)}).`); return {p:`Which word is closest in meaning to <b>${esc(W.w)}</b>?`,opts:shuffle([s,...o3.map(x=>x.syn[0][0])]),ans:s,why:`${why}<br><b>${esc(s)}</b>: ${esc(d)}`,whose}; }
+  o3.forEach(x=>whose[x.mean]=`That meaning belongs to <b>${esc(x.w)}</b>.`);
+  return {p:`What does <b>${esc(W.w)}</b> mean?`,opts:shuffle([W.mean,...o3.map(x=>x.mean)]),ans:W.mean,why,whose};
 }
 let gameTimer=null;
 // si = stage index, or -1 for a mixed game over every word up to level l. 20 questions, a new mix every game.
@@ -1027,7 +1047,7 @@ function renderGame(){
   const q=vs.q; vs.t0=Date.now();
   v.innerHTML=`<div class="quiz game"><div class="ghud"><span>Word Rush · ${vs.n+1}/${gameLen()}</span><span>Score <b>${vs.score}</b></span><span class="streak ${vs.streak>=3?"hot":""}">🔥 ${vs.streak}</span></div><div class="pbar"><i style="width:${vs.n/gameLen()*100}%"></i></div>
     <div class="prompt">${q.p}</div><div class="opts">${q.opts.map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div>
-    <div class="fb" id="fb" hidden></div>
+    <div class="afb" id="fb" hidden></div>
     <p class="from">Right answer: 5 coins. Three in a row: double coins. Missed words come back until you get them.</p>
     <div class="qfoot" id="gfoot"><button class="btn ghost" id="stop">Stop game</button><button class="reset" id="gskip">Skip</button></div></div>`;
   $("gskip").onclick=()=>{ if(vs.lock) return; vs.n++; if(vs.n>=gameLen()) return endGame(); vs.q=gameQuestion([vs.targets[vs.n]],vs.all); renderGame(); };
@@ -1038,16 +1058,16 @@ function renderGame(){
     if(ok){vs.score++;vs.streak++;vs.coins+=vs.streak>=3?10:5;gain("vocab",true)}else{ vs.streak=0; if(vs.miss<5){ vs.miss++; vs.targets.splice(Math.min(vs.n+3,vs.targets.length),0,T); } }
     vs.right=(vs.right||0)+(ok?1:0); state.dayRight=state.dayRight&&state.dayRight.d===today()?state.dayRight:{d:today(),n:0}; if(ok) state.dayRight.n++;
     // Answer, then learn: praise (or a gentle "not quite"), the word's card in short, the synonym note, and one big Continue button.
-    const PRAISE=["Correct!","Awesome!","Great job!","Excellent!","Spot on!","Nailed it!","Brilliant!"];
     const ex=(T[pref()]||[]).slice(0,2), sy=(T.syn||[]).slice(0,3);
-    const fb=$("fb"); fb.className="fb "+(ok?"good":"bad");
-    fb.innerHTML=`<div class="fbhead">${ok?"🎉 "+PRAISE[Math.floor(Math.random()*PRAISE.length)]:"💡 Not quite. It's <b>"+esc(q.ans)+"</b>"}${ok&&vs.streak>=3?` <span class="fbstreak">🔥 ${vs.streak} in a row</span>`:""}</div>
+    const fb=$("fb"); fb.className="afb "+(ok?"good":"bad");
+    const cur=vs; const go=()=>{ cur.lock=false; if(vs!==cur||vs.over) return; vs.n++; if(vs.n>=gameLen()) return endGame(); vs.q=gameQuestion([vs.targets[vs.n]],vs.all); renderGame(); };
+    if(ok){ fb.innerHTML=`<div class="fbhead">🎉 ${PRAISE[Math.floor(Math.random()*PRAISE.length)]}${vs.streak>=3?` <span class="fbstreak">🔥 ${vs.streak} in a row</span>`:""}</div>`; fb.hidden=false; const t=setTimeout(go,900); fb.onclick=()=>{clearTimeout(t);go();}; return; }
+    fb.innerHTML=`<div class="fbhead">✗ Not quite. The right answer is <b>${esc(q.ans)}</b></div>${q.whose&&q.whose[b.dataset.o]?`<p class="wn">You chose “${esc(b.dataset.o)}”: ${q.whose[b.dataset.o]}</p>`:""}<p class="eyebrow" style="margin:8px 0 2px">Why: learn the word</p>
       <div class="fbword"><b>${esc(T.w)}</b> <i>${esc(T.pos)}</i> <button class="say" id="fbsay" aria-label="Listen">🔊</button> ${meter(wsOf(T.w).m)}</div>
       <p>${esc(T.mean)}</p>${ex.map(e=>`<p class="ex">“${esc(e)}”</p>`).join("")}
-      ${sy.length?`<div class="fbsyn"><span class="eyebrow">Similar words, and how they differ</span>${sy.map(([w2,d])=>`<p><b>${esc(w2)}</b>: ${esc(d)}</p>`).join("")}</div>`:""}
+      ${NSET[T.w]?nuanceTable(NSET[T.w],T.w):""}${sy.length&&!NSET[T.w]?`<div class="fbsyn"><span class="eyebrow">Similar words, and how they differ</span>${sy.map(([w2,d])=>`<p><b>${esc(w2)}</b>: ${esc(d)}</p>`).join("")}</div>`:""}
       <button class="btn big" id="cont">Continue</button>`;
     fb.hidden=false; $("gfoot").hidden=true; $("fbsay").onclick=()=>speak(T.w,pref()==="uk"?"en-GB":"en-US");
-    const cur=vs; const go=()=>{ cur.lock=false; if(vs!==cur||vs.over) return; vs.n++; if(vs.n>=gameLen()) return endGame(); vs.q=gameQuestion([vs.targets[vs.n]],vs.all); renderGame(); };
     $("cont").onclick=go; $("cont").focus({preventScroll:true}); fb.scrollIntoView({behavior:"smooth",block:"nearest"});
   });
   $("stop").onclick=()=>{ if(!vs.n){ goBack(); return; } endGame(); };
@@ -1082,7 +1102,10 @@ function renderTopics(){
     v.innerHTML=`<div class="quiz"><div class="qhead"><span>Level check · ${ts.i+1} of ${ts.qs.length}</span></div><div class="prompt">${q.prompt}</div>
       <div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-pi="${i}">${esc(o)}</button>`).join("")}</div>
       <div class="qfoot"><button class="reset" id="tskip">I don't know</button></div></div>`;
-    v.querySelectorAll("[data-pi]").forEach(b=>b.onclick=()=>{ if(q.opts[+b.dataset.pi]===q.ans) ts.right[q.lv]++; ts.i++; render(); });
+    v.querySelector(".quiz").insertAdjacentHTML("beforeend",`<div id="pfb" hidden></div>`);
+    v.querySelectorAll("[data-pi]").forEach(b=>b.onclick=()=>{ if(ts.plock) return; ts.plock=true; const ok=q.opts[+b.dataset.pi]===q.ans; if(ok) ts.right[q.lv]++;
+      v.querySelectorAll("[data-pi]").forEach(x=>{x.disabled=true; if(q.opts[+x.dataset.pi]===q.ans)x.classList.add("ok"); else if(x===b)x.classList.add("no");});
+      verdict($("pfb"),ok,q.ans,q.why,"",()=>{ts.plock=false;ts.i++;render();}); });
     $("tskip").onclick=()=>{ts.i++;render()};
     return;
   }
@@ -1263,6 +1286,16 @@ function finishSpeak(ok,msg){
   save(); renderBar(); document.querySelectorAll(".dots i")[quiz.i].className=ok?"ok":"no";
 }
 
+// Right: say so and move on quickly. Wrong: show the right answer, why it's right, and what the chosen one means. Then Continue.
+const PRAISE=["Correct!","Awesome!","Great job!","Excellent!","Spot on!","Nailed it!","Brilliant!"];
+function verdict(box,ok,ans,why,wrongNote,next,extra=""){
+  box.innerHTML=`<div class="verdict ${ok?"good":"bad"}"><div class="vhead">${ok?"✓ "+PRAISE[Math.floor(Math.random()*PRAISE.length)]:"✗ Not quite. The right answer is <b>"+esc(ans)+"</b>"}</div>
+    ${ok?"":`${why?`<p><b>Why:</b> ${why}</p>`:""}${wrongNote?`<p class="wn">${wrongNote}</p>`:""}`}${extra}
+    ${ok?"":`<button class="btn big" id="vcont">Continue</button>`}</div>`;
+  box.hidden=false;
+  if(ok){ const t=setTimeout(next,900); box.onclick=()=>{clearTimeout(t);next();}; }
+  else { const c=box.querySelector("#vcont"); c.onclick=next; c.focus({preventScroll:true}); box.scrollIntoView({behavior:"smooth",block:"nearest"}); }
+}
 function answer(btn){
   if(quiz.answered) return; quiz.answered=true;
   const q=quiz.qs[quiz.i], ok=btn.dataset.o===q.ans;
@@ -1273,7 +1306,8 @@ function answer(btn){
     document.querySelectorAll(".opt").forEach(b=>{b.disabled=true; if(b.dataset.o===q.ans)b.classList.add("ok"); else if(b===btn)b.classList.add("no");});
     if(lvl(state.xp)>before){ const r=ROOMS.find(r=>r.unlock===lvl(state.xp)); toast(`Level ${lvl(state.xp)}!${r?" The "+r.name.toLowerCase()+" is open.":""}`); }
     save(); renderBar();
-    const cur=quiz, at=quiz.i; setTimeout(()=>{ if(quiz===cur&&quiz.i===at){ quiz.i++; quiz.answered=false; render(); } }, ok?450:1100);
+    const cur=quiz, at=quiz.i; const go=()=>{ if(quiz===cur&&quiz.i===at){ quiz.i++; quiz.answered=false; render(); } };
+    verdict($("fb"),ok,q.ans,q.why||"",ok?"":`You chose “${esc(btn.dataset.o)}”.`,go);
     return;
   }
   quiz.marks[quiz.i]=ok; if(ok){quiz.score++;state.correct++;state.coins+=10;state.xp+=10;gain(quiz.kind,false);}
@@ -1281,9 +1315,10 @@ function answer(btn){
   document.querySelectorAll(".opt").forEach(b=>{b.disabled=true; if(b.dataset.o===q.ans)b.classList.add("ok"); else if(b===btn)b.classList.add("no");});
   let extra="";
   if(q.compare){ extra=`<div class="listen" style="margin:10px 0 0"><button id="cmpUS">🔊 Hear American</button><button id="cmpUK">🔊 Hear British</button></div>`; }
-  $("fb").innerHTML=`<div class="fb ${ok?"ok":"no"}"><strong>${ok?"Correct! +10 coins":"Not quite"}</strong>${q.why}${extra}</div>`;
-  if(q.compare){ $("cmpUS").onclick=()=>speak(q.compare,"en-US"); $("cmpUK").onclick=()=>speak(q.compare,"en-GB"); }
-  $("next").hidden=false; $("next").textContent=quiz.i===quiz.qs.length-1?"See results":"Next"; $("next").focus();
+  const cur=quiz, at=quiz.i; const go=()=>{ if(quiz===cur&&quiz.i===at){ quiz.i++; quiz.answered=false; render(); } };
+  if(ok&&q.compare){ $("fb").innerHTML=`<div class="verdict good"><div class="vhead">✓ Correct! +10 coins</div>${extra}</div>`; $("next").hidden=false; $("next").textContent=quiz.i===quiz.qs.length-1?"See results":"Next"; }
+  else verdict($("fb"),ok,q.ans,q.why||"",ok?"":`You chose “${esc(btn.dataset.o)}”.`,go,ok?"":extra);
+  if(q.compare){ const u=$("cmpUS"),k=$("cmpUK"); if(u) u.onclick=e=>{e.stopPropagation();speak(q.compare,"en-US")}; if(k) k.onclick=e=>{e.stopPropagation();speak(q.compare,"en-GB")}; }
   if(lvl(state.xp)>lvBefore){ const r=ROOMS.find(r=>r.unlock===lvl(state.xp)); toast(`Level ${lvl(state.xp)}!${r?" The "+r.name.toLowerCase()+" is open.":""}`); }
   save(); renderBar();
   document.querySelectorAll(".dots i")[quiz.i].className=ok?"ok":"no";
@@ -1328,7 +1363,7 @@ const PLACES=[
   {id:"garden",name:"Garden",skill:"Words learned",icon:"🌻",unit:"words learned or checked off",need:[3,10,25,50,100],out:1,wall:"#bfe3f7",floor:"#7cbf62",derive:s=>Object.keys(s.vl||{}).length,go:()=>openVocab()},
   {id:"pool",name:"Pool",skill:"Mastery",icon:"🏊",unit:"words mastered",need:[1,3,10,25,50],out:1,wall:"#bfe3f7",floor:"#e9e2cf",derive:s=>Object.values(s.ws||{}).filter(r=>r.m>=5).length,go:()=>openVocab()},
 ];
-const placeOf=kind=>{ if(!kind) return null; if(kind==="grammar"||kind.startsWith("t_grammar")) return "study"; if(kind==="vocab"||kind==="review") return "library";
+const placeOf=kind=>{ if(!kind) return null; if(kind==="grammar"||kind.startsWith("t_grammar")) return "study"; if(kind==="vocab"||kind==="review"||kind==="nuance") return "library";
   if(["us","uk","accent"].includes(kind)) return "music"; if(["talk","role","speak"].includes(kind)) return "living"; return null; };
 // Called for every right answer. kind = lesson kind, play = true in Play games.
 function gain(kind,play){ state.sk=state.sk||{}; const p=placeOf(kind); if(p) state.sk[p]=(state.sk[p]||0)+1; if(play) state.sk.court=(state.sk.court||0)+1; }
