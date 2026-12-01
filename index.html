@@ -212,6 +212,7 @@ a.btn{display:inline-block;text-decoration:none;margin:4px 0 8px}
 @keyframes fadein{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){.burst{display:none}.gpath li.now .node,.cstars span.on,.cbox{animation:none}}
 @media (max-width:420px){.estate{gap:6px;padding:8px}.plot b{font-size:.74rem}}
+.stage.locked{opacity:.6}.stage.next{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}.stepn{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:50%;background:var(--surface-2);font-size:.8rem;margin-right:2px}.stepn.ok{background:var(--good-bg);color:var(--good)}
 .rooms{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .rooms button{border:2px solid var(--line);background:var(--surface);padding:6px 14px;border-radius:99px;font-weight:800;font-size:.9rem}
 .rooms button[aria-selected="true"]{border-color:var(--accent);color:var(--accent)}
@@ -259,7 +260,7 @@ a.btn{display:inline-block;text-decoration:none;margin:4px 0 8px}
 </div>
 <div class="toast" id="toast" hidden></div>
 
-<script src="words-beginner.js"></script><script src="words-intermediate.js"></script><script src="words-advanced.js"></script><script src="topics-grammar.js"></script>
+<script src="words-beginner.js"></script><script src="words-intermediate.js"></script><script src="words-advanced.js"></script><script src="topics-grammar.js"></script><script src="topics-grammar-2.js"></script>
 <script>
 // ---------- content ----------
 const VOCAB = [
@@ -1022,15 +1023,46 @@ Object.entries(SECS()).forEach(([sec,S])=>S.topics.forEach(t=>{ LESSONS["t_"+sec
 function openTopics(sec,id){ quiz=null; ts=id?{sec,screen:"learn",id}:{sec,screen:"list"}; render(); window.scrollTo(0,0); }
 function renderTopics(){
   const S=SECS()[ts.sec], v=$("view"); const tp=state.tp||(state.tp={});
+  state.tplace=state.tplace||{};
+  if(ts.screen==="list"&&!state.tplace[ts.sec]&&S.units){
+    v.innerHTML=`<div class="quiz"><span class="eyebrow" style="color:var(--accent)">${esc(S.title)}</span><h2>Where should you start?</h2>
+      <p class="sub">The course has ${S.units.length} levels: ${S.units.map(u=>esc(u[0])).join(", ")}. Take a short level check (${S.units.length*2} questions), and the levels you already know are marked done, so you can skip ahead.</p>
+      <div class="qfoot" style="justify-content:center"><button class="btn ghost" id="tzero">Start from the beginning</button><button class="btn" id="tcheck">Check my level</button></div></div>`;
+    $("tzero").onclick=()=>{state.tplace[ts.sec]="zero";save();render()};
+    $("tcheck").onclick=()=>{ const qs=S.units.flatMap(([un,ids],li)=>take(ids.flatMap(id=>{const t=S.topics.find(x=>x.id===id);return t?t.qs.map(q=>[t,q]):[]}),2).map(([t,q])=>Object.assign(topicQ(t,q),{lv:li})));
+      ts={sec:ts.sec,screen:"place",qs,i:0,right:S.units.map(()=>0)}; render(); };
+    return;
+  }
+  if(ts.screen==="place"){
+    const q=ts.qs[ts.i];
+    if(!q){ let pass=0; while(pass<S.units.length&&ts.right[pass]>=2) pass++;
+      state.tdone=state.tdone||{}; S.units.slice(0,pass).forEach(([,ids])=>ids.forEach(id=>state.tdone["t_"+ts.sec+"_"+id]=1)); state.tplace[ts.sec]=pass+1; save();
+      v.innerHTML=`<div class="quiz result"><span class="eyebrow" style="color:var(--accent)">Level check</span><h2>${pass>=S.units.length?"You know it all!":`Start at Level ${pass+1}: ${esc(S.units[pass][0])}`}</h2>
+        <p class="sub">${pass?`Levels 1 to ${pass} are marked done. You can still open them any time.`:"Starting from the first step is the best way in. It goes fast!"}</p>
+        <div class="qfoot" style="justify-content:center"><button class="btn" id="tgo">See the course</button></div></div>`;
+      $("tgo").onclick=()=>{ts={sec:ts.sec,screen:"list"};render();window.scrollTo(0,0)}; return; }
+    v.innerHTML=`<div class="quiz"><div class="qhead"><span>Level check · ${ts.i+1} of ${ts.qs.length}</span></div><div class="prompt">${q.prompt}</div>
+      <div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-pi="${i}">${esc(o)}</button>`).join("")}</div>
+      <div class="qfoot"><button class="reset" id="tskip">I don't know</button></div></div>`;
+    v.querySelectorAll("[data-pi]").forEach(b=>b.onclick=()=>{ if(q.opts[+b.dataset.pi]===q.ans) ts.right[q.lv]++; ts.i++; render(); });
+    $("tskip").onclick=()=>{ts.i++;render()};
+    return;
+  }
   if(ts.screen==="list"){
-    const lv={Beginner:1,Intermediate:2,Advanced:3};
+    const td=state.tdone||{}; const units=S.units||[["All topics",S.topics.map(t=>t.id)]];
+    const order=units.flatMap(u=>u[1]); let step=0, prevDone=true, nextId=order.find(id=>!td["t_"+ts.sec+"_"+id]);
+    const doneN=order.filter(id=>td["t_"+ts.sec+"_"+id]).length;
     v.innerHTML=`<div class="sec-title"><div><span class="eyebrow" style="color:var(--accent)">Foundations</span><h2>${esc(S.title)}</h2></div><p class="sub">${esc(S.desc)}</p></div>
-      <div class="qfoot" style="justify-content:flex-start;margin:0 0 10px"><button class="btn play" id="tmix">▶ Play a mixed game · 20 questions</button></div>
-      ${S.topics.slice().sort((a,b)=>lv[a.level]-lv[b.level]).map(t=>{const k="t_"+ts.sec+"_"+t.id, best=state.vbest["g_"+k]||0, seen=tp[k];
-        return `<div class="stage"><div class="st-info"><b>${t.icon} ${esc(t.title)}</b><span>${esc(t.intro)}</span>
-        <span class="st-prog">${t.level}${seen?" · learned ✓":""}${best?` · best game ${best}/20`:""}</span></div>
-        <div class="st-btns"><button class="btn small" data-tl="${t.id}">Learn</button><button class="btn small play" data-tp="${t.id}">Play</button></div></div>`}).join("")}
-      <div class="qfoot"><button class="btn ghost" id="tback">Back to all skills</button></div>`;
+      <div class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="${order.length}" aria-valuenow="${doneN}"><i style="width:${doneN/order.length*100}%"></i></div>
+      <p class="sub">${doneN} of ${order.length} steps done. Pass a step's game (14 out of 20) to complete it. Already know it? Play to test out.</p>
+      <div class="qfoot" style="justify-content:flex-start;margin:0 0 10px">${nextId?`<button class="btn" data-tl="${nextId}">▶ Continue: ${esc(S.topics.find(t=>t.id===nextId).title)}</button>`:""}<button class="btn ghost" id="tmix">Mixed game · 20</button></div>
+      ${units.map(([un,ids],ui)=>`<section class="group"><div class="ghead"><span class="step">Level ${ui+1}</span><h3>${esc(un)}</h3></div>
+      ${ids.map(id=>{const t=S.topics.find(x=>x.id===id); if(!t) return ""; step++; const k="t_"+ts.sec+"_"+t.id, best=state.vbest["g_"+k]||0, done=!!td[k], open=done||prevDone||tp[k]; prevDone=done;
+        return `<div class="stage ${open?"":"locked"} ${id===nextId?"next":""}"><div class="st-info"><b><span class="stepn ${done?"ok":""}">${done?"✓":step}</span> ${t.icon} ${esc(t.title)}</b><span>${esc(t.intro)}</span>
+        <span class="st-prog">${t.level}${done?" · done ✓":id===nextId?" · up next":open?"":" · 🔒 finish the step before"}${best?` · best ${best}/20`:""}</span></div>
+        <div class="st-btns"><button class="btn small" data-tl="${t.id}" ${open?"":"disabled"}>Learn</button><button class="btn small play" data-tp="${t.id}">${open?"Play":"Test out"}</button></div></div>`}).join("")}</section>`).join("")}
+      <div class="qfoot"><button class="btn ghost" id="tretest">Check my level again</button><button class="btn ghost" id="tback">Back to all skills</button></div>`;
+    $("tretest").onclick=()=>{delete state.tplace[ts.sec];save();render()};
     v.querySelectorAll("[data-tl]").forEach(b=>b.onclick=()=>{ts={sec:ts.sec,screen:"learn",id:b.dataset.tl};render();window.scrollTo(0,0)});
     v.querySelectorAll("[data-tp]").forEach(b=>b.onclick=()=>startPlay("t_"+ts.sec+"_"+b.dataset.tp));
     $("tmix").onclick=()=>startPlay(ts.sec);
@@ -1051,7 +1083,7 @@ function goBack(){
   stopScene(); clearInterval(gameTimer); try{ if(dict&&dict.active()) dict.stop(); }catch(e){}
   if(tab==="house"){ if(room) room=null; else tab="learn"; }
   else if(quiz) quiz=null;
-  else if(ts){ ts=ts.screen==="learn"?{sec:ts.sec,screen:"list"}:null; }
+  else if(ts){ ts=(ts.screen==="learn"||ts.screen==="place")?{sec:ts.sec,screen:"list"}:null; if(ts&&!state.tplace[ts.sec]) state.tplace[ts.sec]="zero"; }
   else if(vs){ if(vs.screen==="hub"||vs.screen==="setup") vs=null; else if(vs.screen==="placement") vs={screen:"setup"}; else if(vs.from==="home") vs=null; else vs={screen:state.vlevel?"hub":"setup"}; }
   render(); window.scrollTo(0,0);
 }
@@ -1221,7 +1253,7 @@ function answer(btn){
 
 function renderResult(){
   if(quiz.play){
-    if(!quiz.counted){ quiz.counted=true; state.rounds++; state.types[quiz.kind]=(state.types[quiz.kind]||0)+1; const key="g_"+quiz.kind; quiz.best=state.vbest[key]||0; if(quiz.score>quiz.best) state.vbest[key]=quiz.score; if(quiz.score===quiz.qs.length&&quiz.qs.length===PLAY_N) state.perfect++; save(); practiced(); checkMilestones(); }
+    if(!quiz.counted){ quiz.counted=true; state.rounds++; state.types[quiz.kind]=(state.types[quiz.kind]||0)+1; if(quiz.kind.startsWith("t_")&&quiz.score/quiz.qs.length>=0.7){ state.tdone=state.tdone||{}; if(!state.tdone[quiz.kind]){ state.tdone[quiz.kind]=1; setTimeout(()=>toast("Step complete! The next one is open."),600);} } const key="g_"+quiz.kind; quiz.best=state.vbest[key]||0; if(quiz.score>quiz.best) state.vbest[key]=quiz.score; if(quiz.score===quiz.qs.length&&quiz.qs.length===PLAY_N) state.perfect++; save(); practiced(); checkMilestones(); }
     const kind=quiz.kind;
     $("view").innerHTML=`<div class="quiz result"><span class="eyebrow" style="color:var(--accent)">${LESSONS[kind].tag} game</span>
       <div class="big">${quiz.score} / ${quiz.qs.length}</div><p class="sub">${quiz.score>quiz.best?"New best score!":"Best score: "+Math.max(quiz.best,quiz.score)}</p>
@@ -1231,7 +1263,7 @@ function renderResult(){
     return;
   }
   const perfect=quiz.score===quiz.qs.length; const bonus=perfect?20:0;
-  if(!quiz.counted){ quiz.counted=true; state.rounds++; state.types[quiz.kind]=(state.types[quiz.kind]||0)+1; if(perfect){state.perfect++;state.coins+=bonus;} practiced(); checkMilestones(); }
+  if(!quiz.counted){ quiz.counted=true; state.rounds++; state.types[quiz.kind]=(state.types[quiz.kind]||0)+1; if(quiz.kind.startsWith("t_")&&quiz.score/quiz.qs.length>=0.7){ state.tdone=state.tdone||{}; if(!state.tdone[quiz.kind]){ state.tdone[quiz.kind]=1; setTimeout(()=>toast("Step complete! The next one is open."),600);} } if(perfect){state.perfect++;state.coins+=bonus;} practiced(); checkMilestones(); }
   const kind=quiz.kind;
   $("view").innerHTML=`<div class="quiz result">
     <h2>${perfect?"Perfect round!":quiz.score>=3?"Nice work!":"Keep practising!"}</h2>
