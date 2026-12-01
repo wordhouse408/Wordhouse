@@ -4,6 +4,7 @@ Every change is saved as its own version (a "commit"). Nothing is ever overwritt
 
 | Version | Date | What changed |
 |---|---|---|
+| 41 | 2026-12-01 | Intermediate rebuilt: 361 hand-checked words (B1) in topics like relationships, work, money, health, opinions, linking words and phrasal verbs, each with a hand-written origin. Old Intermediate story words moved to Advanced. Level test uses fitting Intermediate words. |
 | 40 | 2026-12-01 | Cleaner look: one-line header, level and tab chips scroll sideways, Vocabulary shows one big Continue card and a stage path (tap a stage for Learn/Play or Test to unlock), word card buttons side by side, course outcomes fold away, locked course days without lock icons. |
 | 39 | 2026-12-01 | Basic grows to 395 hand-checked words (20 full stages): society, ideas, events, describing, places, actions, feelings, time. |
 | 38 | 2026-12-01 | New optional Level 0 "Starter" (326 words everyone knows, like family and breakfast). Basic rebuilt with 253 hand-checked everyday words. Every Starter and Basic word has a hand-written origin. |
