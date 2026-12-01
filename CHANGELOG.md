@@ -4,6 +4,7 @@ Every change is saved as its own version (a "commit"). Nothing is ever overwritt
 
 | Version | Date | What changed |
 |---|---|---|
+| 8 | 2026-12-01 | Bigger word list: 257 words (100 beginner, 82 intermediate, 75 advanced), each with meaning, origin, synonyms and US/UK examples; level tabs in Vocabulary; word games ask "what does it mean" instead of fill-the-gap |
 | 7 | 2026-12-01 | Daily streak with a free rest day each week and shields to buy; smart word review (missed words come back sooner); 5-step mastery for every word; 3-minute daily mix on the home screen |
 | 6 | 2026-12-01 | Back button on every screen (house and shop too) and the phone back gesture; every category has Play with 20 questions per game, a new mix each time; bigger question banks |
 | 5 | 2026-12-01 | Added this list of versions |

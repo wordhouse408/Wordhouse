@@ -230,6 +230,7 @@ a.btn{display:inline-block;text-decoration:none;margin:4px 0 8px}
 </div>
 <div class="toast" id="toast" hidden></div>
 
+<script src="words-beginner.js"></script><script src="words-intermediate.js"></script><script src="words-advanced.js"></script>
 <script>
 // ---------- content ----------
 const VOCAB = [
@@ -710,6 +711,10 @@ advanced:[
  ]],
 };
 const LEVELS=["beginner","intermediate","advanced"];
+// Add the bigger word banks (words-*.js) to WORDS in stages of 5, skipping any word already present.
+(function(){ const M=window.MORE_WORDS||{}; const have=new Set(LEVELS.flatMap(l=>WORDS[l].flat().map(x=>x.w)));
+  LEVELS.forEach(l=>{ const list=(M[l]||[]).filter(a=>!have.has(a[0])&&have.add(a[0])).map(a=>({w:a[0],pos:a[1],mean:a[2],origin:a[3],from:a[4],syn:a[5],us:[a[6],a[8]],uk:[a[7],a[8]]}));
+    for(let i=0;i<list.length;i+=5) WORDS[l].push(list.slice(i,i+5)); }); })();
 const LEVEL_NAME={beginner:"Beginner",intermediate:"Intermediate",advanced:"Advanced"};
 // Placement test: 3 words per level, different from the taught words
 const PLACEMENT=[
@@ -762,7 +767,7 @@ function renderVocab(){
     return;
   }
   if(vs.screen==="hub"){
-    const lvIdx=LEVELS.indexOf(state.vlevel);
+    const lvIdx=LEVELS.indexOf(state.vlevel); const lvTab=vs.lvTab||state.vlevel;
     const stageRow=(l,si,words)=>{ const key=l+si; const learned=words.filter(w=>state.vl[w.w]).length; const best=state.vbest[key]||0; const mastered=words.filter(w=>wsOf(w.w).m>=5).length;
       return `<div class="stage"><div class="st-info"><b>Stage ${si+1}</b><span>${words.map(w=>esc(w.w)).join(" · ")}</span>
         <span class="st-prog">${learned}/5 learned${mastered?` · ${mastered} mastered`:""}${best?` · best game ${best}/20`:""}</span></div>
@@ -774,12 +779,14 @@ function renderVocab(){
         ${n?`<button class="btn" id="refresh">🔁 Refresh ${n} word${n>1?"s":""}</button>`:`<p class="from">No words to refresh today. Learn new ones below.</p>`}</div>`; })()}
       <p class="sub">Learn a stage word by word, or skip straight to Play if you already know the words.</p>
       <div class="qfoot" style="justify-content:flex-start;margin:0 0 6px"><button class="btn play" id="mix">▶ Play a mixed game · 20 words</button></div>
-      ${LEVELS.map((l,i)=>`<section class="group ${i>lvIdx?"dim":""}"><div class="ghead"><span class="step">${LEVEL_NAME[l]}</span><h3>${i<lvIdx?"Review":i===lvIdx?"Your level":"Challenge"}</h3></div>
-        ${WORDS[l].map((ws,si)=>stageRow(l,si,ws)).join("")}</section>`).join("")}
+      <div class="ctabs" role="tablist" style="margin:6px 0 10px">${LEVELS.map((l,i)=>`<button role="tab" aria-selected="${l===lvTab}" data-lvtab="${l}">${LEVEL_NAME[l]} · ${WORDS[l].flat().length}${i===lvIdx?" ⭐":""}</button>`).join("")}</div>
+      ${[lvTab].map(l=>{const i=LEVELS.indexOf(l);return `<section class="group"><div class="ghead"><span class="step">${LEVEL_NAME[l]}</span><h3>${i<lvIdx?"Review":i===lvIdx?"Your level":"Challenge"}</h3></div>
+        ${WORDS[l].map((ws,si)=>stageRow(l,si,ws)).join("")}</section>`}).join("")}
       <div class="qfoot"><button class="btn ghost" id="back">Back to all skills</button></div>`;
     document.querySelectorAll("[data-learn]").forEach(b=>b.onclick=()=>{const [l,si]=b.dataset.learn.split("|");vs={screen:"card",l,si:+si,i:0,tab:"meaning"};render();window.scrollTo(0,0)});
     document.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>{const [l,si]=b.dataset.play.split("|");startGame(l,+si)});
     $("chg").onclick=()=>{vs={screen:"setup"};render()};
+    document.querySelectorAll("[data-lvtab]").forEach(b=>b.onclick=()=>{vs.lvTab=b.dataset.lvtab;render()});
     $("mix").onclick=()=>startGame(state.vlevel,-1);
     if($("refresh")) $("refresh").onclick=()=>{ vs=null; startPlay("review"); };
     $("back").onclick=()=>{vs=null;render()};
@@ -906,8 +913,7 @@ function gameQuestion(pool,all){
   const type=Math.floor(Math.random()*3);
   if(type===0) return {p:`Which word means <i>${esc(W.mean)}</i>?`,opts:shuffle([W.w,...others(3).map(x=>x.w)]),ans:W.w};
   if(type===1){ const s=W.syn[0][0]; return {p:`Which word is closest in meaning to <b>${esc(W.w)}</b>?`,opts:shuffle([s,...others(3).map(x=>x.syn[0][0])]),ans:s}; }
-  const sent=W[pref()][0]; const blank=sent.replace(new RegExp("\\b"+W.w,"i"),"_____");
-  return {p:`Fill the gap: “${esc(blank)}”`,opts:shuffle([W.w,...others(3).map(x=>x.w)]),ans:W.w};
+  return {p:`What does <b>${esc(W.w)}</b> mean?`,opts:shuffle([W.mean,...others(3).map(x=>x.mean)]),ans:W.mean};
 }
 let gameTimer=null;
 // si = stage index, or -1 for a mixed game over every word up to level l. 20 questions, a new mix every game.
