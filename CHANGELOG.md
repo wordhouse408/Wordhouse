@@ -4,6 +4,7 @@ Every change is saved as its own version (a "commit"). Nothing is ever overwritt
 
 | Version | Date | What changed |
 |---|---|---|
+| 51 | 2026-12-01 | Sentence building, pronunciation, phrasal verbs, common mistakes, spelling and writing lessons (21) explain why and why not the other way; their 71 quiz answers explain every wrong option |
 | 50 | 2026-12-01 | Remaining 26 grammar lessons (present tense to linking words) explain why each rule works and why not the other way; their 140 quiz answers explain every wrong option |
 | 49 | 2026-12-01 | Grammar Basic lessons (13: nouns to there is) explain why for each rule and why not the other way; 64 quiz answers explain each wrong option; fix: Why lines containing an arrow no longer show as table rows; fix: Word Rush no longer crashes on words without a synonym |
 | 48 | 2026-12-01 | All 16 American accent lessons now explain why each rule happens and why not the other way; all 83 quiz answers explain why the right answer is right and each wrong option is wrong |
