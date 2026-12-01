@@ -4,6 +4,7 @@ Every change is saved as its own version (a "commit"). Nothing is ever overwritt
 
 | Version | Date | What changed |
 |---|---|---|
+| 15 | 2026-12-01 | Grammar now goes to Expert level (must have, cleft sentences, subjunctive, future perfect, ellipsis, linking words). Six new Foundations courses, each with levels, a level check, lessons and games: Sentence building, Pronunciation basics, Phrasal verbs, Common mistakes, Spelling and word families, Punctuation and writing |
 | 14 | 2026-12-01 | Games tab with 7 games: Letter Tiles, Synonym Race, Sentence Builder, Listen & Tap, Mini Crossword, Word Boss, Daily Clue Ladder. All use your review words, give right/wrong feedback with reasons, coins, best scores and sound (can be switched off) |
 | 13 | 2026-12-01 | Clear right/wrong everywhere: right answers say so and move on; wrong answers show the right answer, why, and what you chose, then Continue (games, lessons, level checks). New "Choose the right word" lesson and how-they-differ tables (strength, tone, when to use, example) for 25 groups of close words like hard / challenging / tough |
 | 12 | 2026-12-01 | Harder words and thousands more: 4,960 words (everyday words removed), Learn 5 new words, games mix due, today's and yesterday's words, missed words repeat until right, fast right answers push a word out 7 days, then 1, 3, 6, 12 months; answer-then-learn card with praise, examples and how synonyms differ; daily goal summary |

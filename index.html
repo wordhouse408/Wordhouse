@@ -277,7 +277,7 @@ a.btn{display:inline-block;text-decoration:none;margin:4px 0 8px}
 </div>
 <div class="toast" id="toast" hidden></div>
 
-<script src="words-pool-beginner.js"></script><script src="words-pool-intermediate.js"></script><script src="words-pool-advanced.js"></script><script src="words-intermediate.js"></script><script src="words-advanced.js"></script><script src="nuance.js"></script><script src="topics-grammar.js"></script><script src="topics-grammar-2.js"></script>
+<script src="words-pool-beginner.js"></script><script src="words-pool-intermediate.js"></script><script src="words-pool-advanced.js"></script><script src="words-intermediate.js"></script><script src="words-advanced.js"></script><script src="nuance.js"></script><script src="topics-grammar.js"></script><script src="topics-grammar-2.js"></script><script src="topics-grammar-3.js"></script><script src="topics-more.js"></script>
 <script>
 // ---------- content ----------
 const VOCAB = [
@@ -744,7 +744,13 @@ const LESSONS={
   role:{group:"conf",tag:"Role-play",title:"Real-life situations",desc:"Practise a full conversation: café, job interview, airport or phone call.",build:buildRoleplay,icon:"🎭"},
   speak:{group:"conf",tag:"Speaking practice",title:"Say it out loud",desc:"Hear a useful sentence, say it into the microphone and see how close you were.",build:buildSpeak,icon:"🎤"},
   nuance:{group:"found",tag:"Right word",title:"Choose the right word",desc:"Hard or challenging? Big or vast? Learn which close word fits each situation, and why.",build:buildNuance,icon:"🎯"},
-  grammar:{group:"found",tag:"English grammar",title:"Grammar by topic",desc:"Tenses, questions, articles and more. Learn each topic in a minute, then play its game.",build:buildGrammar,icon:"Aa",sec:"grammar"},
+  grammar:{group:"found",tag:"English grammar",title:"Grammar by topic",desc:"From parts of speech to expert level: 6 levels, with a level check. Learn each topic in a minute, then play its game.",build:buildGrammar,icon:"Aa",sec:"grammar"},
+  sentences:{group:"found",tag:"Sentence building",title:"Build great sentences",desc:"Put words in the right order, join ideas, and make sentences that flow.",build:n=>buildTopic("sentences",null,n),icon:"🧱",sec:"sentences"},
+  pron:{group:"found",tag:"Pronunciation basics",title:"Say it clearly",desc:"TH sounds, long and short vowels, word stress, -ed endings and linking.",build:n=>buildTopic("pron",null,n),icon:"👄",sec:"pron"},
+  phrasal:{group:"found",tag:"Phrasal verbs",title:"Phrasal verbs",desc:"Look after, call off, put up with: the verbs that make everyday English.",build:n=>buildTopic("phrasal",null,n),icon:"🧩",sec:"phrasal"},
+  mistakes:{group:"found",tag:"Common mistakes",title:"Stop common mistakes",desc:"Your/you're, make/do, fewer/less: fix the slips most learners make.",build:n=>buildTopic("mistakes",null,n),icon:"🚫",sec:"mistakes"},
+  spelling:{group:"found",tag:"Spelling and word families",title:"Spelling and word families",desc:"Spelling rules, US vs UK spelling, and one root growing into many words.",build:n=>buildTopic("spelling",null,n),icon:"🔡",sec:"spelling"},
+  writing:{group:"found",tag:"Punctuation and writing",title:"Punctuation and writing",desc:"Capitals, commas, apostrophes and polite, clear messages.",build:n=>buildTopic("writing",null,n),icon:"✍️",sec:"writing"},
   vocab:{group:"found",tag:"Vocabulary",title:"Learn & play words",desc:"A level test, then word stories, synonyms, examples and real speech, plus the Word Rush game.",build:buildVocab,icon:"📖"},
   us:{group:"sound",tag:"American accent",title:"Listen like an American",desc:"Hear words in an American voice, pick what you heard and learn how Americans say it.",build:n=>buildOneAccent("en-US",n),icon:"🇺🇸"},
   uk:{group:"sound",tag:"British accent",title:"Listen like a Brit",desc:"Hear words in a British voice, pick what you heard and learn how British people say it.",build:n=>buildOneAccent("en-GB",n),icon:"🇬🇧"},
@@ -1363,7 +1369,7 @@ const PLACES=[
   {id:"garden",name:"Garden",skill:"Words learned",icon:"🌻",unit:"words learned or checked off",need:[3,10,25,50,100],out:1,wall:"#bfe3f7",floor:"#7cbf62",derive:s=>Object.keys(s.vl||{}).length,go:()=>openVocab()},
   {id:"pool",name:"Pool",skill:"Mastery",icon:"🏊",unit:"words mastered",need:[1,3,10,25,50],out:1,wall:"#bfe3f7",floor:"#e9e2cf",derive:s=>Object.values(s.ws||{}).filter(r=>r.m>=5).length,go:()=>openVocab()},
 ];
-const placeOf=kind=>{ if(!kind) return null; if(kind==="grammar"||kind.startsWith("t_grammar")) return "study"; if(kind==="vocab"||kind==="review"||kind==="nuance") return "library";
+const placeOf=kind=>{ if(!kind) return null; if(kind==="grammar"||kind.startsWith("t_")||["sentences","pron","phrasal","mistakes","spelling","writing"].includes(kind)) return "study"; if(kind==="vocab"||kind==="review"||kind==="nuance") return "library";
   if(["us","uk","accent"].includes(kind)) return "music"; if(["talk","role","speak"].includes(kind)) return "living"; return null; };
 // Called for every right answer. kind = lesson kind, play = true in Play games.
 function gain(kind,play){ state.sk=state.sk||{}; const p=placeOf(kind); if(p) state.sk[p]=(state.sk[p]||0)+1; if(play) state.sk.court=(state.sk.court||0)+1; }
