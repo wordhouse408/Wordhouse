@@ -31,7 +31,7 @@ function loadYG(): Promise<boolean> {
     sc.async = true;
     sc.onerror = () => res(false);
     document.head.appendChild(sc);
-    setTimeout(() => res(!!window.YG?.Widget), 6000);
+    setTimeout(() => res(!!window.YG?.Widget), 15000); // phones on slow networks need longer
   }).then((ok) => {
     if (!ok) ygLoad = null;
     return ok;
@@ -47,6 +47,7 @@ export function RealPeople({ w }: { w: Word }) {
   const [track, setTrack] = useState(1);
   const [total, setTotal] = useState(0);
   const [speed, setSpeed] = useState(1);
+  const [tries, setTries] = useState(0);
   const wg = useRef<YGWidget | null>(null);
   const box = useRef<HTMLDivElement>(null);
   const boxId = `yg-${w.id}`;
@@ -87,7 +88,7 @@ export function RealPeople({ w }: { w: Word }) {
       }
       wg.current = null;
     };
-  }, [w.sense, accent]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [w.sense, accent, tries]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const slower = () => {
     const s = speed === 1 ? 0.75 : 1;
@@ -132,14 +133,17 @@ export function RealPeople({ w }: { w: Word }) {
       {state === 'none' && <p className="muted">No short clips found for “{w.word}” yet. Watch it on YouTube below.</p>}
       {state === 'failed' && (
         <p className="muted">
-          The video clips could not load here.{' '}
+          The video clips could not load on this connection.{' '}
+          <button className="btn ghost" onClick={() => setTries((t) => t + 1)}>
+            ↻ Try again
+          </button>{' '}
           <a href={link} target="_blank" rel="noreferrer">
             Watch real people say “{w.word}” on YouGlish
           </a>
           .
         </p>
       )}
-      {state !== 'loading' && ytBtn}
+      {ytBtn}
       <p className="muted small">YouTube clips of real people using the word in context (found by YouGlish). Tap Next person for a different example. {accent === 'uk' ? 'British' : 'American'} speakers first.</p>
     </div>
   );
