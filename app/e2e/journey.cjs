@@ -65,6 +65,11 @@ const ok = (c, m) => { if (!c) throw new Error('FAILED: ' + m); console.log('ok 
   // A mission from the Home button.
   await p.goto(BASE + '#/home');
   await p.click('.hero-btn');
+  await p.waitForSelector('.tw-word');
+  ok(!!(await prof()).flows.learnwords, 'Home Start opens Learn at your level (no missions)');
+  await p.click('.flow-top .icon');
+  // The mission engine (still used by level paths) with its check.
+  await p.goto(BASE + '#/learn/vocab/starter/starter-words/m/1');
   await p.click('button.btn.big:has-text("Learn")');
   await p.waitForSelector('.tw-word');
   ok(await p.isVisible('.flow') && !(await p.isVisible('.tabs-main')), 'lessons are full screen (no bars)');
@@ -117,7 +122,7 @@ const ok = (c, m) => { if (!c) throw new Error('FAILED: ' + m); console.log('ok 
   // Vocabulary home: two choices, Learn and Play, at your level. Play recalls only words you have learned.
   await p.goto(BASE + '#/learn/vocab');
   await p.waitForSelector('.vh-card.play');
-  ok(await p.isVisible('.vh-card.learn') && await p.isVisible('.level-chip'), 'Vocabulary: Learn and Play at your level');
+  ok(await p.isVisible('.vh-card.learn') && await p.isVisible('.level-chip') && !(await p.textContent('main, body')).includes('Mission'), 'Vocabulary: Learn and Play at your level, no missions');
   await p.click('.vh-card.play');
   await p.waitForSelector('.answer');
   const rec = (await prof()).flows.recall;

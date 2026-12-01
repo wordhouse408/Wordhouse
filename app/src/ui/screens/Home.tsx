@@ -7,7 +7,7 @@ import { useLearner } from '../../store/learner';
 import { Finish } from '../components/Finish';
 import { Skilly } from '../components/Skilly';
 import { FlowPlayer } from '../components/FlowPlayer';
-import { nextMission } from '../progress';
+import { myLevel, startLearning } from './Vocabulary';
 import { go, href, withWord, type Route } from '../router';
 import type { WordIndex } from '../useWords';
 
@@ -29,7 +29,6 @@ export function Home({ index: ix }: { index: WordIndex }) {
     .sort((a, b) => a[1].step - b[1].step)
     .map(([s]) => ix.bySense.get(s)!);
   const run = Object.values(p.runs)[0];
-  const next = nextMission(p, ix);
   const goal = p.settings.dailyGoal;
   const right = p.daily.day === d ? p.daily.right : 0;
   const pct = Math.min(1, right / goal);
@@ -42,20 +41,15 @@ export function Home({ index: ix }: { index: WordIndex }) {
     go(['review']);
   };
 
+  const lv = ix.levels.find((l) => l.id === myLevel(p))!;
   let hero: { label: string; title: string; sub: string; go: () => void };
   if (p.flows[REVIEW_REF]) hero = { label: 'Continue', title: 'Your review', sub: 'Pick up where you stopped', go: () => go(['review']) };
+  else if (p.flows.learnwords) hero = { label: 'Continue', title: `${lv.title} words`, sub: 'Pick up where you stopped', go: () => startLearning(ix) };
   else if (run) {
     const dist = ix.districtById.get(run.mission.district);
-    hero = { label: 'Continue', title: run.title, sub: run.phase === 'check' ? 'The check is waiting' : `${run.mission.senses.length} words · pick up where you stopped`, go: () => go(['learn', 'vocab', dist?.level ?? '', run.mission.district, 'm', String(run.mission.n)]) };
+    hero = { label: 'Continue', title: run.title, sub: 'Pick up where you stopped', go: () => go(['learn', 'vocab', dist?.level ?? '', run.mission.district, 'm', String(run.mission.n)]) };
   } else if (due.length >= 5) hero = { label: 'Start review', title: `Review ${Math.min(due.length, REVIEW_MAX)} words`, sub: 'Keep them for good: today, tomorrow, a week, then months', go: startReview };
-  else if (next)
-    hero = {
-      label: 'Start',
-      title: `${next.district.title}`,
-      sub: `Mission ${next.mission.n} · ${next.mission.senses.length} new words`,
-      go: () => go(['learn', 'vocab', next.level, next.district.id, 'm', String(next.mission.n)]),
-    };
-  else hero = { label: 'Open', title: 'Every open mission is done', sub: 'Take a fast-track test to open the next level', go: () => go(['learn', 'vocab']) };
+  else hero = { label: 'Start', title: `${lv.title} words`, sub: 'Learn new words at your level', go: () => startLearning(ix) };
 
   return (
     <div className="home">
