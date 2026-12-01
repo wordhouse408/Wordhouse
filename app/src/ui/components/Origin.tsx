@@ -1,46 +1,44 @@
 import type { Word } from '../../content/types';
 
 /**
- * Where a word came from, in Wordhouse style and more: the story, its journey through languages, when it
- * arrived in English, its parts, related English words and a tip to remember it.
+ * Where a word came from, laid out as in the original Wordhouse card (Shaik, 1 Dec: "keep it back as it was"):
+ * the story, the path it travelled (📍), a breakdown of its parts, why those parts, and where not to use it.
  */
 export function Origin({ w, compact = false }: { w: Word; compact?: boolean }) {
   const d = w.originDetail;
-  const journey = d?.journey ?? (w.from ? w.from.split(/\s*→\s*/) : []);
+  const story = d?.story || w.origin;
+  const from = d?.journey?.length ? d.journey.join(' → ') : w.from;
   const parts = Array.isArray(w.parts) ? (w.parts as unknown[]).filter((p): p is [string, string] => Array.isArray(p) && !!p[0]) : [];
-  if (!d && !w.origin && !journey.length) return null;
+  if (!story && !from && !parts.length) return null;
   return (
     <section className={`origin ${compact ? 'compact' : ''}`} aria-label="Where the word came from">
-      <div className="origin-head">
-        <b>Word story</b>
-        {d?.era && <span className="era">In English since {d.era}</span>}
-      </div>
-      <p className="origin-story">{d?.story || w.origin}</p>
-      {journey.length > 0 && (
-        <ol className="journey" aria-label="Its journey through languages">
-          {journey.map((s, i) => (
-            <li key={i}>{s}</li>
-          ))}
-        </ol>
-      )}
+      {story && <p className="origin-story">{story}</p>}
+      {from && <p className="from">📍 {from}</p>}
       {parts.length > 0 && (
-        <div className="parts">
-          {parts.map(([p, m]) => (
-            <span key={p} className="part">
-              <b>{p}</b>
-              {m && <span>{m}</span>}
-            </span>
-          ))}
-        </div>
+        <>
+          <h4 className="wsub">Breakdown</h4>
+          <div className="parts">
+            {parts.map(([p, m]) => (
+              <span key={p} className="part">
+                <b>{p}</b>
+                {m && <span>{m}</span>}
+              </span>
+            ))}
+          </div>
+        </>
       )}
-      {!compact && d?.family && d.family.length > 0 && (
-        <p className="family">
-          <b>Word family:</b> {d.family.join(' · ')}
-        </p>
+      {!compact && w.why && (
+        <>
+          <h4 className="wsub">Why these parts?</h4>
+          <p>{w.why}</p>
+        </>
       )}
-      {d?.tip && <p className="origin-tip">💡 {d.tip}</p>}
-      {!compact && w.why && <p className="tip">💡 {w.why}</p>}
-      {!compact && w.not && <p className="tip">⚠️ {w.not}</p>}
+      {!compact && w.not && (
+        <>
+          <h4 className="wsub">Where not to use it</h4>
+          <p className="wnote">{w.not}</p>
+        </>
+      )}
     </section>
   );
 }

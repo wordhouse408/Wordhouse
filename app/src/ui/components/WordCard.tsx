@@ -40,7 +40,7 @@ export function WordCard({ word: w, district, position, onNext, onClose }: Props
   }, [onClose]);
 
   const hasCompare = w.synonyms.length > 0 || !!w.nuance || w.alternatives.length > 0;
-  const hasOrigin = !!(w.origin || w.from);
+  const hasOrigin = !!(w.origin || w.from || w.originDetail);
   const tabs: [Tab, string][] = [['meaning', 'Meaning'], ...(hasCompare ? [['compare', 'Compare'] as [Tab, string]] : []), ...(hasOrigin ? [['origin', 'Origin'] as [Tab, string]] : [])];
 
   const body = (

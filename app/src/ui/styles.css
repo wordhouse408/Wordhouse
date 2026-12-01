@@ -449,3 +449,7 @@ body.in-flow .app { padding: 0; }
 .skilly-talk { flex: 1; min-width: 0; }
 .skilly-talk p { margin: 4px 0 8px; }
 .skilly-talk .row { gap: 12px; align-items: center; flex-wrap: wrap; }
+/* Origin tab, as in the original Wordhouse card */
+.origin .from { font-size: 0.9rem; opacity: 0.85; margin: 4px 0 8px; }
+.origin .wsub { margin: 12px 0 4px; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.origin .wnote { margin: 0; }
