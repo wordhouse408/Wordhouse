@@ -672,3 +672,10 @@ h1, h2, .tw-word, .lvl-text b { letter-spacing: -0.02em; }
 .big4 { grid-template-columns: repeat(2, 1fr); }
 @media (max-width: 560px) { .big4 { grid-template-columns: 1fr; } }
 .big-choice.c4 .bc-icon { background: #e5a000; }
+/* Written pronunciation and the save star */
+.pron { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 8px; font-style: normal; }
+.pron .ipa { font-family: 'Charis SIL', 'Doulos SIL', 'Lucida Sans Unicode', 'Segoe UI', system-ui, sans-serif; color: var(--ink); font-weight: 600; }
+.pron .say { font-size: 0.85em; font-weight: 700; color: var(--brand); background: var(--brand-soft); padding: 1px 8px; border-radius: 99px; letter-spacing: 0.02em; }
+.tw-pos { font-style: normal; }
+.save-star { margin-left: auto; background: none; border: 0; font-size: 1.8rem; color: var(--sun); cursor: pointer; min-width: 44px; min-height: 44px; }
+.tw-head { width: 100%; }

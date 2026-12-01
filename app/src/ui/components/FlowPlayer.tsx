@@ -6,6 +6,7 @@ import { useLearner } from '../../store/learner';
 import { playRight, playWrong } from '../sound';
 import { canSpeak, speak } from '../speech';
 import { WordTabs } from './WordCard';
+import { Pron } from './Pron';
 import type { WordIndex } from '../useWords';
 
 // The full-screen learning player used everywhere: one thing per screen, big answers, Check, then
@@ -244,8 +245,11 @@ function TeachWord({ w, headRef, accent, autoSpeak }: { w: Word; ix: WordIndex; 
             🔊
           </button>
         )}
+        <SaveStar sense={w.sense} />
       </div>
-      <p className="tw-pos">{w.pos}</p>
+      <p className="tw-pos">
+        {w.pos} <Pron w={w} accent={accent} />
+      </p>
       <p className="tw-meaning">{w.meaning}</p>
       <p className="tw-example">
         <Highlight text={w.examples[0]} word={w.word} />{' '}
@@ -300,5 +304,16 @@ export function LearnText({ text }: { text: string }) {
         return <p key={i}>{l}</p>;
       })}
     </div>
+  );
+}
+
+/** ☆ Save the word to My words. */
+function SaveStar({ sense }: { sense: string }) {
+  const on = useLearner((s) => s.profile.bookmarks.includes(sense));
+  const toggle = useLearner((s) => s.toggleBookmark);
+  return (
+    <button className={`save-star ${on ? 'on' : ''}`} aria-pressed={on} aria-label={on ? 'Saved to My words. Tap to remove.' : 'Save to My words'} onClick={() => toggle(sense)}>
+      {on ? '★' : '☆'}
+    </button>
   );
 }

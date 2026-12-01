@@ -1,3 +1,4 @@
+import { Pron } from './Pron';
 import { useEffect, useRef, useState } from 'react';
 import { useContent } from '../../content/load';
 import type { Word } from '../../content/types';
@@ -57,6 +58,7 @@ export function WordCard({ word: w, district, position, onNext, onClose }: Props
       </h2>
       <div className="wc-sub">
         <span>{w.pos}</span>
+        <Pron w={w} accent={accent} />
         {canSpeak() && (
           <>
             <button className="chip" onClick={() => speak(w.word, 'us')} aria-label={`Hear ${w.word} in American English`}>
@@ -83,7 +85,7 @@ export function WordCard({ word: w, district, position, onNext, onClose }: Props
 
       <div className="row wc-actions">
         <button className={`btn ghost ${marked ? 'on' : ''}`} aria-pressed={marked} onClick={() => toggle(w.sense)}>
-          {marked ? '★ Practice more' : '☆ Practice more'}
+          {marked ? '★ In My words' : '☆ Save to My words'}
         </button>
         <span className="grow" />
         {onNext && (

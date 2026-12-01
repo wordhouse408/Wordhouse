@@ -93,6 +93,7 @@ const out={
   'games.json':literal(GJ,'GAMES'),
   'courses.json':{courses:literal(CJ,'COURSES'),outcomes:literal(CJ,'OUTCOMES')},
 };
+{ const {pronounce}=require('./pronunciation.cjs'); let miss=[]; for(const w of words){ const p=pronounce(w.word); if(p) w.pron=p; else miss.push(w.word);} console.log('pronunciation:', words.length-miss.length, 'of', words.length, miss.length?'missing: '+miss.join(', '):''); }
 for(const [f,v] of Object.entries(out)) fs.writeFileSync(OUT+f, JSON.stringify(v,null,0));
 const counts={words:words.length,senses:new Set(words.map(w=>w.sense)).size,districts:districts.length,nuance:nuance.length,
   courses:courses.length,lessons:courses.reduce((a,c)=>a+c.topics.length,0),questions:courses.reduce((a,c)=>a+c.topics.reduce((b,t)=>b+t.qs.length,0),0),

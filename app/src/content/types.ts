@@ -23,6 +23,8 @@ export interface Word {
   id: string; // stable word id, e.g. "apprehensive"
   sense: string; // stable sense id, e.g. "apprehensive#1"; progress is kept per sense
   word: string;
+  /** Written pronunciation: US and UK IPA, and an easy respelling such as FAM-uh-lee. */
+  pron?: { us: string; uk: string; say: string };
   level: LevelId;
   district: string;
   pos: string;
