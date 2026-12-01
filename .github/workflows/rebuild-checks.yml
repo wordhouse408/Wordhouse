@@ -1,0 +1,22 @@
+# Checks for the new app (B-40). Runs on the rebuild branch only; the live app is not touched.
+name: New app checks
+on:
+  push:
+    branches: [rebuild]
+  pull_request:
+    branches: [rebuild]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci || npm install
+      - run: npx tsc --noEmit
+      - run: npx vitest run
+      - run: npx vite build
