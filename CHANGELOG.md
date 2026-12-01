@@ -4,6 +4,7 @@ Every change is saved as its own version (a "commit"). Nothing is ever overwritt
 
 | Version | Date | What changed |
 |---|---|---|
+| 24 | 2026-12-01 | Grammar lessons rewritten for Level 1 (Basic) and Level 2 (Elementary), 13 topics: each explains what it is, which form to use and when (shown as a simple table), why, and common mistakes with wrong and right examples |
 | 23 | 2026-12-01 | Real people clips have a hard stop: each clip pauses after about 8 seconds (one or two sentences), even if the sentence runs on |
 | 22 | 2026-12-01 | Sections on Home and topics inside each section are shown as app-style icon tiles with short one- or two-word names (Grammar, Spelling, Nouns, Past, Articles…). Tap a tile to learn it; locked tiles start the test-out game |
 | 21 | 2026-12-01 | Real people clips play at normal speed (1x) by default. A speed picker (0.5x, 0.75x, 1x, 1.25x) replaces the Slow button, and the speed you pick stays until you change it |

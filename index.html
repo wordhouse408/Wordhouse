@@ -292,6 +292,7 @@ nav.tabs{min-height:0}nav.tabs .back[hidden]{display:none}
 .atile.locked{opacity:.55}.atile.next{box-shadow:0 0 0 2px var(--accent),0 3px 0 var(--line)}
 .at-b{position:absolute;top:6px;left:6px;min-width:20px;height:20px;border-radius:99px;background:var(--surface-2);font-size:.7rem;font-weight:900;display:grid;place-items:center;padding:0 5px}.at-b.ok{background:var(--good);color:#fff}
 .tgrid{margin:8px 0 4px}
+.rrow{display:grid;grid-template-columns:minmax(90px,40%) 18px 1fr;gap:6px;align-items:baseline;padding:6px 8px;border-radius:10px;background:var(--surface-2);margin:4px 0}.rrow b{font-size:.92rem}.rrow span:last-child{font-weight:700}
 </style>
 
 <header class="bar"><div class="wrap">
@@ -315,7 +316,7 @@ nav.tabs{min-height:0}nav.tabs .back[hidden]{display:none}
 </div>
 <div class="toast" id="toast" hidden></div>
 
-<script src="words-pool-basic.js?v=23"></script><script src="words-pool-intermediate.js?v=23"></script><script src="words-pool-advanced.js?v=23"></script><script src="words-pool-pro.js?v=23"></script><script src="words-pool-master.js?v=23"></script><script src="words-levels.js?v=23"></script><script src="origins.js?v=23"></script><script src="words-intermediate.js?v=23"></script><script src="words-advanced.js?v=23"></script><script src="nuance.js?v=23"></script><script src="topics-grammar.js?v=23"></script><script src="topics-grammar-2.js?v=23"></script><script src="topics-grammar-3.js?v=23"></script><script src="topics-more.js?v=23"></script>
+<script src="words-pool-basic.js?v=24"></script><script src="words-pool-intermediate.js?v=24"></script><script src="words-pool-advanced.js?v=24"></script><script src="words-pool-pro.js?v=24"></script><script src="words-pool-master.js?v=24"></script><script src="words-levels.js?v=24"></script><script src="origins.js?v=24"></script><script src="words-intermediate.js?v=24"></script><script src="words-advanced.js?v=24"></script><script src="nuance.js?v=24"></script><script src="topics-grammar.js?v=24"></script><script src="topics-grammar-2.js?v=24"></script><script src="topics-grammar-3.js?v=24"></script><script src="topics-more.js?v=24"></script><script src="lessons-grammar-1.js?v=24"></script>
 <script>
 // ---------- content ----------
 const VOCAB = [
@@ -1233,12 +1234,15 @@ function renderTopics(){
     if($("tplay")) $("tplay").onclick=()=>startPlay(k); };
   const head=`<span class="eyebrow" style="color:var(--accent)">${esc(S.title)} · ${t.level}</span><h2>${t.icon} ${esc(t.title)}</h2>`;
   if(st>=n){ // summary
-    v.innerHTML=`<div class="quiz">${head}<div class="lsum"><b>🎉 You learned ${n} thing${n>1?"s":""}:</b><ol>${t.learn.map(([h,p])=>`<li><b>${esc(h)}</b><span>${esc(p)}</span></li>`).join("")}</ol></div>
+    v.innerHTML=`<div class="quiz">${head}<div class="lsum"><b>🎉 You learned ${n} thing${n>1?"s":""}:</b><ol>${t.learn.map(([h,p])=>`<li><b>${esc(h)}</b><span>${esc(p.split("\n")[0])}</span></li>`).join("")}</ol></div>
       <p class="sub">Now lock it in with a game. Score 14 out of 20 to complete this step.</p>${tail}</div>`; wire(); return; }
   const [h,p,ex]=t.learn[st];
   // colour the words in each example that the rule is about (taken from the rule's title)
   const STOP=new Set("a an the and or of to in on at for is are be with your you it its this that how what when where why who which use add not no yes by as i me my we he she they them his her our their done do does did sure almost maybe means mean usually often always very much more most some any one two all every after before then than but so if just also only same other another thing things something someone word words sentence sentences part parts put make makes say says said show shows start starts end ends first second like need needs can".split(" "));
-  const keys=new Set(((h+" "+p).toLowerCase().match(/[a-z']+/g)||[]).filter(w=>w.length>1&&!STOP.has(w)));
+  const lines=p.split("\n"), arrowRight=lines.filter(l=>l.includes(" → ")).map(l=>l.split(" → ")[1].replace(/\(.*?\)/g,"").trim()).filter(x=>x.split(/\s+/).length<=3).join(" ");
+  const keys=new Set([...((h+" "+(arrowRight?"":lines[0])).toLowerCase().match(/[a-z']+/g)||[]).filter(w=>w.length>1&&!STOP.has(w)),
+    ...(arrowRight.replace(/\(.*?\)/g," ").toLowerCase().match(/[a-z']+/g)||[]).filter(w=>!["one","or","and","with","only","more","than","two","person","thing","stay","same","not","noun","sounds"].includes(w))]);
+  const pHTML=lines.map(l=>l.includes(" → ")?`<div class="rrow"><b>${esc(l.split(" → ")[0])}</b><span aria-hidden="true">→</span><span>${esc(l.split(" → ").slice(1).join(" → "))}</span></div>`:`<p>${esc(l)}</p>`).join("");
   const paint=e=>{ const m=e.match(/^(Wrong|Right|Choppy|Smooth|UK|US):\s*(.*)$/i); const body=m?m[2]:e;
     const html=esc(body).split(/(\s+)/).map(w=>{ const bare=w.toLowerCase().replace(/[^a-z']/g,""); return bare&&keys.has(bare)?`<mark>${w}</mark>`:w; }).join("");
     const cls=m?(/wrong|choppy/i.test(m[1])?"bad":"good"):""; return `<p class="ex ${cls}">${m?`<span class="exl">${/wrong|choppy/i.test(m[1])?"✗":"✓"} ${esc(m[1])}</span>`:""}<button class="say" data-say="${esc(body.replace(/\(.*?\)/g,""))}" aria-label="Listen">🔊</button> ${html}</p>`; };
@@ -1246,7 +1250,7 @@ function renderTopics(){
   v.innerHTML=`<div class="quiz">${head}
     <div class="lsteps">${t.learn.map((_,i)=>`<i class="${i<st?"ok":i===st?"now":""}"></i>`).join("")}<span>Step ${st+1} of ${n}</span></div>
     ${st===0?`<p class="sub lintro">${esc(t.intro)}</p>`:""}
-    <div class="rule big"><h3>${esc(h)}</h3><p>${esc(p)}</p>${ex.map(paint).join("")}</div>
+    <div class="rule big"><h3>${esc(h)}</h3>${pHTML}${ex.map(paint).join("")}</div>
     <div class="trybox"><span class="eyebrow">✋ Try it</span><div class="prompt">${tq.prompt}</div><div class="opts">${tq.opts.map((o,i)=>`<button class="opt" data-ti="${i}">${esc(o)}</button>`).join("")}</div><div id="tfb" hidden></div></div>
     <div class="qfoot"><button class="reset" id="tprev" ${st?"":"hidden"}>← Back a step</button><button class="reset" id="tskipall">Skip to the game</button></div></div>`;
   wire();
@@ -1624,5 +1628,5 @@ $("tabLearn").onclick=()=>{ stopScene(); clearInterval(gameTimer); try{ if(dict&
 $("tabHouse").onclick=()=>{stopScene();if(tab==="house")room=null;tab="house";render();window.scrollTo(0,0)};
 render();
 </script>
-<script src="games.js?v=23"></script>
+<script src="games.js?v=24"></script>
 </body></html>
