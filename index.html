@@ -305,7 +305,7 @@ nav.tabs{min-height:0}nav.tabs .back[hidden]{display:none}
 </div>
 <div class="toast" id="toast" hidden></div>
 
-<script src="words-pool-basic.js?v=19"></script><script src="words-pool-intermediate.js?v=19"></script><script src="words-pool-advanced.js?v=19"></script><script src="words-pool-pro.js?v=19"></script><script src="words-pool-master.js?v=19"></script><script src="words-levels.js?v=19"></script><script src="words-intermediate.js?v=19"></script><script src="words-advanced.js?v=19"></script><script src="nuance.js?v=19"></script><script src="topics-grammar.js?v=19"></script><script src="topics-grammar-2.js?v=19"></script><script src="topics-grammar-3.js?v=19"></script><script src="topics-more.js?v=19"></script>
+<script src="words-pool-basic.js?v=20"></script><script src="words-pool-intermediate.js?v=20"></script><script src="words-pool-advanced.js?v=20"></script><script src="words-pool-pro.js?v=20"></script><script src="words-pool-master.js?v=20"></script><script src="words-levels.js?v=20"></script><script src="origins.js?v=20"></script><script src="words-intermediate.js?v=20"></script><script src="words-advanced.js?v=20"></script><script src="nuance.js?v=20"></script><script src="topics-grammar.js?v=20"></script><script src="topics-grammar-2.js?v=20"></script><script src="topics-grammar-3.js?v=20"></script><script src="topics-more.js?v=20"></script>
 <script>
 // ---------- content ----------
 const VOCAB = [
@@ -834,7 +834,7 @@ const HAVE=new Set();
   LEVELS.forEach(l=>WORDS[l]=[]);
   feat.forEach(x=>{ if(HAVE.has(x.w)) return; const l=WL[x.w]||"advanced"; if(l==="drop"||!WORDS[l]) return; HAVE.add(x.w); WORDS[l].push(x); }); })();
 // The big pool: thousands of words from WordNet, sorted easier first inside each level.
-const BIG={}; LEVELS.forEach(l=>{ BIG[l]=((window.BIG_WORDS||{})[l]||[]).filter(a=>!HAVE.has(a[0])&&HAVE.add(a[0])).map(a=>({w:a[0],pos:a[1],mean:a[2],syn:a[3],us:a[4],uk:a[4],big:1})); });
+const BIG={}; LEVELS.forEach(l=>{ BIG[l]=((window.BIG_WORDS||{})[l]||[]).filter(a=>!HAVE.has(a[0])&&HAVE.add(a[0])).map(a=>({w:a[0],pos:a[1],mean:a[2],syn:a[3],us:a[4],uk:a[4],big:1,origin:(window.ORIGINS||{})[a[0]]?.[0],from:(window.ORIGINS||{})[a[0]]?.[1]})); });
 // A level = story words mixed into the pool (one story word, then 3 pool words), cut into stages of 20.
 const LWCACHE={};
 const levelWords=l=>LWCACHE[l]||(LWCACHE[l]=(()=>{ const f=WORDS[l].slice(), b=BIG[l].slice(), out=[]; while(f.length||b.length){ if(f.length) out.push(f.shift()); out.push(...b.splice(0,3)); } return out; })());
@@ -970,11 +970,11 @@ function renderVocab(){
     const places=acc==="uk"?["a London café","an office in Manchester","a park in Edinburgh","a train to Brighton"]:["a New York diner","an office in Chicago","a park in Seattle","a road trip in Texas"];
     const place=places[(W.w.length+vs.i)%places.length];
     const mark=s=>esc(s).split(" ").map((t,k)=>`<span data-k="${k}" class="${new RegExp("^\\W*"+W.w,"i").test(t)?"kw":""}">${t}</span>`).join(" ");
-    const tabs=[["meaning","Meaning"],["origin","Where it came from"],["syn","Synonyms"],["ex","Examples"],["real","🎬 Real people"]].filter(t=>t[0]!=="origin"||W.origin); if(!W.origin&&vs.tab==="origin") vs.tab="meaning";
+    const tabs=[["meaning","Meaning"],["origin","Where it came from"],["syn","Synonyms"],["ex","Examples"],["real","🎬 Real people"]]
     if(!vs.tab) vs.tab="meaning";
     const body={
       meaning:`<p class="big-def">${esc(W.mean)}</p>`,
-      origin:W.origin?`<p>${esc(W.origin)}</p><p class="from">📍 ${esc(W.from)}</p>`:"",
+      origin:W.origin?`<p>${esc(W.origin)}</p><p class="from">📍 ${esc(W.from)}</p>`:`<p>We are still writing the full story of <b>${esc(W.w)}</b>: where it started, what its parts meant and how it changed. More word stories are being added.</p>`,
       syn:`${NSET[W.w]?nuanceTable(NSET[W.w],W.w):""}<ul class="syn">${W.syn.map(([s,d])=>`<li><b>${esc(s)}</b><span>${esc(d)}</span></li>`).join("")}</ul><p class="from">Similar words are close, not identical. The note says when to use each one.</p>`,
       ex:`<ul class="exs">${ex.map(s=>`<li><span>${esc(s).replace(new RegExp("\\b("+W.w+")","i"),"<b>$1</b>")}</span><button class="icon" data-say="${esc(s)}" aria-label="Hear this sentence">🔊</button></li>`).join("")}</ul><p class="from">${accName} examples. Change your accent from the Vocabulary page.</p>`,
       real:`<div class="ygload" id="ygload" hidden><div class="spin"></div>Loading real people…</div><div id="ygbox" hidden><div id="ygw"></div>
@@ -986,7 +986,7 @@ function renderVocab(){
     }[vs.tab];
     const last=vs.tab==="real";
     v.innerHTML=`<div class="quiz card">
-      <div class="qhead"><span>${LEVEL_NAME[vs.l]} · ${vs.list?"New words":"Stage "+(vs.si+1)} · Word ${vs.i+1} of ${words.length}</span><span class="dots">${words.map((_,i)=>`<i class="${i<vs.i?"ok":i===vs.i?"now":""}"></i>`).join("")}</span></div>
+      <div class="qhead"><span>${LEVEL_NAME[vs.l]} · ${vs.list?"New words":"Stage "+(vs.si+1)} · Word ${vs.i+1} of ${words.length}</span>${words.length>10?"":`<span class="dots">${words.map((_,i)=>`<i class="${i<vs.i?"ok":i===vs.i?"now":""}"></i>`).join("")}</span>`}</div>${words.length>10?`<div class="pbar" style="margin:6px 0 2px"><i style="width:${vs.i/words.length*100}%"></i></div>`:""}
       <div class="word-head"><h2 class="word">${esc(W.w)}</h2><span class="pos">${W.pos}</span><button class="icon big" id="hear" aria-label="Hear the word">🔊</button></div>
       <div class="mastery">${meter(wsOf(W.w).m)}<span>${MASTERY[wsOf(W.w).m]}</span></div>
       <div class="ctabs" role="tablist">${tabs.map(([k,n])=>`<button role="tab" data-tab="${k}" aria-selected="${vs.tab===k}">${n}</button>`).join("")}</div>
@@ -1606,5 +1606,5 @@ $("tabLearn").onclick=()=>{ stopScene(); clearInterval(gameTimer); try{ if(dict&
 $("tabHouse").onclick=()=>{stopScene();if(tab==="house")room=null;tab="house";render();window.scrollTo(0,0)};
 render();
 </script>
-<script src="games.js?v=19"></script>
+<script src="games.js?v=20"></script>
 </body></html>
