@@ -316,7 +316,7 @@ nav.tabs{min-height:0}nav.tabs .back[hidden]{display:none}
 </div>
 <div class="toast" id="toast" hidden></div>
 
-<script src="words-pool-basic.js?v=29"></script><script src="words-pool-intermediate.js?v=29"></script><script src="words-pool-advanced.js?v=29"></script><script src="words-pool-pro.js?v=29"></script><script src="words-pool-master.js?v=29"></script><script src="words-levels.js?v=29"></script><script src="origins.js?v=29"></script><script src="words-intermediate.js?v=29"></script><script src="words-advanced.js?v=29"></script><script src="nuance.js?v=29"></script><script src="topics-grammar.js?v=29"></script><script src="topics-grammar-2.js?v=29"></script><script src="topics-grammar-3.js?v=29"></script><script src="topics-more.js?v=29"></script><script src="topics-accents.js?v=29"></script><script src="lessons-grammar-1.js?v=29"></script><script src="lessons-grammar-2.js?v=29"></script><script src="lessons-grammar-3.js?v=29"></script><script src="lessons-more.js?v=29"></script>
+<script src="words-pool-basic.js?v=30"></script><script src="words-pool-intermediate.js?v=30"></script><script src="words-pool-advanced.js?v=30"></script><script src="words-pool-pro.js?v=30"></script><script src="words-pool-master.js?v=30"></script><script src="words-levels.js?v=30"></script><script src="origins.js?v=30"></script><script src="words-intermediate.js?v=30"></script><script src="words-advanced.js?v=30"></script><script src="nuance.js?v=30"></script><script src="topics-grammar.js?v=30"></script><script src="topics-grammar-2.js?v=30"></script><script src="topics-grammar-3.js?v=30"></script><script src="topics-more.js?v=30"></script><script src="topics-accents.js?v=30"></script><script src="lessons-grammar-1.js?v=30"></script><script src="lessons-grammar-2.js?v=30"></script><script src="lessons-grammar-3.js?v=30"></script><script src="lessons-more.js?v=30"></script>
 <script>
 // ---------- content ----------
 const VOCAB = [
@@ -1180,6 +1180,7 @@ let ts=null;
 Object.entries(SECS()).forEach(([sec,S])=>S.topics.forEach(t=>{ LESSONS["t_"+sec+"_"+t.id]={group:"topic",tag:t.title,title:t.title,desc:t.intro,icon:t.icon,topic:{sec,id:t.id},build:n=>buildTopic(sec,[t.id],n)}; }));
 function openTopics(sec,id){ quiz=null; ts=id?{sec,screen:"learn",id}:{sec,screen:"list"}; render(); window.scrollTo(0,0); }
 function renderTopics(){
+  if(ts.screen==="tgame"&&window.renderTopicGame) return renderTopicGame();
   const S=SECS()[ts.sec], v=$("view"); const tp=state.tp||(state.tp={});
   state.tplace=state.tplace||{};
   if(ts.screen==="list"&&!state.tplace[ts.sec]&&S.units){
@@ -1248,7 +1249,7 @@ function renderTopics(){
   const head=`<span class="eyebrow" style="color:var(--accent)">${esc(S.title)} · ${t.level}</span><h2>${t.icon} ${esc(t.title)}</h2>`;
   if(st>=n){ // summary
     v.innerHTML=`<div class="quiz">${head}<div class="lsum"><b>🎉 You learned ${n} thing${n>1?"s":""}:</b><ol>${t.learn.map(([h,p])=>`<li><b>${esc(h)}</b><span>${esc(p.split("\n")[0])}</span></li>`).join("")}</ol></div>
-      <p class="sub">Now lock it in with a game. Score 14 out of 20 to complete this step.</p>${tail}</div>`; wire(); return; }
+      <p class="sub">Now lock it in with a game. Score 70% or more in any game to complete this step.</p><h3 style="margin:10px 0 0">🎮 Games for this topic</h3>${window.topicGameTiles?topicGameTiles(t):""}${tail}</div>`; wire(); if(window.mountTopicGames) mountTopicGames(t,k); return; }
   const [h,p,ex]=t.learn[st];
   // colour the words in each example that the rule is about (taken from the rule's title)
   const STOP=new Set("a an the and or of to in on at for is are be with your you it its this that how what when where why who which use add not no yes by as i me my we he she they them his her our their done do does did sure almost maybe means mean usually often always very much more most some any one two all every after before then than but so if just also only same other another thing things something someone word words sentence sentences part parts put make makes say says said show shows start starts end ends first second like need needs can".split(" "));
@@ -1280,7 +1281,7 @@ function goBack(){
   if(tab==="house"){ if(room) room=null; else tab="learn"; }
   else if(quiz) quiz=null;
   else if(menu&&!vs&&!ts) menu=null;
-  else if(ts){ ts=(ts.screen==="learn"||ts.screen==="place")?{sec:ts.sec,screen:"list"}:null; if(ts&&!state.tplace[ts.sec]) state.tplace[ts.sec]="zero"; }
+  else if(ts){ ts=(ts.screen==="learn"||ts.screen==="place"||ts.screen==="tgame")?{sec:ts.sec,screen:"list"}:null; if(ts&&!state.tplace[ts.sec]) state.tplace[ts.sec]="zero"; }
   else if(vs){ if(vs.screen==="hub"||vs.screen==="setup") vs=null; else if(vs.screen==="placement") vs={screen:"setup"}; else if(vs.from==="home") vs=null; else vs={screen:state.vlevel?"hub":"setup"}; }
   render(); window.scrollTo(0,0);
 }
@@ -1642,5 +1643,5 @@ $("tabLearn").onclick=()=>{ stopScene(); clearInterval(gameTimer); try{ if(dict&
 $("tabHouse").onclick=()=>{stopScene();if(tab==="house")room=null;tab="house";render();window.scrollTo(0,0)};
 render();
 </script>
-<script src="games.js?v=29"></script>
+<script src="games.js?v=30"></script><script src="topic-games.js?v=30"></script>
 </body></html>
