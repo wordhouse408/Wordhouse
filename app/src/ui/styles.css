@@ -240,7 +240,7 @@ body.in-flow .app { padding: 0; }
 .hero-go { background: #fff; color: var(--c1); font-weight: 800; border-radius: 99px; padding: 10px 16px; white-space: nowrap; }
 .pill { border: 2px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 99px; padding: 8px 14px; font: inherit; font-weight: 700; cursor: pointer; }
 .big3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 18px 0; }
-@media (max-width: 560px) { .big3 { grid-template-columns: 1fr; } .big-choice { flex-direction: row !important; align-items: center; } .big-choice .bc-icon { margin-right: 6px; } }
+@media (max-width: 560px) { .big3 { grid-template-columns: 1fr; } .big-choice { display: grid !important; grid-template-columns: 52px 1fr; column-gap: 12px; align-items: center; min-height: 84px !important; } .big-choice .bc-icon { grid-row: span 2; text-align: center; } }
 .big-choice { display: flex; flex-direction: column; gap: 4px; padding: 18px; border-radius: 20px; color: #fff; text-decoration: none; min-height: 110px; box-shadow: 0 4px 0 rgba(0, 0, 0, 0.18); }
 .big-choice b { font-size: 1.25rem; }
 .big-choice span:last-child { opacity: 0.9; font-size: 0.92rem; }

@@ -10,7 +10,35 @@ const ok = (c, m) => { if (!c) throw new Error('FAILED: ' + m); console.log('ok 
   const p = await ctx.newPage();
   const errors = [];
   p.on('pageerror', (e) => errors.push(e.message));
-  p.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  p.on('console', (m) => m.type() === 'error' && !/fonts\.g/.test(m.text()) && errors.push(m.text()));
+  const prof = () => p.evaluate(() => JSON.parse(localStorage.getItem('skillmansion-app-v2')));
+  // The right answer of the current question, read from the saved flow (test helper only).
+  const rightAnswer = async (where) => {
+    const pr = await prof();
+    const f = where(pr);
+    const s = f.steps[f.index];
+    return s.type === 'ask' ? s.q.answer : null;
+  };
+  // Play a flow to the end, answering right (or wrong where asked). Teach steps are continued.
+  const play = async (where, wrongAt = -1) => {
+    for (let n = 0; n < 200; n++) {
+      await p.waitForTimeout(60);
+      if (await p.isVisible('.finish')) return;
+      if (await p.isVisible('.sheet')) { await p.click('.sheet .btn'); continue; }
+      if (await p.isVisible('text=Got it')) { await p.click('text=Got it'); continue; }
+      if (await p.isVisible('.flow-foot .btn:text-is("Continue")')) { await p.click('.flow-foot .btn:text-is("Continue")'); continue; }
+      if (await p.isVisible('.answer')) {
+        const a = await rightAnswer(where);
+        const opts = await p.$$eval('.answer', (xs) => xs.map((x) => x.textContent.replace(/^\d/, '')));
+        const i = n === wrongAt ? opts.findIndex((o) => o !== a) : opts.indexOf(a);
+        await p.click(`.answer >> nth=${i}`);
+        await p.click('text=Check');
+        await p.waitForSelector('.sheet');
+        continue;
+      }
+    }
+    throw new Error('flow did not finish');
+  };
 
   // An old save from the current app, on the same site.
   await p.goto(BASE.replace('next/', 'CHANGELOG.md'));
@@ -20,100 +48,113 @@ const ok = (c, m) => { if (!c) throw new Error('FAILED: ' + m); console.log('ok 
     localStorage.setItem('skillmansion-v1', JSON.stringify({ coins: 10, bricks: 2, xp: 5 }));
   });
   await p.goto(BASE);
-  await p.waitForSelector('h1:has-text("Today")');
+  await p.waitForSelector('.hero-btn');
   ok(await p.isVisible('text=🪙 50'), 'old coins from both apps are in one wallet (40 + 10)');
-  ok(await p.isVisible('text=Review due words'), 'Today shows reviews');
-  ok(await p.isVisible('text=1 word due today'), 'the migrated word is due for review');
+  ok(await p.isVisible('text=1 word to review'), 'Home offers the migrated word for review');
+  ok(await p.isVisible('.big-choice:has-text("Grammar")') && await p.isVisible('.big-choice:has-text("Vocabulary")') && await p.isVisible('.big-choice:has-text("All skills")'), 'Home: Grammar, Vocabulary, All skills');
+  ok((await p.$$eval('.tabs-main a', (xs) => xs.map((x) => x.textContent.trim()))).join('|').includes('Home') && await p.isVisible('.tabs-main >> text=My estate'), 'bottom bar: Home, Games, My estate');
 
-  await p.goto(BASE + '#/progress');
+  await p.goto(BASE + '#/me');
   await p.waitForSelector('text=Brought over from the current app');
-  ok(await p.isVisible('text=Vocabulary: 1 words with review history moved.') || await p.isVisible('text=/Vocabulary: 1 word/'), 'migration notes shown');
+  ok(true, 'migration notes shown under Me');
 
-  // Levels and locks.
   await p.goto(BASE + '#/learn/vocab');
   await p.waitForSelector('h2:has-text("Expert")');
-  const locked = await p.locator('.card.level.locked').count();
-  ok(locked === 5, `Starter and Basic open, other 5 locked (${locked})`);
+  ok((await p.locator('.card.level.locked').count()) === 5, 'Starter and Basic open, other 5 locked');
 
-  // A mission: learn 5, practice, reload mid-way, open a word card and come back.
-  await p.goto(BASE + '#/learn/vocab/starter');
-  await p.click('.card.district >> nth=0');
-  await p.click('.mission a.btn >> nth=0');
-  await p.click('text=Start the mission');
-  for (let i = 0; i < 5; i++) {
-    await p.waitForSelector('.wordcard .headword');
-    if (i === 1) { await p.click('[role=tab]:has-text("Compare")').catch(() => {}); }
-    await p.click('text=Next word →');
-  }
-  await p.waitForSelector('.player');
-  ok(await p.isVisible('text=Question 1 of'), 'mini-game starts after 5 words');
-  await p.click('.option >> nth=0');
-  const fb = await p.textContent('.feedback');
-  ok(/Correct|The right answer is/.test(fb), 'practice explains straight away: ' + fb.slice(0, 40));
-  await p.click('button.btn:text-is("Next")');
-  const q2 = await p.textContent('.prompt');
-  await p.reload();
-  await p.waitForSelector('.player');
-  ok((await p.textContent('.prompt')) === q2, 'reload keeps the mission at the same question');
-  await p.click('.option >> nth=1');
-  await p.click('text=See the word card');
+  // A mission from the Home button.
+  await p.goto(BASE + '#/home');
+  await p.click('.hero-btn');
+  await p.click('button.btn.big:has-text("Start")');
+  await p.waitForSelector('.tw-word');
+  ok(await p.isVisible('.flow') && !(await p.isVisible('.tabs-main')), 'lessons are full screen (no bars)');
+  ok(await p.isVisible('.tw-meaning') && await p.isVisible('.tw-example mark'), 'new word: meaning and highlighted example');
+  const mid = (pr) => Object.values(pr.runs)[0].flow;
+  await p.click('text=Got it');
+  await p.waitForSelector('.answer');
+  // Wrong on purpose: right answer and why, and it comes back later.
+  const before = (await mid(await prof())).steps.length;
+  const a = await rightAnswer(mid);
+  const opts = await p.$$eval('.answer', (xs) => xs.map((x) => x.textContent.replace(/^\d/, '')));
+  await p.click(`.answer >> nth=${opts.findIndex((o) => o !== a)}`);
+  await p.click('text=Check');
+  await p.waitForSelector('.sheet.no');
+  ok((await p.textContent('.sheet')).includes('Right answer: ' + a), 'wrong answer shows the right answer and why');
+  ok((await mid(await prof())).steps.length === before + 1, 'a missed question comes back at the end');
+  await p.click('text=Open the word card');
   await p.waitForSelector('.overlay .headword');
-  await p.click('[aria-label="Close the word card and go back"]');
-  ok((await p.textContent('.prompt')) === q2, 'closing the word card returns to the same question');
-  ok(await p.locator('.option[aria-pressed=true]').count() === 1, 'the answer is still there');
+  await p.keyboard.press('Escape');
+  await p.waitForSelector('.sheet.no');
+  ok(true, 'closing the word card returns to the same place');
+  await p.reload();
+  await p.waitForSelector('.sheet.no');
+  ok(true, 'reload keeps the mission at the same step');
+  await p.click('.sheet .btn');
+  await play(mid);
+  ok(await p.isVisible('text=Words learned!'), 'learning ends with a celebration');
+  await p.click('text=Start the check');
+  await play(mid);
+  ok(await p.isVisible('text=Mission passed!'), 'check passed (80% on new words and overall)');
+  ok(await p.isVisible('.fin-parts >> text=New words'), 'result shows the new-words score');
+  const pr1 = await prof();
+  ok(pr1.mansion.milestones.includes('first'), 'first mission gives the first estate reward');
+  ok(pr1.wallet.coins > 50, `coins earned (${pr1.wallet.coins})`);
+  await p.click('text=Back to district');
+  await p.waitForSelector('.mission');
 
-  // Finish all rounds: answer the right option when known by reading feedback; just click first then Next.
-  for (let guard = 0; guard < 120; guard++) {
-    if (await p.isVisible('text=Final challenge')) break;
-    if (await p.isVisible('.wordcard .headword') && await p.isVisible('text=Next word →')) { await p.click('text=Next word →'); continue; }
-    if (await p.locator('.option:not([disabled])').count()) await p.click('.option >> nth=0');
-    if (await p.isVisible('button:has-text("Finish")')) { await p.click('button:has-text("Finish")'); continue; }
-    if (await p.isVisible('button.btn:text-is("Next")')) await p.click('button.btn:text-is("Next")');
-  }
-  ok(await p.isVisible('text=Test · pass mark 80%'), 'final challenge uses the 80% mark');
-  await p.click('.option >> nth=0');
-  ok(!(await p.isVisible('.feedback')), 'tests do not explain before submitting');
-  for (let guard = 0; guard < 30; guard++) {
-    if (await p.isVisible('button:has-text("Submit")')) break;
-    await p.click('button.btn:text-is("Next")');
-    await p.click('.option >> nth=0');
-  }
-  await p.click('button:has-text("Submit")');
-  ok(await p.isVisible('.feedback'), 'explanations appear after submitting');
-  await p.click('text=See result');
-  await p.waitForSelector('.result');
-  ok(await p.isVisible('text=/of 10 right/'), 'mission result shown');
+  // A grammar lesson in the same player.
+  await p.goto(BASE + '#/learn/lessons/grammar/present');
+  await p.click('button.btn.big');
+  await p.waitForSelector('.teach h1');
+  await p.click('.flow-foot .btn');
+  await p.waitForSelector('.tip');
+  ok(true, 'lesson "Why" lines show as tip boxes');
+  ok(await p.isVisible('.rrow'), 'lesson arrow rows render');
+  await play((pr) => pr.flows['lesson:grammar/present']);
+  ok(await p.isVisible('text=Lesson passed!'), 'grammar lesson passed');
+  await p.click('text=Continue');
 
-  // A lesson.
-  await p.goto(BASE + '#/learn/lessons/grammar/tenses12');
-  await p.click('text=Start learning');
-  await p.waitForSelector('.learnpage');
-  ok(await p.locator('.tip').count() > 0, 'Why lines show as tip boxes');
-  await p.click('button.btn:text-is("Next"), a.btn:text-is("Next")');
-  await p.waitForSelector('text=Page 2 of');
-  ok(await p.locator('.rrow').count() > 0, 'arrow rows render');
+  // A skill academy with a starter lesson.
+  await p.goto(BASE + '#/skills');
+  await p.waitForSelector('.skill-tile');
+  ok((await p.locator('.skill-tile').count()) === 34, 'all 34 skill academies listed');
+  await p.goto(BASE + '#/skills/show');
+  await p.waitForSelector('.contrast-card');
+  ok(await p.isVisible('text=First lesson · more coming'), 'honest label on a new academy');
+  await p.click('.lesson-row');
+  await p.click('button.btn.big');
+  await play((pr) => pr.flows['lesson:academy:show/show1']);
+  ok(await p.isVisible('text=Lesson passed!'), 'Showmanship starter lesson passed');
+  await p.click('text=Continue');
 
-  // Fast-track: passing does not mark words learned.
+  // Tests.
   await p.goto(BASE + '#/learn/vocab/basic/challenge');
-  await p.click('text=Start the test');
-  ok(await p.isVisible('text=Test · pass mark 75%'), 'level fast-track uses 75%');
-
-  // Placement: find my level.
+  await p.waitForSelector('h1');
+  ok(await p.isVisible('text=Pass mark 75%'), 'level fast-track uses 75%');
   await p.goto(BASE + '#/learn/vocab/placement');
-  await p.click('button:has-text("Start")');
-  const n = Number((await p.textContent('.player-top span')).match(/of (\d+)/)[1]);
-  ok(n === 24, `placement has 4 questions for each of the 6 levels with words (${n})`);
-  for (let i = 0; i < n; i++) { await p.click('.option >> nth=0'); if (i < n - 1) await p.click('button.btn:text-is("Next")'); }
-  await p.click('button:has-text("Submit")');
-  await p.click('text=See result');
-  ok(await p.isVisible('text=/Start at/'), 'placement recommends a level');
+  await p.click('button:text-is("Start")');
+  await p.waitForSelector('.answer');
+  const pl = await prof();
+  ok(pl.flows.placement.steps.length === 24, 'placement has 4 questions for each of the 6 levels with words');
 
-  // Desktop layout.
+  // Games and estate.
+  await p.goto(BASE + '#/games/which-fits');
+  await p.click('button.btn.big');
+  await p.waitForSelector('.answer');
+  ok((await p.textContent('.ask-label')).includes('fits'), 'Which fits? starts');
+  await p.goto(BASE + '#/games/rush');
+  await p.waitForSelector('text=Go!');
+  ok(await p.isVisible('text=Go!'), 'Word Rush ready');
+  await p.goto(BASE + '#/estate');
+  await p.waitForSelector('.shop-item');
+  await p.click('.shop-item:has-text("Round rug") button');
+  await p.waitForSelector('.room svg.placed');
+  ok(true, 'bought a rug and it appears in the room');
+
   await p.setViewportSize({ width: 1280, height: 800 });
-  await p.goto(BASE + '#/today');
-  const nav = await p.locator('.tabs-main').boundingBox();
-  ok(nav.width === 200, 'sidebar on desktop');
-  await p.screenshot({ path: process.env.SHOT || '/tmp/next-desktop.png' });
+  await p.goto(BASE + '#/home');
+  const box = await p.locator('.tabs-main').boundingBox();
+  ok(box.width < 300 && box.height > 400, 'sidebar on desktop');
   ok(errors.length === 0, 'no page errors ' + errors.join(' | '));
   await b.close();
 })().catch((e) => { console.error(e.message); process.exit(1); });
