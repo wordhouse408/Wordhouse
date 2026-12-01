@@ -4,6 +4,7 @@ Every change is saved as its own version (a "commit"). Nothing is ever overwritt
 
 | Version | Date | What changed |
 |---|---|---|
+| 6 | 2026-12-01 | Back button on every screen (house and shop too) and the phone back gesture; every category has Play with 20 questions per game, a new mix each time; bigger question banks |
 | 5 | 2026-12-01 | Added this list of versions |
 | 4 | 2026-12-01 | App feels faster: fonts load without blocking, real-clips player warms up early, loading spinner, quicker taps and game |
 | 3 | 2026-12-01 | Real people: each clip stops at the end of the sentence (max two lines), up to 4 people per word |

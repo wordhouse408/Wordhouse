@@ -48,6 +48,8 @@ header.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background
 nav.tabs{display:flex;gap:6px;padding-block:14px 4px}
 nav.tabs button{border:0;background:transparent;padding:8px 16px;border-radius:99px;font-weight:800;color:var(--muted)}
 nav.tabs button[aria-selected="true"]{background:var(--accent);color:var(--accent-fg)}
+nav.tabs .back{border:2px solid var(--line);color:var(--fg);order:-1}
+nav.tabs{align-items:center;flex-wrap:wrap}
 main{padding-block:12px 48px}
 .sec-title{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:18px 0 10px;flex-wrap:wrap}
 .sec-title p{margin:0;color:var(--muted);font-size:.92rem}
@@ -123,13 +125,17 @@ details.more p{margin:0 0 8px}
 .exs li span{flex:1;min-width:0}
 .exs b{color:var(--accent)}
 a.btn{display:inline-block;text-decoration:none;margin:4px 0 8px}
+.pbar{height:6px;border-radius:99px;background:var(--surface-2);margin:8px 0 4px;overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--accent);transition:width .3s}
 .ghud{display:flex;justify-content:space-between;gap:10px;font-weight:800;font-variant-numeric:tabular-nums}
 .timer b{color:var(--bad);font-size:1.2rem}
 .streak.hot{color:var(--sun)}
 .lesson .ico{font-family:var(--display);font-weight:700;font-size:1.5rem;color:var(--accent);line-height:1}
 .lesson .tag{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;font-weight:800;color:var(--accent)}
 .lesson p{margin:0;color:var(--muted);font-size:.93rem;flex:1}
-.lesson .go{align-self:flex-start;margin-top:6px;border:0;background:var(--accent);color:var(--accent-fg);font-weight:800;padding:8px 16px;border-radius:12px}
+.gobtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.lesson .go.play{background:var(--sun);color:var(--sun-ink)}
+.lesson .go{border:0;background:var(--accent);color:var(--accent-fg);font-weight:800;padding:8px 16px;border-radius:12px}
 .lesson .done{font-size:.8rem;color:var(--muted)}
 .miles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px}
 .miles li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--surface-2);font-size:.92rem}
@@ -189,7 +195,7 @@ a.btn{display:inline-block;text-decoration:none;margin:4px 0 8px}
 .warn{background:var(--surface-2);border-radius:12px;padding:10px 12px;font-size:.88rem;color:var(--muted);margin-bottom:12px}
 .reset{background:none;border:0;color:var(--muted);text-decoration:underline;font-size:.85rem;padding:0}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
-@media (max-width:520px){.lessons{gap:10px}.lesson{display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:12px;row-gap:2px;padding:14px}.lesson .ico{grid-row:1/3;width:56px;text-align:center;font-size:1.3rem}.lesson p,.lesson .done{display:none}.lesson h3{grid-column:2;font-size:1.05rem}.lesson .go{grid-column:3;grid-row:1/3;margin:0;padding:8px 14px}.lesson .go .n{display:none}.xpbar{width:70px}.prompt{font-size:1.25rem}.quiz{padding:16px}}
+@media (max-width:520px){.lessons{gap:10px}.lesson{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:12px;row-gap:2px;padding:14px}.lesson .ico{grid-row:1/3;width:56px;text-align:center;font-size:1.3rem}.lesson p,.lesson .done{display:none}.lesson h3{grid-column:2;font-size:1.05rem}.lesson .gobtns{grid-column:2;margin-top:8px}.lesson .go{margin:0;padding:8px 16px}.lesson .ico{grid-row:1/4}.lesson .go .n{display:none}.xpbar{width:70px}.prompt{font-size:1.25rem}.quiz{padding:16px}}
 </style>
 
 <header class="bar"><div class="wrap">
@@ -202,6 +208,7 @@ a.btn{display:inline-block;text-decoration:none;margin:4px 0 8px}
 
 <div class="wrap">
   <nav class="tabs" role="tablist">
+    <button id="backBtn" class="back" hidden aria-label="Go back">← Back</button>
     <button id="tabLearn" role="tab" aria-selected="true">Learn</button>
     <button id="tabHouse" role="tab" aria-selected="false">My house</button>
   </nav>
@@ -230,6 +237,19 @@ const VOCAB = [
   ["polite","showing good manners",["showing good manners","talking too much","feeling lonely","being rude"]],
 ];
 const GRAMMAR = [
+  ["Neither of my friends ___ coffee.",["like","likes","liking","to like"],"likes","After \"neither of\", use a singular verb in careful English: neither likes."],
+  ["I ___ never been to Japan.",["have","has","am","did"],"have","Present perfect: I have + past participle (been)."],
+  ["She speaks English very ___.",["good","well","nice","fine"],"well","Use the adverb well to describe how someone does something."],
+  ["We arrived ___ the airport at six.",["at","in","on","to"],"at","Arrive at a place like an airport or station. Arrive in a city or country."],
+  ["My birthday is ___ June.",["in","on","at","by"],"in","Use in with months and years: in June, in 2025."],
+  ["The meeting is ___ Monday.",["on","in","at","by"],"on","Use on with days and dates: on Monday, on 5 May."],
+  ["How ___ water do you drink a day?",["much","many","lots","few"],"much","Water is uncountable, so use how much."],
+  ["How ___ people came to the party?",["many","much","lot","little"],"many","People is countable, so use how many."],
+  ["If I ___ rich, I would travel the world.",["were","am","be","been"],"were","Second conditional for imaginary situations: if I were..., I would..."],
+  ["She asked me where I ___.",["lived","living","to live","am live"],"lived","In reported speech the verb usually moves back in time: \"Where do you live?\" becomes where I lived."],
+  ["This is the man ___ helped me.",["who","which","what","whose"],"who","Use who for people and which for things."],
+  ["I'm used to ___ up early.",["getting","get","got","gets"],"getting","After be used to, use the -ing form."],
+  ["You ___ smoke here. It's not allowed.",["mustn't","don't have to","needn't","can"],"mustn't","Mustn't means it is not allowed. Don't have to means it isn't necessary."],
   ["She ___ to school every day.",["go","goes","going","gone"],"goes","With he, she or it in the present simple, add -s: she goes."],
   ["I have lived here ___ 2019.",["for","since","from","during"],"since","Use since with a starting point (2019). Use for with a length of time (for 5 years)."],
   ["They ___ watching TV when I called.",["was","were","are","be"],"were","Past continuous: they + were + -ing."],
@@ -260,6 +280,11 @@ const ACCENT_WORDS = [
 ];
 // Single-accent listening: [word, look-alike choices, tip]
 const US_LISTEN = [
+  ["often",["offer","oven","orphan"],"Most Americans don't say the t: off-en."],
+  ["either",["ether","eater","other"],"Most Americans say EE-ther."],
+  ["herb",["her","verb","curb"],"Americans drop the h: erb."],
+  ["mobile",["noble","marble","moving"],"Americans say MOH-bul."],
+  ["data",["date","dada","daughter"],"Americans often say DA-da or DAY-da with a soft t."],
   ["water",["waiter","winter","wander"],"Americans often turn the t into a quick soft d: wah-der."],
   ["butter",["better","bother","buffer"],"The double t sounds like a soft d: buh-der."],
   ["car",["core","care","cart"],"American English says the r at the end of a word clearly."],
@@ -272,6 +297,11 @@ const US_LISTEN = [
   ["can't",["can","cant","cent"],"Rhymes with ant. Listen for the t at the end."],
 ];
 const UK_LISTEN = [
+  ["often",["offer","oven","orphan"],"Many British speakers say off-en; some say off-ten."],
+  ["either",["ether","eater","other"],"Many British speakers say EYE-ther."],
+  ["herb",["her","verb","curb"],"British speakers say the h: herb."],
+  ["mobile",["noble","marble","moving"],"British speakers say MOH-bile, rhyming with smile."],
+  ["can't",["can","cant","cent"],"A long ah sound: cahnt."],
   ["water",["waiter","winter","wander"],"British speakers keep a clear t and drop the final r: waw-tuh."],
   ["bath",["both","bat","bass"],"The a is long, like in father: bahth."],
   ["car",["core","care","cart"],"Standard British English drops the r at the end: cah."],
@@ -300,6 +330,14 @@ const UK_TEXT = [
 ];
 // Small talk: [situation, best reply, other replies, why]
 const SMALLTALK = [
+  ["Someone bumps into you and says sorry.","No worries, it's fine.",["You should be sorry.","Sorry is a word.","Go away."],"\"No worries\" or \"That's OK\" keeps things friendly."],
+  ["You arrive late to a meeting.","Sorry I'm late. The traffic was terrible.",["I'm here now.","Why did you start without me?","Late is OK."],"Say sorry and give a short reason."],
+  ["Someone asks: \"How are you?\"","I'm good, thanks! How are you?",["I have a headache, my back hurts, and my cat is sick...","Why?","Yes."],"Keep it short and ask back. It's a greeting, not a real health question."],
+  ["You need directions from a stranger.","Excuse me, could you tell me where the station is?",["Where station?","Hey you! Station!","Tell me the way."],"Start with \"Excuse me\" and use \"could you\"."],
+  ["A friend invites you to dinner, but you're busy.","I'd love to, but I can't tonight. How about Saturday?",["No.","I don't want to.","Maybe, maybe not."],"Say no kindly and offer another time."],
+  ["Someone says they like your shirt.","Thank you! I got it last week.",["I know.","It was cheap.","Why are you looking at me?"],"Say thank you and add a small detail."],
+  ["Someone is speaking too fast for you.","Could you speak a little more slowly, please?",["Slow!","You talk too fast, stop.","I don't understand anything."],"Polite and clear. People are happy to slow down."],
+  ["You see your neighbour in the morning.","Morning! Have a good day at work.",["...","Why are you here?","It's early."],"A short, warm greeting is perfect."],
   ["A neighbour says: \"Lovely weather today, isn't it?\"","Yes, it's beautiful! Perfect for a walk.",["Weather is a word.","No.","Why are you asking me?"],"Agree and add a little detail. That keeps the chat going."],
   ["You meet someone at a party. They say: \"So, what do you do?\"","I'm a nurse. I work at the city hospital. How about you?",["Nothing.","I do many things.","Why do you want to know?"],"Answer, add one detail, then ask the question back."],
   ["A coworker asks: \"How was your weekend?\"","It was great, thanks! I visited my family. How was yours?",["Weekend was.","Fine.","I don't remember."],"A short story plus \"How was yours?\" is friendly and natural."],
@@ -346,6 +384,14 @@ const ROLEPLAYS = {
 };
 // Speaking practice sentences
 const SPEAK_LINES = [
+  "How was your weekend?",
+  "Could you help me with this, please?",
+  "I'm sorry, I didn't catch your name.",
+  "What time does the shop close?",
+  "I really enjoyed the meal, thank you.",
+  "Do you mind if I open the window?",
+  "Let's meet at the café around three.",
+  "I completely agree with you.",
   "Nice to meet you. Where are you from?",
   "Could I have a glass of water, please?",
   "Sorry, could you say that again more slowly?",
@@ -363,6 +409,16 @@ const SPEAK_LINES = [
 ];
 // Word differences (works without voices)
 const WORD_DIFF = [
+  ["gas (for cars)","petrol",["petrol","diesel","fuel","oil"]],
+  ["pants (worn over your legs)","trousers",["trousers","shorts","tights","jeans"]],
+  ["line (of people waiting)","queue",["queue","row","chain","file"]],
+  ["cell phone","mobile",["mobile","handset","cellular","dialler"]],
+  ["parking lot","car park",["car park","garage","parking yard","lay-by"]],
+  ["eraser","rubber",["rubber","wiper","cleaner","remover"]],
+  ["candy","sweets",["sweets","treats","sugars","snacks"]],
+  ["zip code","postcode",["postcode","area number","mail code","house code"]],
+  ["check (at a restaurant)","bill",["bill","receipt","ticket","note"]],
+  ["soccer","football",["football","rugby","cricket","hockey"]],
   ["apartment","flat",["flat","house","room","lodge"]],
   ["elevator","lift",["lift","raise","climber","stair"]],
   ["cookie","biscuit",["biscuit","cake","scone","bun"]],
@@ -374,7 +430,7 @@ const WORD_DIFF = [
   ["trash can","bin",["bin","box","bag","bucket"]],
   ["subway (train)","underground",["underground","tram","railway","tunnel"]],
 ];
-const SPELL = [["color","colour"],["center","centre"],["organize","organise"],["traveled","travelled"],["theater","theatre"],["gray","grey"]];
+const SPELL = [["favorite","favourite"],["neighbor","neighbour"],["realize","realise"],["meter","metre"],["defense","defence"],["catalog","catalogue"],["color","colour"],["center","centre"],["organize","organise"],["traveled","travelled"],["theater","theatre"],["gray","grey"]];
 
 // ---------- house items (simple SVG drawings) ----------
 const ROOMS = [
@@ -469,47 +525,50 @@ function speak(text,lang,rate=.85){
 }
 
 // ---------- question builders ----------
+// take(bank, n): n items, reshuffling the bank each time it runs out, so rounds never run dry
+function take(bank,n){ let out=[], pool=[]; while(out.length<n){ if(!pool.length){ pool=shuffle(bank); if(out.length&&pool.length>1&&pool[0]===out[out.length-1]) pool.push(pool.shift()); } out.push(pool.shift()); } return out; }
 function buildVocab(){
   return shuffle(VOCAB).slice(0,5).map(([w,ans,opts])=>({
     prompt:`What does <b>${esc(w)}</b> mean?`, say:w, opts:shuffle(opts), ans,
     why:`<b>${esc(w)}</b> means ${esc(ans)}.`}));
 }
-function buildGrammar(){
-  return shuffle(GRAMMAR).slice(0,5).map(([s,opts,ans,why])=>({
+function buildGrammar(n=5){
+  return take(GRAMMAR,n).map(([s,opts,ans,why])=>({
     prompt:esc(s).replace("___","<b>_____</b>"), sub:"Choose the word that fits.", opts:shuffle(opts), ans, why:esc(why)}));
 }
-function buildAccent(){
+function buildAccent(n=5){
   const qs=[]; const listen=hasAccents();
+  const nl=listen?Math.round(n*.5):0, nd=Math.round((n-nl)*.6), ns=n-nl-nd;
   if(listen){
-    shuffle(ACCENT_WORDS).slice(0,3).forEach(([w,why])=>{
+    take(ACCENT_WORDS,nl).forEach(([w,why])=>{
       const lang=Math.random()<.5?"en-US":"en-GB";
       qs.push({prompt:`Listen to <b>${esc(w)}</b>. Which accent is it?`,listen:{w,lang},opts:["American","British"],ans:lang==="en-US"?"American":"British",why:esc(why),compare:w});
     });
   }
-  const diffs=shuffle(WORD_DIFF).slice(0,listen?1:3).map(([us,uk,opts])=>({prompt:`An American says <b>${esc(us)}</b>. What does a British person usually say?`,opts:shuffle(opts),ans:uk,why:`US <b>${esc(us)}</b> = UK <b>${esc(uk)}</b>.`,say:null}));
-  const sp=shuffle(SPELL).slice(0,listen?1:2).map(([us,uk])=>({prompt:`Which is the <b>British</b> spelling?`,opts:shuffle([us,uk]),ans:uk,why:`US spelling: ${esc(us)}. UK spelling: ${esc(uk)}.`}));
-  return shuffle(qs.concat(diffs,sp)).slice(0,5);
+  const diffs=take(WORD_DIFF,nd).map(([us,uk,opts])=>({prompt:`An American says <b>${esc(us)}</b>. What does a British person usually say?`,opts:shuffle(opts),ans:uk,why:`US <b>${esc(us)}</b> = UK <b>${esc(uk)}</b>.`,say:null}));
+  const sp=take(SPELL,ns).map(([us,uk])=>({prompt:`Which is the <b>British</b> spelling?`,opts:shuffle([us,uk]),ans:uk,why:`US spelling: ${esc(us)}. UK spelling: ${esc(uk)}.`}));
+  return shuffle(qs.concat(diffs,sp));
 }
 
-function buildOneAccent(lang){
+function buildOneAccent(lang,n=5){
   const name=lang==="en-US"?"American":"British";
   if(voiceFor(lang)){
-    return shuffle(lang==="en-US"?US_LISTEN:UK_LISTEN).slice(0,5).map(([w,others,tip])=>({
+    return take(lang==="en-US"?US_LISTEN:UK_LISTEN,n).map(([w,others,tip])=>({
       prompt:`Listen to the ${name} voice. Which word did you hear?`,listen:{w,lang},autoplay:true,
       opts:shuffle([w,...others]),ans:w,why:`<b>${esc(w)}</b>. ${esc(tip)}`,repeat:{w,lang}}));
   }
-  return shuffle(lang==="en-US"?US_TEXT:UK_TEXT).map(([p,opts,ans,why])=>({prompt:esc(p),opts,ans,why:esc(why),noVoice:name}));
+  return take(lang==="en-US"?US_TEXT:UK_TEXT,n).map(([p,opts,ans,why])=>({prompt:esc(p),opts,ans,why:esc(why),noVoice:name}));
 }
 
-function buildSmallTalk(){
-  return shuffle(SMALLTALK).slice(0,5).map(([sit,ans,others,why])=>({prompt:esc(sit),sub:"What is the best thing to say?",opts:shuffle([ans,...others]),ans,why:esc(why)}));
+function buildSmallTalk(n=5){
+  return take(SMALLTALK,n).map(([sit,ans,others,why])=>({prompt:esc(sit),sub:"What is the best thing to say?",opts:shuffle([ans,...others]),ans,why:esc(why)}));
 }
-function buildRoleplay(){
-  const names=Object.keys(ROLEPLAYS); const name=names[Math.floor(Math.random()*names.length)];
-  return ROLEPLAYS[name].map(([line,ans,others,why])=>({scene:name,prompt:`“${esc(line)}”`,sub:"Choose your reply.",say:line,opts:shuffle([ans,...others]),ans,why:esc(why)}));
+function buildRoleplay(n=5){
+  // whole conversations in a row (a 20-question game = 4 different situations)
+  return take(Object.keys(ROLEPLAYS),Math.ceil(n/5)).flatMap(name=>ROLEPLAYS[name].map(([line,ans,others,why],k)=>({scene:name,first:k===0,prompt:`“${esc(line)}”`,sub:"Choose your reply.",say:line,opts:shuffle([ans,...others]),ans,why:esc(why)}))).slice(0,n);
 }
-function buildSpeak(){
-  return shuffle(SPEAK_LINES).slice(0,5).map(t=>({speak:t,prompt:`“${esc(t)}”`,sub:"Listen, then say it out loud.",say:t,opts:[],ans:null}));
+function buildSpeak(n=5){
+  return take(SPEAK_LINES,n).map(t=>({speak:t,prompt:`“${esc(t)}”`,sub:"Listen, then say it out loud.",say:t,opts:[],ans:null}));
 }
 
 const GROUPS=[
@@ -523,8 +582,8 @@ const LESSONS={
   speak:{group:"conf",tag:"Speaking practice",title:"Say it out loud",desc:"Hear a useful sentence, say it into the microphone and see how close you were.",build:buildSpeak,icon:"🎤"},
   grammar:{group:"found",tag:"English grammar",title:"Fill the gap",desc:"Choose the word that makes the sentence correct, with a short rule after each answer.",build:buildGrammar,icon:"Aa"},
   vocab:{group:"found",tag:"Vocabulary",title:"Learn & play words",desc:"A level test, then word stories, synonyms, examples and real speech, plus the Word Rush game.",build:buildVocab,icon:"📖"},
-  us:{group:"sound",tag:"American accent",title:"Listen like an American",desc:"Hear words in an American voice, pick what you heard and learn how Americans say it.",build:()=>buildOneAccent("en-US"),icon:"🇺🇸"},
-  uk:{group:"sound",tag:"British accent",title:"Listen like a Brit",desc:"Hear words in a British voice, pick what you heard and learn how British people say it.",build:()=>buildOneAccent("en-GB"),icon:"🇬🇧"},
+  us:{group:"sound",tag:"American accent",title:"Listen like an American",desc:"Hear words in an American voice, pick what you heard and learn how Americans say it.",build:n=>buildOneAccent("en-US",n),icon:"🇺🇸"},
+  uk:{group:"sound",tag:"British accent",title:"Listen like a Brit",desc:"Hear words in a British voice, pick what you heard and learn how British people say it.",build:n=>buildOneAccent("en-GB",n),icon:"🇬🇧"},
   accent:{group:"sound",tag:"American vs British",title:"Learn both, side by side",desc:"Guess which accent you heard, compare both voices, and learn US and UK words and spellings.",build:buildAccent,icon:"🇺🇸🇬🇧"},
 };
 
@@ -610,7 +669,7 @@ function renderVocab(){
       <div class="choice" style="margin-top:12px">${LEVELS.map(l=>`<button class="pick small" data-lv="${l}"><b>${LEVEL_NAME[l]}</b></button>`).join("")}</div>
       <div class="qfoot"><button class="btn ghost" id="back">Back</button></div></div>`;
     document.querySelectorAll("[data-acc]").forEach(b=>b.onclick=()=>{state.accent=b.dataset.acc;save();renderVocab()});
-    document.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>{ if(!state.accent){state.accent="us"} state.vlevel=b.dataset.lv;save();vs={screen:"hub"};render()});
+    document.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>{ if(!state.accent){state.accent="us"} state.vlevel=b.dataset.lv;save(); if(vs.then==="play") return startGame(state.vlevel,-1,"home"); vs={screen:"hub"};render()});
     $("takeTest").onclick=()=>{ if(!state.accent) state.accent="us"; save(); vs={screen:"placement",qs:shuffle(PLACEMENT.slice(0,3)).concat(shuffle(PLACEMENT.slice(3,6)),shuffle(PLACEMENT.slice(6))),i:0,right:{beginner:0,intermediate:0,advanced:0}}; render(); };
     $("back").onclick=()=>{vs=null;render()};
     return;
@@ -638,12 +697,14 @@ function renderVocab(){
     v.innerHTML=`<div class="sec-title"><div><span class="eyebrow" style="color:var(--accent)">Foundations</span><h2>Vocabulary</h2></div>
       <p><button class="chip" id="chg">${state.accent==="uk"?"🇬🇧 British":"🇺🇸 American"} · ${LEVEL_NAME[state.vlevel]} · change</button></p></div>
       <p class="sub">Learn a stage word by word, or skip straight to Play if you already know the words.</p>
+      <div class="qfoot" style="justify-content:flex-start;margin:0 0 6px"><button class="btn play" id="mix">▶ Play a mixed game · 20 words</button></div>
       ${LEVELS.map((l,i)=>`<section class="group ${i>lvIdx?"dim":""}"><div class="ghead"><span class="step">${LEVEL_NAME[l]}</span><h3>${i<lvIdx?"Review":i===lvIdx?"Your level":"Challenge"}</h3></div>
         ${WORDS[l].map((ws,si)=>stageRow(l,si,ws)).join("")}</section>`).join("")}
       <div class="qfoot"><button class="btn ghost" id="back">Back to all skills</button></div>`;
     document.querySelectorAll("[data-learn]").forEach(b=>b.onclick=()=>{const [l,si]=b.dataset.learn.split("|");vs={screen:"card",l,si:+si,i:0,tab:"meaning"};render();window.scrollTo(0,0)});
     document.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>{const [l,si]=b.dataset.play.split("|");startGame(l,+si)});
     $("chg").onclick=()=>{vs={screen:"setup"};render()};
+    $("mix").onclick=()=>startGame(state.vlevel,-1);
     $("back").onclick=()=>{vs=null;render()};
     return;
   }
@@ -771,26 +832,28 @@ function gameQuestion(pool,all){
   return {p:`Fill the gap: “${esc(blank)}”`,opts:shuffle([W.w,...others(3).map(x=>x.w)]),ans:W.w};
 }
 let gameTimer=null;
-function startGame(l,si){
-  const pool=WORDS[l][si]; const all=allWordsUpTo("advanced");
-  vs={screen:"game",l,si,pool,all,score:0,streak:0,time:60,q:gameQuestion(pool,all),over:false,coins:0};
+// si = stage index, or -1 for a mixed game over every word up to level l. 20 questions, a new mix every game.
+function startGame(l,si,from){
+  const all=allWordsUpTo("advanced");
+  const pool=si<0?allWordsUpTo(l):WORDS[l][si];
+  const targets=take(pool,PLAY_N);
+  vs={screen:"game",l,si,from,pool,all,targets,n:0,score:0,streak:0,q:gameQuestion([targets[0]],all),over:false,coins:0};
   clearInterval(gameTimer);
-  gameTimer=setInterval(()=>{ if(!vs||vs.screen!=="game"){clearInterval(gameTimer);return} vs.time--; const t=$("gtime"); if(t) t.textContent=vs.time; if(vs.time<=0){clearInterval(gameTimer);endGame()} },1000);
   render(); window.scrollTo(0,0);
 }
 function endGame(){
-  vs.over=true; const key=vs.l+vs.si; const best=state.vbest[key]||0; vs.newBest=vs.score>best; if(vs.newBest) state.vbest[key]=vs.score;
+  vs.over=true; const key=vs.si<0?"mix_"+vs.l:vs.l+vs.si; const best=state.vbest[key]||0; vs.newBest=vs.score>best; if(vs.newBest) state.vbest[key]=vs.score;
   state.coins+=vs.coins; state.xp+=vs.score*5; state.games=(state.games||0)+1; state.types.vocab=(state.types.vocab||0)+1; save(); checkMilestones(); renderGame();
 }
 function renderGame(){
   const v=$("view");
-  if(vs.over){ v.innerHTML=`<div class="quiz result"><span class="eyebrow" style="color:var(--accent)">Word Rush · ${LEVEL_NAME[vs.l]} stage ${vs.si+1}</span>
-    <div class="big">${vs.score}</div><p class="sub">${vs.newBest?"New best score!":"words in 60 seconds"}</p>
+  if(vs.over){ v.innerHTML=`<div class="quiz result"><span class="eyebrow" style="color:var(--accent)">Word Rush · ${LEVEL_NAME[vs.l]} ${vs.si<0?"mixed":"stage "+(vs.si+1)}</span>
+    <div class="big">${vs.score} / ${vs.n}</div><p class="sub">${vs.newBest?"New best score!":"Every game is a new mix. Play as many as you like."}</p>
     <div class="earn"><span>+${vs.coins} coins</span><span>+${vs.score*5} XP</span></div>
     <div class="qfoot" style="justify-content:center"><button class="btn ghost" id="hub">All stages</button><button class="btn ghost" id="learn">Learn these words</button><button class="btn" id="again">Play again</button></div></div>`;
-    $("hub").onclick=()=>{vs={screen:"hub"};render()}; $("again").onclick=()=>startGame(vs.l,vs.si); $("learn").onclick=()=>{vs={screen:"card",l:vs.l,si:vs.si,i:0,tab:"meaning"};render()}; return; }
+    $("hub").onclick=()=>{vs={screen:"hub"};render()}; $("again").onclick=()=>startGame(vs.l,vs.si,vs.from); $("learn").onclick=()=>{vs={screen:"card",l:vs.l,si:Math.max(0,vs.si),i:0,tab:"meaning"};render()}; return; }
   const q=vs.q;
-  v.innerHTML=`<div class="quiz game"><div class="ghud"><span class="timer">⏱ <b id="gtime">${vs.time}</b>s</span><span>Score <b>${vs.score}</b></span><span class="streak ${vs.streak>=3?"hot":""}">🔥 ${vs.streak}</span></div>
+  v.innerHTML=`<div class="quiz game"><div class="ghud"><span>Word Rush · ${vs.n+1}/${PLAY_N}</span><span>Score <b>${vs.score}</b></span><span class="streak ${vs.streak>=3?"hot":""}">🔥 ${vs.streak}</span></div><div class="pbar"><i style="width:${vs.n/PLAY_N*100}%"></i></div>
     <div class="prompt">${q.p}</div><div class="opts">${q.opts.map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div>
     <p class="from">Right answer: 5 coins. Three in a row: double coins.</p>
     <div class="qfoot"><button class="btn ghost" id="stop">Stop game</button></div></div>`;
@@ -798,13 +861,27 @@ function renderGame(){
     if(vs.lock) return; vs.lock=true; const ok=b.dataset.o===q.ans;
     document.querySelectorAll(".opt").forEach(x=>{x.disabled=true; if(x.dataset.o===q.ans)x.classList.add("ok"); else if(x===b)x.classList.add("no")});
     if(ok){vs.score++;vs.streak++;vs.coins+=vs.streak>=3?10:5}else vs.streak=0;
-    setTimeout(()=>{ vs.lock=false; if(vs.over||vs.screen!=="game") return; vs.q=gameQuestion(vs.pool,vs.all); renderGame(); }, ok?220:700);
+    const cur=vs; setTimeout(()=>{ cur.lock=false; if(vs!==cur||vs.over) return; vs.n++; if(vs.n>=PLAY_N) return endGame(); vs.q=gameQuestion([vs.targets[vs.n]],vs.all); renderGame(); }, ok?450:1100);
   });
-  $("stop").onclick=()=>{clearInterval(gameTimer);endGame()};
+  $("stop").onclick=()=>{ if(!vs.n){ goBack(); return; } endGame(); };
 }
+
+// ---------- navigation: a Back button on every screen + the phone's back gesture ----------
+const atHome=()=>tab==="learn"&&!vs&&!quiz;
+let navPushed=false;
+function goBack(){
+  stopScene(); clearInterval(gameTimer); try{ if(dict&&dict.active()) dict.stop(); }catch(e){}
+  if(tab==="house") tab="learn";
+  else if(quiz) quiz=null;
+  else if(vs){ if(vs.screen==="hub"||vs.screen==="setup") vs=null; else if(vs.screen==="placement") vs={screen:"setup"}; else if(vs.from==="home") vs=null; else vs={screen:state.vlevel?"hub":"setup"}; }
+  render(); window.scrollTo(0,0);
+}
+window.addEventListener("popstate",()=>{ awaitingPop=false; navPushed=false; if(!atHome()) goBack(); });
 
 // ---------- views ----------
 function render(){
+  $("backBtn").hidden=atHome();
+  if(!atHome()&&!navPushed){ try{ history.pushState({wordhouse:1},""); navPushed=true; }catch(e){} }
   $("tabLearn").setAttribute("aria-selected",tab==="learn");
   $("tabHouse").setAttribute("aria-selected",tab==="house");
   renderBar();
@@ -815,22 +892,28 @@ function renderLearn(){
   const card=([k,l])=>`
     <div class="lesson"><span class="ico" aria-hidden="true">${l.icon}</span><span class="tag">${l.tag}</span><h3>${l.title}</h3><p>${l.desc}</p>
     <span class="done">Played ${state.types[k]||0} time${state.types[k]===1?"":"s"}</span>
-    <button class="go" data-start="${k}">Start<span class="n"> · 5 questions</span></button></div>`;
+    <div class="gobtns"><button class="go" data-start="${k}">${k==="speak"?"Practise":"Learn"}</button>${k==="speak"?"":`<button class="go play" data-play="${k}">Play · 20</button>`}</div></div>`;
   const L=GROUPS.map(g=>`<section class="group"><div class="ghead"><span class="step">${g.step}</span><h3>${g.title}</h3><p>${g.desc}</p></div>
     <div class="lessons">${Object.entries(LESSONS).filter(([,l])=>l.group===g.id).map(card).join("")}</div></section>`).join("");
   const M=MILESTONES.map(m=>{const g=state.got.includes(m.id);return `<li class="${g?"got":""}"><span class="chk">${g?"✓":""}</span><span>${esc(m.label)}</span><span class="rw">+${m.reward}</span></li>`}).join("");
   $("view").innerHTML=`
     <div class="path"><span class="eyebrow">Communication skills</span><h2>Speak English with confidence, anywhere.</h2>
-      <p>Build your skills in three steps. Each right answer gives 10 coins and 10 XP, and a perfect round adds 20 coins.</p></div>
+      <p>Learn step by step, or jump straight into a game. Play as many games as you like: every game is a new mix of 20 questions.</p></div>
     ${L}
     <div class="sec-title"><h2>Milestones</h2><p>${state.got.length} of ${MILESTONES.length} reached</p></div>
     <ul class="miles">${M}</ul>
     <p class="note">Your progress is saved in this browser only. <button class="reset" id="resetBtn">Start over</button></p>`;
   document.querySelectorAll("[data-start]").forEach(b=>b.onclick=()=>startQuiz(b.dataset.start));
+  document.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>startPlay(b.dataset.play));
   $("resetBtn").onclick=()=>{ if($("resetBtn").dataset.sure){state=fresh();save();render();toast("Progress reset")} else {$("resetBtn").dataset.sure=1;$("resetBtn").textContent="Tap again to erase everything"} };
 }
 
-function startQuiz(kind){ if(kind==="vocab") return openVocab(); loadVoices(); quiz={kind,qs:LESSONS[kind].build(),i:0,marks:[],answered:false,score:0}; render(); window.scrollTo(0,0); }
+function startQuiz(kind){ if(kind==="vocab") return openVocab(); loadVoices(); quiz={kind,qs:LESSONS[kind].build(5),i:0,marks:[],answered:false,score:0}; render(); window.scrollTo(0,0); }
+const PLAY_N=20;
+function startPlay(kind){
+  if(kind==="vocab"){ if(!state.vlevel){ vs={screen:"setup",then:"play"}; render(); return; } return startGame(state.vlevel,-1,"home"); }
+  loadVoices(); quiz={kind,play:true,qs:LESSONS[kind].build(PLAY_N),i:0,marks:[],answered:false,score:0,streak:0,coins:0}; render(); window.scrollTo(0,0);
+}
 
 function renderQuiz(){
   const q=quiz.qs[quiz.i];
@@ -842,18 +925,19 @@ function renderQuiz(){
   else if(q.say){ listen=`<div class="listen"><button id="sayUS">🔊 US</button><button id="sayUK">🔊 UK</button></div>`; }
   const warn=quiz.i!==0?"":(quiz.kind==="accent"&&!hasAccents())?`<div class="warn">This device doesn't have both an American and a British voice, so this round uses word and spelling questions. Try Chrome or Safari for listening questions.</div>`:q.noVoice?`<div class="warn">This device has no ${q.noVoice} voice, so this round teaches the sounds in writing. Try Chrome or Safari to hear them.</div>`:"";
   $("view").innerHTML=`<div class="quiz">
-    <div class="qhead"><span>${LESSONS[quiz.kind].tag} · Question ${quiz.i+1} of ${quiz.qs.length}</span><span class="dots">${dots}</span></div>
+    ${quiz.play?`<div class="ghud"><span>${LESSONS[quiz.kind].tag} game · ${quiz.i+1}/${quiz.qs.length}</span><span>Score <b>${quiz.score}</b></span><span class="streak ${quiz.streak>=3?"hot":""}">🔥 ${quiz.streak}</span></div><div class="pbar"><i style="width:${quiz.i/quiz.qs.length*100}%"></i></div>`
+      :`<div class="qhead"><span>${LESSONS[quiz.kind].tag} · Question ${quiz.i+1} of ${quiz.qs.length}</span><span class="dots">${dots}</span></div>`}
     ${warn}
-    ${q.scene?`<span class="scene-tag">${esc(q.scene)} · ${quiz.i===0?"they start":"they say"}</span>`:""}
+    ${q.scene?`<span class="scene-tag">${esc(q.scene)} · ${q.first?"they start":"they say"}</span>`:""}
     <div class="prompt">${q.prompt}</div>${q.sub?`<p class="sub">${q.sub}</p>`:'<p class="sub"></p>'}
     ${listen}
     <div class="opts">${q.opts.map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div>
     <div id="fb"></div>
-    <div class="qfoot"><button class="btn ghost" id="quit">Leave lesson</button><button class="btn" id="next" hidden>Next</button></div></div>`;
-  if(q.listen){ $("play").onclick=()=>speak(q.listen.w,q.listen.lang); if(q.autoplay){ $("slow").onclick=()=>speak(q.listen.w,q.listen.lang,.55); setTimeout(()=>speak(q.listen.w,q.listen.lang),250); } }
+    <div class="qfoot"><button class="btn ghost" id="quit">${quiz.play?"Stop game":"Leave lesson"}</button><button class="btn" id="next" hidden>Next</button></div></div>`;
+  if(q.listen){ $("play").onclick=()=>speak(q.listen.w,q.listen.lang); if(q.autoplay||quiz.play){ if($("slow")) $("slow").onclick=()=>speak(q.listen.w,q.listen.lang,.55); setTimeout(()=>speak(q.listen.w,q.listen.lang),250); } }
   if(q.say){ $("sayUS").onclick=()=>speak(q.say,"en-US"); $("sayUK").onclick=()=>speak(q.say,"en-GB"); }
   document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(b));
-  $("quit").onclick=()=>{quiz=null;render()};
+  $("quit").onclick=()=>{ if(quiz.play&&quiz.i>0){ quiz.qs=quiz.qs.slice(0,quiz.i); quiz.i=quiz.qs.length; render(); } else { quiz=null; render(); } };
   $("next").onclick=()=>{quiz.i++;quiz.answered=false;render()};
 }
 
@@ -920,6 +1004,15 @@ function finishSpeak(ok,msg){
 function answer(btn){
   if(quiz.answered) return; quiz.answered=true;
   const q=quiz.qs[quiz.i], ok=btn.dataset.o===q.ans;
+  if(quiz.play){ // game: quick feedback, streak bonus, then straight on
+    quiz.marks[quiz.i]=ok; const before=lvl(state.xp);
+    if(ok){ quiz.score++; quiz.streak++; const c=quiz.streak>=3?10:5; quiz.coins+=c; state.coins+=c; state.xp+=5; state.correct++; } else quiz.streak=0;
+    document.querySelectorAll(".opt").forEach(b=>{b.disabled=true; if(b.dataset.o===q.ans)b.classList.add("ok"); else if(b===btn)b.classList.add("no");});
+    if(lvl(state.xp)>before){ const r=ROOMS.find(r=>r.unlock===lvl(state.xp)); toast(`Level ${lvl(state.xp)}!${r?" The "+r.name.toLowerCase()+" is open.":""}`); }
+    save(); renderBar();
+    const cur=quiz, at=quiz.i; setTimeout(()=>{ if(quiz===cur&&quiz.i===at){ quiz.i++; quiz.answered=false; render(); } }, ok?450:1100);
+    return;
+  }
   quiz.marks[quiz.i]=ok; if(ok){quiz.score++;state.correct++;state.coins+=10;state.xp+=10;}
   const lvBefore=lvl(state.xp-(ok?10:0));
   document.querySelectorAll(".opt").forEach(b=>{b.disabled=true; if(b.dataset.o===q.ans)b.classList.add("ok"); else if(b===btn)b.classList.add("no");});
@@ -934,6 +1027,16 @@ function answer(btn){
 }
 
 function renderResult(){
+  if(quiz.play){
+    if(!quiz.counted){ quiz.counted=true; state.rounds++; state.types[quiz.kind]=(state.types[quiz.kind]||0)+1; const key="g_"+quiz.kind; quiz.best=state.vbest[key]||0; if(quiz.score>quiz.best) state.vbest[key]=quiz.score; if(quiz.score===quiz.qs.length&&quiz.qs.length===PLAY_N) state.perfect++; save(); checkMilestones(); }
+    const kind=quiz.kind;
+    $("view").innerHTML=`<div class="quiz result"><span class="eyebrow" style="color:var(--accent)">${LESSONS[kind].tag} game</span>
+      <div class="big">${quiz.score} / ${quiz.qs.length}</div><p class="sub">${quiz.score>quiz.best?"New best score!":"Best score: "+Math.max(quiz.best,quiz.score)}</p>
+      <div class="earn"><span>+${quiz.coins} coins</span><span>+${quiz.score*5} XP</span></div>
+      <div class="qfoot" style="justify-content:center"><button class="btn ghost" id="learnK">Learn mode</button><button class="btn ghost" id="toHouse">My house</button><button class="btn" id="again">Play again</button></div></div>`;
+    $("again").onclick=()=>startPlay(kind); $("learnK").onclick=()=>startQuiz(kind); $("toHouse").onclick=()=>{quiz=null;tab="house";render()};
+    return;
+  }
   const perfect=quiz.score===quiz.qs.length; const bonus=perfect?20:0;
   if(!quiz.counted){ quiz.counted=true; state.rounds++; state.types[quiz.kind]=(state.types[quiz.kind]||0)+1; if(perfect){state.perfect++;state.coins+=bonus;} checkMilestones(); }
   const kind=quiz.kind;
@@ -970,6 +1073,8 @@ function renderHouse(){
 }
 
 setTimeout(()=>{ try{ loadYG() }catch(e){} },2500); // warm up the real-clips player in the background
+let awaitingPop=false;
+$("backBtn").onclick=()=>{ if(navPushed){ try{ awaitingPop=true; history.back(); setTimeout(()=>{ if(awaitingPop){ awaitingPop=false; navPushed=false; goBack(); } },400); return; }catch(e){} } goBack(); };
 $("tabLearn").onclick=()=>{tab="learn";render()};
 $("tabHouse").onclick=()=>{stopScene();tab="house";render()};
 render();
