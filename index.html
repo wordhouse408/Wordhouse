@@ -321,7 +321,7 @@ nav.tabs{min-height:0}nav.tabs .back[hidden]{display:none}
 </div>
 <div class="toast" id="toast" hidden></div>
 
-<script src="words-pool-basic.js?v=33"></script><script src="words-pool-intermediate.js?v=33"></script><script src="words-pool-advanced.js?v=33"></script><script src="words-pool-pro.js?v=33"></script><script src="words-pool-master.js?v=33"></script><script src="words-levels.js?v=33"></script><script src="origins.js?v=33"></script><script src="word-origins.js?v=33"></script><script src="word-details.js?v=33"></script><script src="words-intermediate.js?v=33"></script><script src="words-advanced.js?v=33"></script><script src="nuance.js?v=33"></script><script src="topics-grammar.js?v=33"></script><script src="topics-grammar-2.js?v=33"></script><script src="topics-grammar-3.js?v=33"></script><script src="topics-more.js?v=33"></script><script src="topics-accents.js?v=33"></script><script src="lessons-grammar-1.js?v=33"></script><script src="lessons-grammar-2.js?v=33"></script><script src="lessons-grammar-3.js?v=33"></script><script src="lessons-more.js?v=33"></script>
+<script src="words-pool-basic.js?v=34"></script><script src="words-pool-intermediate.js?v=34"></script><script src="words-pool-advanced.js?v=34"></script><script src="words-pool-pro.js?v=34"></script><script src="words-pool-master.js?v=34"></script><script src="words-levels.js?v=34"></script><script src="origins.js?v=34"></script><script src="word-origins.js?v=34"></script><script src="word-details.js?v=34"></script><script src="words-intermediate.js?v=34"></script><script src="words-advanced.js?v=34"></script><script src="nuance.js?v=34"></script><script src="topics-grammar.js?v=34"></script><script src="topics-grammar-2.js?v=34"></script><script src="topics-grammar-3.js?v=34"></script><script src="topics-more.js?v=34"></script><script src="topics-accents.js?v=34"></script><script src="topics-better.js?v=34"></script><script src="lessons-grammar-1.js?v=34"></script><script src="lessons-grammar-2.js?v=34"></script><script src="lessons-grammar-3.js?v=34"></script><script src="lessons-more.js?v=34"></script>
 <script>
 // ---------- content ----------
 const VOCAB = [
@@ -884,7 +884,7 @@ let vs=null; // vocabulary screen state
 const curList=()=>vs.list||stageOf(vs.l,vs.si);
 // Next n words you haven't met yet at level l (hand-written ones first, then the big pool)
 const newWords=(l,n)=>{ const out=[]; for(let k=Math.max(0,LEVELS.indexOf(l));k<LEVELS.length&&out.length<n;k++) out.push(...levelWords(LEVELS[k]).filter(W=>!state.ws[W.w]&&!state.vl[W.w]).slice(0,n-out.length)); return out; };
-(function(){ const go=()=>{ if(window.WORD_EXTRA) return; const sc=document.createElement("script"); sc.src="word-extra.js?v=33"; sc.onload=()=>{ try{ if(vs&&vs.screen==="card"&&vs.tab!=="real") render(); }catch(e){} }; document.body.appendChild(sc); };
+(function(){ const go=()=>{ if(window.WORD_EXTRA) return; const sc=document.createElement("script"); sc.src="word-extra.js?v=34"; sc.onload=()=>{ try{ if(vs&&vs.screen==="card"&&vs.tab!=="real") render(); }catch(e){} }; document.body.appendChild(sc); };
   if(document.readyState==="complete") setTimeout(go,300); else window.addEventListener("load",()=>setTimeout(go,300)); })();
 function openVocab(){ vs={screen: state.vlevel?"hub":"setup"}; quiz=null; render(); window.scrollTo(0,0); }
 
@@ -984,7 +984,7 @@ function renderVocab(){
         ${n?`<button class="btn" id="refresh">🔁 Refresh ${n} word${n>1?"s":""}</button>`:`<p class="from">No words to refresh today. Learn new ones below.</p>`}</div>`; })()}
       <div class="ctabs lvtabs" role="tablist" style="margin:10px 0 6px">${LEVELS.map((l,i)=>`<button role="tab" aria-selected="${l===lvTab}" data-lvtab="${l}">${lvOpen(l)?"":"🔒 "}${LEVEL_NAME[l]}${l===state.vlevel?" ⭐":""}</button>`).join("")}</div>
       ${lvOpen(lvTab)?`<p class="sub"><b>${LEVEL_NAME[lvTab]}:</b> ${LEVEL_DESC[lvTab]} ${nSt} stages of 20 words, getting harder as you go. ${levelWords(lvTab).filter(W=>state.ws[W.w]||state.vl[W.w]).length} of ${levelWords(lvTab).length.toLocaleString()} met.</p>
-      <div class="qfoot" style="justify-content:flex-start;margin:0 0 6px">${cur<nSt?`<button class="btn" data-learn="${lvTab}|${cur}">▶ Continue: Stage ${cur+1}</button>`:`<button class="btn" id="learnNew">✨ Learn 20 new words</button>`}<button class="btn play" id="mix">🎮 Play · today's, yesterday's and due words</button><button class="btn ghost" id="nuance">🎯 Choose the right word</button></div>
+      <div class="qfoot" style="justify-content:flex-start;margin:0 0 6px">${cur<nSt?`<button class="btn" data-learn="${lvTab}|${cur}">▶ Continue: Stage ${cur+1}</button>`:`<button class="btn" id="learnNew">✨ Learn 20 new words</button>`}<button class="btn play" id="mix">🎮 Play · today's, yesterday's and due words</button><button class="btn ghost" id="nuance">🎯 Choose the right word</button><button class="btn ghost" id="better">💬 Say it better</button></div>
       <div class="jump"><b>Already know some of these?</b><span>Take a 10-question test. We'll find your stage, mark the earlier ones done, and you carry on from there.</span>
         <div class="qfoot" style="justify-content:flex-start;margin:6px 0 0"><button class="btn ghost small" data-ltest="${lvTab}">📍 Where am I in ${LEVEL_NAME[lvTab]}?</button>${nextL&&!lvOpen(nextL)?`<button class="btn ghost small" data-ltest="${nextL}" data-jump="1">⏭ Jump to ${LEVEL_NAME[nextL]}</button>`:""}</div></div>
       <section class="group"><div class="ghead"><span class="step">${LEVEL_NAME[lvTab]}</span><h3>${lvTab===state.vlevel?"Your level":LEVELS.indexOf(lvTab)<LEVELS.indexOf(state.vlevel)?"Review":"Challenge"}</h3></div>
@@ -992,6 +992,7 @@ function renderVocab(){
         ${extra&&cur>=nSt?`<div class="stage"><div class="st-info"><b><span class="stepn">♾️</span> Endless words</b><span>${extra.toLocaleString()} more ${LEVEL_NAME[lvTab]} words after Stage ${nSt}${nextL?`, then ${LEVEL_NAME[nextL]}`:""}. Learn them 20 at a time.</span></div><div class="st-btns"><button class="btn small" id="learnNew2">Learn 20</button></div></div>`:""}</section>`:lockHTML}
       <div class="qfoot"><button class="btn ghost" id="back">Back to all skills</button></div>`;
     if($("nuance")) $("nuance").onclick=()=>{ vs=null; startQuiz("nuance"); };
+    if($("better")) $("better").onclick=()=>{ vs=null; openTopics("better"); };
     document.querySelectorAll("[data-ltest]").forEach(b=>b.onclick=()=>levelTest(b.dataset.ltest,!!b.dataset.jump));
     document.querySelectorAll("[data-stest]").forEach(b=>b.onclick=()=>{ const [l,si,from]=b.dataset.stest.split("|"); stageTest(l,+si,+from); });
     const learn20=()=>{ const list=newWords(lvTab,20); if(!list.length){ toast("You've met every word. Amazing!"); return; } vs={screen:"card",l:lvTab,si:-1,list,i:0,tab:"meaning"}; render(); window.scrollTo(0,0); };
@@ -1298,7 +1299,7 @@ function renderTopics(){
   const pHTML=lines.map(l=>l.includes(" → ")?`<div class="rrow"><b>${esc(l.split(" → ")[0])}</b><span aria-hidden="true">→</span><span>${esc(l.split(" → ").slice(1).join(" → "))}</span></div>`:`<p>${esc(l)}</p>`).join("");
   const paint=e=>{ const m=e.match(/^(Wrong|Right|Choppy|Smooth|UK|US):\s*(.*)$/i); const body=m?m[2]:e;
     const html=esc(body).split(/(\s+)/).map(w=>{ const bare=w.toLowerCase().replace(/[^a-z']/g,""); return bare&&keys.has(bare)?`<mark>${w}</mark>`:w; }).join("");
-    const cls=m?(/wrong|choppy/i.test(m[1])?"bad":"good"):""; return `<p class="ex ${cls}">${m?`<span class="exl">${/wrong|choppy/i.test(m[1])?"✗":"✓"} ${esc(m[1])}</span>`:""}<button class="say" data-say="${esc(body.replace(/\(.*?\)/g,""))}" aria-label="Listen">🔊</button> ${html}</p>`; };
+    const cls=m?(/wrong|choppy/i.test(m[1])?"bad":"good"):""; return `<p class="ex ${cls}">${m?`<span class="exl">${/wrong|choppy/i.test(m[1])?"✗":"✓"} ${esc(m[1])}</span>`:""}<button class="say" data-say="${esc(body.replace(/\(.*?\)/g,""))}" aria-label="Listen">🔊</button> <span>${html}</span></p>`; };
   const q=t.qs[st%t.qs.length], tq=topicQ(t,q);
   v.innerHTML=`<div class="quiz">${head}
     <div class="lsteps">${t.learn.map((_,i)=>`<i class="${i<st?"ok":i===st?"now":""}"></i>`).join("")}<span>Step ${st+1} of ${n}</span></div>
@@ -1682,5 +1683,5 @@ $("tabLearn").onclick=()=>{ stopScene(); clearInterval(gameTimer); try{ if(dict&
 $("tabHouse").onclick=()=>{stopScene();if(tab==="house")room=null;tab="house";render();window.scrollTo(0,0)};
 render();
 </script>
-<script src="games.js?v=33"></script><script src="topic-games.js?v=33"></script>
+<script src="games.js?v=34"></script><script src="topic-games.js?v=34"></script>
 </body></html>
