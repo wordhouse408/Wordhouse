@@ -53,6 +53,9 @@ const LEVEL_TITLE=id=>id[0].toUpperCase()+id.slice(1);
 // 1 Dec (Shaik, decision card): the old Master words are Cambridge C2, so they belong in Expert.
 // Master becomes its own curriculum (eloquence, rhetoric, storytelling), written in content-src/master/.
 for(const w of words) if(w.level==='master'&&w.source!=='SkillMansion Master curriculum (R2)') w.level='expert';
+// 1 Dec (Shaik: "official lists, then 1,500"): words the open CEFR lists place LOWER move down to that level.
+{const mv=JSON.parse(fs.readFileSync(path.join(__dirname,'../content-src/levels-cefr.json'),'utf8')).moves;
+ for(const w of words) if(mv[w.sense]) w.level=mv[w.sense];}
 for(const w of words){ w.district=w.level+'-words'; topicOf[w.district]=LEVEL_TITLE(w.level); }
 words.sort((a,b)=>LEVELS.indexOf(a.level)-LEVELS.indexOf(b.level));
 const districts=[];const dseen={};
