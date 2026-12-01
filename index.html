@@ -684,18 +684,22 @@ function renderVocab(){
       loadYG().then(ok=>{ const box=$("ygbox"); if(!ok||!box||vs.tab!=="real"||WORDS[vs.l][vs.si][vs.i]?.w!==word) return;
         try{ const wdt=Math.min(640,box.parentElement.clientWidth);
           // One sentence per person, played slower, then pause until the learner asks for more
-          let total=0, track=1, heard=0, slow=true;
+          let total=0, track=1, heard=0, slow=true, lastCap="";
           const setRate=()=>{ try{ wg.setSpeed(slow?0.75:1) }catch(e){} };
           const status=t=>{ const s=$("ygstatus"); if(s) s.textContent=t; };
-          const nav=()=>{ const n=$("ygnext"); if(n){ n.disabled=track>=total; n.textContent=track>=total?"No more people":"▶ Next person"; } status(`Person ${track} of ${Math.min(total,99)||"?"}`); };
+          const MAX=4; const shown=()=>Math.min(total,MAX);
+          const nav=()=>{ const n=$("ygnext"); if(n){ n.disabled=track>=shown(); n.textContent=track>=shown()?"That's all for this word":"▶ Next person"; } status(`Person ${track} of ${shown()||"?"}`); };
           const wg=new YG.Widget("ygw",{width:wdt,autoStart:1,components:8,captionSize:20,restrictionMode:1,events:{
             onFetchDone:e=>{ total=(e&&e.totalResult)||0; if(!total){ box.hidden=true; $("scnbox").hidden=false; run(); return; } nav(); },
             onPlayerReady:()=>setRate(),
-            onVideoChange:e=>{ track=(e&&e.trackNumber)||track; heard=0; setRate(); nav(); },
-            onCaptionConsumed:()=>{ if(++heard>=1){ try{ wg.pause() }catch(e){} status(`Person ${track} of ${Math.min(total,99)} · finished`); } },
+            onVideoChange:e=>{ track=(e&&e.trackNumber)||track; heard=0; lastCap=""; setRate(); nav(); },
+            onCaptionChange:e=>{ lastCap=(e&&e.caption)||""; },
+            onCaptionConsumed:()=>{ heard++; const ends=/[.?!]["”']?\s*$/.test(lastCap.replace(/\[\[\[|\]\]\]/g,""));
+              // stop at the end of the sentence with the word, or after one more line for context (never more than two)
+              if(ends||heard>=2){ try{ wg.pause() }catch(e){} status(`Person ${track} of ${shown()} · done`); } },
           }});
           $("ygreplay").onclick=()=>{ heard=0; setRate(); try{ wg.replay() }catch(e){} };
-          $("ygnext").onclick=()=>{ heard=0; try{ wg.next() }catch(e){} };
+          $("ygnext").onclick=()=>{ if(track>=shown()) return; heard=0; try{ wg.next() }catch(e){} };
           $("ygslow").onclick=()=>{ slow=!slow; $("ygslow").textContent=slow?"🐢 Slow (on)":"🐢 Slow (off)"; setRate(); };
           clearTimeout(scnTimer); stopScene(); ygw=wg; $("scnbox").hidden=true; box.hidden=false; wg.fetch(word,"english",acc);
         }catch(e){} }); }
