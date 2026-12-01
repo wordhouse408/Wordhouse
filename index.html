@@ -3,7 +3,10 @@
 <title>Wordhouse</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://youglish.com">
+<link rel="preconnect" href="https://www.youtube.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@400;700;800&display=swap" media="print" onload="this.media='all'">
 <style>
 /* Layout: sticky status bar (level, XP, coins) over two tabs, Learn and My House; house is an illustrated room with a shop list below */
 :root{
@@ -25,7 +28,12 @@
 body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
 h1,h2,h3{font-family:var(--display);font-weight:600;text-wrap:balance;margin:0}
+button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer}
+button:active:not(:disabled){transform:scale(.97)}
+.ygload{display:grid;place-items:center;gap:10px;min-height:200px;border-radius:16px;background:var(--surface-2);color:var(--muted);font-weight:800}
+.spin{width:34px;height:34px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--accent);animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
 button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .wrap{max-width:880px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 header.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
@@ -655,7 +663,7 @@ function renderVocab(){
       origin:`<p>${esc(W.origin)}</p><p class="from">📍 ${esc(W.from)}</p>`,
       syn:`<ul class="syn">${W.syn.map(([s,d])=>`<li><b>${esc(s)}</b><span>${esc(d)}</span></li>`).join("")}</ul><p class="from">Similar words are close, not identical. The note says when to use each one.</p>`,
       ex:`<ul class="exs">${ex.map(s=>`<li><span>${esc(s).replace(new RegExp("\\b("+W.w+")","i"),"<b>$1</b>")}</span><button class="icon" data-say="${esc(s)}" aria-label="Hear this sentence">🔊</button></li>`).join("")}</ul><p class="from">${accName} examples. Change your accent from the Vocabulary page.</p>`,
-      real:`<div id="ygbox" hidden><div id="ygw"></div>
+      real:`<div class="ygload" id="ygload" hidden><div class="spin"></div>Loading real people…</div><div id="ygbox" hidden><div id="ygw"></div>
         <div class="ygctl"><span id="ygstatus" class="from">Finding people who say “${esc(W.w)}”…</span>
         <div class="listen"><button id="ygreplay">🔁 Hear again</button><button id="ygslow">🐢 Slow (on)</button><button id="ygnext">▶ Next person</button></div></div><p class="from">Real clips from YouTube, found by YouGlish. Each video belongs to its owner and is protected by copyright.</p></div>
         <div id="scnbox"><div class="scn" id="scn" data-who="0"><span class="scn-place">📍 ${place}</span><div class="bubble" id="bubble">${mark(ex[0])}</div>
@@ -680,8 +688,10 @@ function renderVocab(){
     $("next").onclick=()=>{ stopScene(); const k=order.indexOf(vs.tab); if(k<order.length-1){vs.tab=order[k+1];renderVocab()} else nextWord(false); };
     $("hub").onclick=()=>{stopScene();vs={screen:"hub"};render()};
     if(last){ const run=()=>playScene(ex,lang,mark); $("replay").onclick=run;
-      const word=W.w, scnTimer=setTimeout(run,300);
-      loadYG().then(ok=>{ const box=$("ygbox"); if(!ok||!box||vs.tab!=="real"||WORDS[vs.l][vs.si][vs.i]?.w!==word) return;
+      const word=W.w; const showScene=()=>{ const l=$("ygload"); if(l) l.hidden=true; const sb=$("scnbox"); if(sb){ sb.hidden=false; run(); } };
+      let scnTimer=null; if(ygState===false) { showScene(); } else { $("scnbox").hidden=true; $("ygload").hidden=false; scnTimer=setTimeout(showScene,6000); }
+      loadYG().then(ok=>{ const box=$("ygbox"); if(!box||!vs||vs.tab!=="real"||WORDS[vs.l][vs.si][vs.i]?.w!==word) return;
+        if(!ok){ clearTimeout(scnTimer); if($("scnbox").hidden) showScene(); return; }
         try{ const wdt=Math.min(640,box.parentElement.clientWidth);
           // One sentence per person, played slower, then pause until the learner asks for more
           let total=0, track=1, heard=0, slow=true, lastCap="";
@@ -690,7 +700,7 @@ function renderVocab(){
           const MAX=4; const shown=()=>Math.min(total,MAX);
           const nav=()=>{ const n=$("ygnext"); if(n){ n.disabled=track>=shown(); n.textContent=track>=shown()?"That's all for this word":"▶ Next person"; } status(`Person ${track} of ${shown()||"?"}`); };
           const wg=new YG.Widget("ygw",{width:wdt,autoStart:1,components:8,captionSize:20,restrictionMode:1,events:{
-            onFetchDone:e=>{ total=(e&&e.totalResult)||0; if(!total){ box.hidden=true; $("scnbox").hidden=false; run(); return; } nav(); },
+            onFetchDone:e=>{ total=(e&&e.totalResult)||0; if(!total){ box.hidden=true; showScene(); return; } nav(); },
             onPlayerReady:()=>setRate(),
             onVideoChange:e=>{ track=(e&&e.trackNumber)||track; heard=0; lastCap=""; setRate(); nav(); },
             onCaptionChange:e=>{ lastCap=(e&&e.caption)||""; },
@@ -701,7 +711,7 @@ function renderVocab(){
           $("ygreplay").onclick=()=>{ heard=0; setRate(); try{ wg.replay() }catch(e){} };
           $("ygnext").onclick=()=>{ if(track>=shown()) return; heard=0; try{ wg.next() }catch(e){} };
           $("ygslow").onclick=()=>{ slow=!slow; $("ygslow").textContent=slow?"🐢 Slow (on)":"🐢 Slow (off)"; setRate(); };
-          clearTimeout(scnTimer); stopScene(); ygw=wg; $("scnbox").hidden=true; box.hidden=false; wg.fetch(word,"english",acc);
+          clearTimeout(scnTimer); stopScene(); ygw=wg; $("scnbox").hidden=true; $("ygload").hidden=true; box.hidden=false; wg.fetch(word,"english",acc);
         }catch(e){} }); }
     return;
   }
@@ -742,12 +752,12 @@ function playScene(lines,lang,mark){
 }
 
 // ---------- YouGlish: real YouTube clips. Loads only where the page is allowed to reach youglish.com (not inside the Claude preview) ----------
-let ygPromise=null, ygw=null;
+let ygPromise=null, ygw=null, ygState=null; // null = unknown, true = clips available, false = blocked here
 function loadYG(){ if(ygPromise) return ygPromise;
   ygPromise=new Promise(res=>{ if(window.YG&&YG.Widget) return res(true);
     window.onYouglishAPIReady=()=>res(true);
     try{ const sc=document.createElement("script"); sc.src="https://youglish.com/public/emb/widget.js"; sc.async=true; sc.onerror=()=>res(false); document.head.appendChild(sc); }catch(e){ res(false); }
-    setTimeout(()=>res(!!(window.YG&&YG.Widget)),8000); });
+    setTimeout(()=>res(!!(window.YG&&YG.Widget)),5000); }).then(ok=>{ ygState=ok; if(!ok) ygPromise=null; return ok; });
   return ygPromise; }
 
 // ---------- Word Rush game ----------
@@ -788,7 +798,7 @@ function renderGame(){
     if(vs.lock) return; vs.lock=true; const ok=b.dataset.o===q.ans;
     document.querySelectorAll(".opt").forEach(x=>{x.disabled=true; if(x.dataset.o===q.ans)x.classList.add("ok"); else if(x===b)x.classList.add("no")});
     if(ok){vs.score++;vs.streak++;vs.coins+=vs.streak>=3?10:5}else vs.streak=0;
-    setTimeout(()=>{ vs.lock=false; if(vs.over||vs.screen!=="game") return; vs.q=gameQuestion(vs.pool,vs.all); renderGame(); }, ok?350:900);
+    setTimeout(()=>{ vs.lock=false; if(vs.over||vs.screen!=="game") return; vs.q=gameQuestion(vs.pool,vs.all); renderGame(); }, ok?220:700);
   });
   $("stop").onclick=()=>{clearInterval(gameTimer);endGame()};
 }
@@ -959,6 +969,7 @@ function renderHouse(){
   });
 }
 
+setTimeout(()=>{ try{ loadYG() }catch(e){} },2500); // warm up the real-clips player in the background
 $("tabLearn").onclick=()=>{tab="learn";render()};
 $("tabHouse").onclick=()=>{stopScene();tab="house";render()};
 render();
