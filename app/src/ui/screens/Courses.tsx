@@ -28,6 +28,9 @@ export function Courses({ index: ix, route }: { index: WordIndex; route: Route }
         <Crumbs items={[{ label: 'Home', path: ['home'] }, { label: '100-day courses' }]} />
         <h1>100-day courses</h1>
         <p className="lead">A small plan for every day: new words, a short lesson, and every 7th day a review and speaking day. Pick the course for your level.</p>
+        <a className="pill" href={href(['learn', 'vocab', 'levels'])}>
+          🌱 Vocabulary by level: Starter → Master, each with its own path and level check
+        </a>
         <div className="grid">
           {cj.data.courses.map((c) => {
             const mine = p.courses[c.id];
