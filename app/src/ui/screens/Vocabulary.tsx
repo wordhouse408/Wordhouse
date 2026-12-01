@@ -160,7 +160,19 @@ function DistrictView({ ix, district: d, route }: { ix: WordIndex; district: Dis
 /** A word list's missions, its check and all its words. Shown on the level page itself. */
 function DistrictBody({ ix, district: d, route }: { ix: WordIndex; district: District; route: Route }) {
   const p = useLearner((s) => s.profile);
+  const putRun = useLearner((s) => s.putRun);
   const ms = missionList(p, ix, d);
+  // Learn = meet the words, then the check. Test = straight to the check (for words you already know).
+  const begin = (m: (typeof ms)[number], how: 'learn' | 'test') => {
+    const now = new Date().toISOString();
+    const earned = useLearner.getState().profile.wallet.earned;
+    const words = m.senses.map((s) => ix.bySense.get(s)!).filter(Boolean);
+    const earlier = ms.filter((x) => x.n < m.n).flatMap((x) => x.senses.map((s) => ix.bySense.get(s)!).filter(Boolean));
+    const title = `${d.title} · Mission ${m.n}`;
+    const run = startMission(m, title, words, ix.words, now, earned, ix.nuance);
+    putRun(how === 'test' ? toCheck(run, words, earlier, ix.words, now, earned, ix.nuance) : run);
+    go(['learn', 'vocab', d.level, d.id, 'm', String(m.n)]);
+  };
   const words = ix.words.filter((w) => w.district === d.id);
   return (
     <>
@@ -177,9 +189,23 @@ function DistrictBody({ ix, district: d, route }: { ix: WordIndex; district: Dis
                 {m.senses.length} words{m.passed ? ` · best ${Math.round(m.best * 100)}%` : ''}
               </span>
               {m.open ? (
-                <a className="btn" href={href(['learn', 'vocab', d.level, d.id, 'm', String(m.n)])}>
-                  {running ? 'Continue' : m.passed ? 'Play again' : 'Start'}
-                </a>
+                running ? (
+                  <a className="btn" href={href(['learn', 'vocab', d.level, d.id, 'm', String(m.n)])}>
+                    Continue
+                  </a>
+                ) : (
+                  <div className="row mission-actions">
+                    <button className="btn" onClick={() => begin(m, 'learn')}>
+                      📖 Learn
+                    </button>
+                    <a className="btn ghost" href={href(['games', 'rush'], { m: m.id })}>
+                      🎮 Play
+                    </a>
+                    <button className="btn ghost" onClick={() => begin(m, 'test')}>
+                      ✅ Test
+                    </button>
+                  </div>
+                )
               ) : (
                 <span className="tag">🔒 Pass mission {m.n - 1} first</span>
               )}
@@ -237,6 +263,8 @@ function Mission({ ix, route, district: d, n }: { ix: WordIndex; route: Route; d
   const nextM = list.find((x) => x.n === n + 1);
   const run: MissionRun | undefined = p.runs[m.id];
   const earned = () => useLearner.getState().profile.wallet.earned;
+  const learn = () => putRun(startMission(m, title, words, ix.words, now(), earned(), ix.nuance));
+  const test = () => putRun(toCheck(startMission(m, title, words, ix.words, now(), earned(), ix.nuance), words, earlier, ix.words, now(), earned(), ix.nuance));
 
   if (checked) {
     return (
@@ -263,12 +291,20 @@ function Mission({ ix, route, district: d, n }: { ix: WordIndex; route: Route; d
         <Crumbs items={crumbs} />
         <h1>{title}</h1>
         <p className="lead">
-          Learn {words.length} words one at a time and use each one straight away. Then a short check: {passMark('mission')} on the new words to pass.
+          Learn {words.length} words one at a time and use each one straight away, then a short check ({passMark('mission')} on the new words to pass). Already know them? Take the test straight away.
         </p>
         <BrickWall ix={ix} senses={m.senses} />
-        <button className="btn big" onClick={() => putRun(startMission(m, title, words, ix.words, now(), earned(), ix.nuance))}>
-          Start
-        </button>
+        <div className="row">
+          <button className="btn big" onClick={learn}>
+            📖 Learn
+          </button>
+          <a className="btn big ghost" href={href(['games', 'rush'], { m: m.id })}>
+            🎮 Play
+          </a>
+          <button className="btn big ghost" onClick={test}>
+            ✅ Test
+          </button>
+        </div>
       </>
     );
   }

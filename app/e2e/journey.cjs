@@ -65,7 +65,7 @@ const ok = (c, m) => { if (!c) throw new Error('FAILED: ' + m); console.log('ok 
   // A mission from the Home button.
   await p.goto(BASE + '#/home');
   await p.click('.hero-btn');
-  await p.click('button.btn.big:has-text("Start")');
+  await p.click('button.btn.big:has-text("Learn")');
   await p.waitForSelector('.tw-word');
   ok(await p.isVisible('.flow') && !(await p.isVisible('.tabs-main')), 'lessons are full screen (no bars)');
   ok(await p.isVisible('.tw-meaning') && await p.isVisible('.tw-example mark'), 'new word: meaning and highlighted example');
@@ -101,6 +101,19 @@ const ok = (c, m) => { if (!c) throw new Error('FAILED: ' + m); console.log('ok 
   ok(pr1.wallet.coins > 50, `coins earned (${pr1.wallet.coins})`);
   await p.click('text=Back to the level');
   await p.waitForSelector('.mission');
+
+  // Every mission offers Learn, Play and Test; Play uses that mission's words.
+  await p.goto(BASE + '#/learn/vocab/starter');
+  await p.waitForSelector('.mission-actions');
+  ok(/Learn.*Play.*Test/.test(await p.locator('.mission-actions').first().textContent()), 'missions show Learn, Play and Test');
+  await p.locator('.mission-actions a:has-text("Play")').first().click();
+  await p.waitForSelector('text=Go!');
+  ok(true, 'Play opens Word Rush for that mission');
+  await p.goto(BASE + '#/learn/vocab/starter');
+  await p.waitForSelector('.mission-actions');
+  await p.locator('.mission-actions button:has-text("Test")').nth(0).click();
+  await p.waitForSelector('.answer');
+  ok(Object.values((await prof()).runs).some((r) => r.phase === 'check'), 'Test goes straight to the check');
 
   // A grammar lesson in the same player.
   await p.goto(BASE + '#/learn/lessons/grammar/present');

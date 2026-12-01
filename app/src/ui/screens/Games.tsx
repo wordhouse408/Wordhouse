@@ -1,3 +1,4 @@
+import { missionsFor } from '../../engine/mission';
 import { useEffect, useRef, useState } from 'react';
 import { useContent } from '../../content/load';
 import { isDone, score, startFlow, type Flow } from '../../engine/flow';
@@ -18,7 +19,7 @@ const COINS_PER_RIGHT = 2;
 export function Games({ index: ix, route }: { index: WordIndex; route: Route }) {
   const old = useContent('games.json');
   const id = route.path[1];
-  if (id === 'rush') return <WordRush ix={ix} />;
+  if (id === 'rush') return <WordRush ix={ix} mission={route.query.m} />;
   if (id === 'which-fits') return <WhichFits ix={ix} />;
   if ((MINI_GAMES as readonly string[]).includes(id)) return <MiniGame id={id as MiniGameId} ix={ix} />;
   return (
@@ -62,7 +63,7 @@ export function Games({ index: ix, route }: { index: WordIndex; route: Route }) 
 }
 
 /** Word Rush: 60 seconds of quick meaning matches from words you have met (or Starter words). */
-function WordRush({ ix }: { ix: WordIndex }) {
+function WordRush({ ix, mission }: { ix: WordIndex; mission?: string }) {
   const p = useLearner((s) => s.profile);
   const reward = useLearner((s) => s.reward);
   const sound = p.settings.sound;
@@ -82,7 +83,11 @@ function WordRush({ ix }: { ix: WordIndex }) {
     }
   })());
   const met = ix.words.filter((w) => p.words[w.sense]);
-  const pool = met.length >= 12 ? met : ix.words.filter((w) => w.level === 'starter' || w.level === 'basic');
+  // Played from a mission (Play button): only that mission's words.
+  const md = mission ? ix.districtById.get(mission.split('/')[0]) : undefined;
+  const mWords = md ? (missionsFor(md, ix.words).find((x) => x.id === mission)?.senses ?? []).map((s) => ix.bySense.get(s)!).filter(Boolean) : [];
+  const pool = mWords.length ? mWords : met.length >= 12 ? met : ix.words.filter((w) => w.level === 'starter' || w.level === 'basic');
+  const leave = () => (md ? go(['learn', 'vocab', md.level]) : go(['games']));
 
   const nextQ = () => {
     const r = rng(`${seed.current}:${n.current++}`);
@@ -121,7 +126,7 @@ function WordRush({ ix }: { ix: WordIndex }) {
   return (
     <div className="flow" role="dialog" aria-modal="true" aria-label="Word Rush">
       <div className="flow-top">
-        <button className="icon" onClick={() => go(['games'])} aria-label="Leave the game">
+        <button className="icon" onClick={leave} aria-label="Leave the game">
           ✕
         </button>
         <div className="bar grow" aria-hidden="true">
@@ -184,8 +189,8 @@ function WordRush({ ix }: { ix: WordIndex }) {
               </div>
             </div>
             <div className="row center-row">
-              <button className="btn ghost" onClick={() => go(['games'])}>
-                Games
+              <button className="btn ghost" onClick={leave}>
+                {md ? 'Back to the level' : 'Games'}
               </button>
               <button className="btn big" onClick={() => setState('ready')}>
                 Play again
