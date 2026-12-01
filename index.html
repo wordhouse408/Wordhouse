@@ -283,6 +283,15 @@ nav.tabs{min-height:0}nav.tabs .back[hidden]{display:none}
 .sk-go{font-size:1.8rem;color:var(--muted)}
 .hmore{margin:18px 0;background:var(--surface);border-radius:16px;padding:10px 14px}.hmore summary{cursor:pointer;font-weight:800;color:var(--muted)}
 .ygspd{display:inline-flex;gap:4px;flex-wrap:wrap}.ygspd button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
+
+.agrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.atile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:104px;border:0;border-radius:20px;background:var(--surface);color:var(--fg);font:inherit;cursor:pointer;padding:12px 6px;box-shadow:0 3px 0 var(--line);text-align:center}
+.atile:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.atile .at-i{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;font-size:1.6rem;font-weight:900;background:color-mix(in srgb,var(--sc,var(--accent)) 16%,transparent);color:var(--sc,var(--accent))}
+.atile b{font-size:.9rem;line-height:1.2}
+.atile.locked{opacity:.55}.atile.next{box-shadow:0 0 0 2px var(--accent),0 3px 0 var(--line)}
+.at-b{position:absolute;top:6px;left:6px;min-width:20px;height:20px;border-radius:99px;background:var(--surface-2);font-size:.7rem;font-weight:900;display:grid;place-items:center;padding:0 5px}.at-b.ok{background:var(--good);color:#fff}
+.tgrid{margin:8px 0 4px}
 </style>
 
 <header class="bar"><div class="wrap">
@@ -306,7 +315,7 @@ nav.tabs{min-height:0}nav.tabs .back[hidden]{display:none}
 </div>
 <div class="toast" id="toast" hidden></div>
 
-<script src="words-pool-basic.js?v=21"></script><script src="words-pool-intermediate.js?v=21"></script><script src="words-pool-advanced.js?v=21"></script><script src="words-pool-pro.js?v=21"></script><script src="words-pool-master.js?v=21"></script><script src="words-levels.js?v=21"></script><script src="origins.js?v=21"></script><script src="words-intermediate.js?v=21"></script><script src="words-advanced.js?v=21"></script><script src="nuance.js?v=21"></script><script src="topics-grammar.js?v=21"></script><script src="topics-grammar-2.js?v=21"></script><script src="topics-grammar-3.js?v=21"></script><script src="topics-more.js?v=21"></script>
+<script src="words-pool-basic.js?v=22"></script><script src="words-pool-intermediate.js?v=22"></script><script src="words-pool-advanced.js?v=22"></script><script src="words-pool-pro.js?v=22"></script><script src="words-pool-master.js?v=22"></script><script src="words-levels.js?v=22"></script><script src="origins.js?v=22"></script><script src="words-intermediate.js?v=22"></script><script src="words-advanced.js?v=22"></script><script src="nuance.js?v=22"></script><script src="topics-grammar.js?v=22"></script><script src="topics-grammar-2.js?v=22"></script><script src="topics-grammar-3.js?v=22"></script><script src="topics-more.js?v=22"></script>
 <script>
 // ---------- content ----------
 const VOCAB = [
@@ -1196,15 +1205,13 @@ function renderTopics(){
     const td=state.tdone||{}; const units=S.units||[["All topics",S.topics.map(t=>t.id)]];
     const order=units.flatMap(u=>u[1]); let step=0, prevDone=true, nextId=order.find(id=>!td["t_"+ts.sec+"_"+id]);
     const doneN=order.filter(id=>td["t_"+ts.sec+"_"+id]).length;
-    v.innerHTML=`<div class="sec-title"><div><span class="eyebrow" style="color:var(--accent)">Foundations</span><h2>${esc(S.title)}</h2></div><p class="sub">${esc(S.desc)}</p></div>
+    v.innerHTML=`<div class="sec-title"><div><span class="eyebrow" style="color:var(--accent)">Foundations</span><h2>${esc(secShort(ts.sec))}</h2></div><p class="sub">${esc(S.desc)}</p></div>
       <div class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="${order.length}" aria-valuenow="${doneN}"><i style="width:${doneN/order.length*100}%"></i></div>
       <p class="sub">${doneN} of ${order.length} steps done. Pass a step's game (14 out of 20) to complete it. Already know it? Play to test out.</p>
-      <div class="qfoot" style="justify-content:flex-start;margin:0 0 10px">${nextId?`<button class="btn" data-tl="${nextId}">▶ Continue: ${esc(S.topics.find(t=>t.id===nextId).title)}</button>`:""}<button class="btn ghost" id="tmix">Mixed game · 20</button></div>
+      <div class="qfoot" style="justify-content:flex-start;margin:0 0 10px">${nextId?`<button class="btn" data-tl="${nextId}">▶ Continue: ${esc(tShort(S.topics.find(t=>t.id===nextId)))}</button>`:""}<button class="btn ghost" id="tmix">Mixed game · 20</button></div>
       ${units.map(([un,ids],ui)=>`<section class="group"><div class="ghead"><span class="step">Level ${ui+1}</span><h3>${esc(un)}</h3>${S.units&&ids.some(id=>!td["t_"+ts.sec+"_"+id])?`<button class="chip" data-tunit="${ui}">⏭ Know it? Test out</button>`:""}</div>
-      ${ids.map(id=>{const t=S.topics.find(x=>x.id===id); if(!t) return ""; step++; const k="t_"+ts.sec+"_"+t.id, best=state.vbest["g_"+k]||0, done=!!td[k], open=done||prevDone||tp[k]; prevDone=done;
-        return `<div class="stage ${open?"":"locked"} ${id===nextId?"next":""}"><div class="st-info"><b><span class="stepn ${done?"ok":""}">${done?"✓":step}</span> ${t.icon} ${esc(t.title)}</b><span>${esc(t.intro)}</span>
-        <span class="st-prog">${t.level}${done?" · done ✓":id===nextId?" · up next":open?"":" · 🔒 finish the step before"}${best?` · best ${best}/20`:""}</span></div>
-        <div class="st-btns"><button class="btn small" data-tl="${t.id}" ${open?"":"disabled"}>Learn</button><button class="btn small play" data-tp="${t.id}">${open?"Play":"Test out"}</button></div></div>`}).join("")}</section>`).join("")}
+      <div class="agrid tgrid">${ids.map(id=>{const t=S.topics.find(x=>x.id===id); if(!t) return ""; step++; const k="t_"+ts.sec+"_"+t.id, done=!!td[k], open=done||prevDone||tp[k]; prevDone=done;
+        return `<button class="atile ${open?"":"locked"} ${id===nextId?"next":""}" ${open?`data-tl="${t.id}"`:`data-tp="${t.id}"`} title="${esc(t.title)}"><span class="at-b ${done?"ok":""}">${done?"✓":open?step:"🔒"}</span><span class="at-i" aria-hidden="true">${t.icon}</span><b>${esc(tShort(t))}</b></button>`}).join("")}</div></section>`).join("")}
       <div class="qfoot"><button class="btn ghost" id="tretest">Check my level again</button><button class="btn ghost" id="tback">Back to all skills</button></div>`;
     $("tretest").onclick=()=>{delete state.tplace[ts.sec];save();render()};
     v.querySelectorAll("[data-tunit]").forEach(b=>b.onclick=()=>{ const ui=+b.dataset.tunit, ids=units[ui][1]; const qs=take(ids.flatMap(id=>{const t=S.topics.find(x=>x.id===id);return t?shuffle(t.qs).slice(0,2).map(q=>[t,q]):[]}),Math.min(10,ids.length*2)).map(([t,q])=>Object.assign(topicQ(t,q),{lv:0}));
@@ -1284,6 +1291,14 @@ const SKILL={
   speaking:{title:"Speaking",icon:"🎤",c:"#e8873a",desc:"Small talk, real-life role-plays, say it out loud.",menu:["talk","role","speak"]},
 };
 const SKILLS=Object.keys(SKILL);
+const SKILL_SHORT={grammar:"Grammar",vocab:"Vocabulary",phrasal:"Phrasal verbs",sentences:"Sentences",mistakes:"Mistakes",spelling:"Spelling",writing:"Writing",pron:"Pronunciation",accents:"Accents",speaking:"Speaking"};
+const TOPIC_SHORT={present:"Present",past:"Past",perfect:"Present perfect",future:"Future",articles:"Articles",prepositions:"Prepositions",questions:"Questions",modals:"Modals",comparatives:"Comparing",countable:"Much and many",conditionals:"If",passive:"Passive",reported:"Reported speech",relative:"Who, which",inversion:"Inversion",
+ nouns:"Nouns",pronouns:"Pronouns",verbs:"Verbs",adjectives:"Adjectives",adverbs:"Adverbs",conjunctions:"Joining words",be:"Am, is, are",wordorder:"Word order",plurals:"Plurals",demonstratives:"This, that",possessives:"My, your",thereis:"There is",usedto:"Used to",gerunds:"To or -ing",pastperfect:"Past perfect",wish:"Wish",mixedcond:"Mixed if",participles:"Participles",
+ deduction:"Must have",cleft:"Spotlight",subjunctive:"Formal",futureperfect:"Future perfect",ellipsis:"Saying less",linkers:"Linkers",
+ svo:"Basics",compound:"Joining",complex:"Because, if",variety:"Variety",th:"TH",vowels:"Vowels",stress:"Stress",ed:"-ed",linking:"Linking",pv1:"Everyday",pv2:"Work",pv3:"Feelings",
+ m1:"Mix-ups",m2:"Make or do",m3:"Little errors",sp1:"Rules",sp2:"US or UK",sp3:"Word families",pw1:"Capitals",pw2:"Commas",pw3:"Messages"};
+const tShort=t=>TOPIC_SHORT[t.id]||t.title;
+const secShort=sec=>SKILL_SHORT[sec]||(SECS()[sec]||{}).title;
 let menu=null;
 function openSkill(k){ const x=SKILL[k]; if(k==="vocab") return openVocab(); if(x.sec) return openTopics(x.sec); menu=k; render(); window.scrollTo(0,0); }
 function renderMenu(){ const x=SKILL[menu];
@@ -1312,11 +1327,11 @@ function renderLearn(){
   const secDone=sec=>{ const S=SECS()[sec]; if(!S) return ""; const ids=(S.units||[["",S.topics.map(t=>t.id)]]).flatMap(u=>u[1]); const td=state.tdone||{}; return `${ids.filter(id=>td["t_"+sec+"_"+id]).length} of ${ids.length} steps`; };
   const met=Object.keys(state.vl||{}).length+Object.keys(state.ws||{}).filter(w=>!(state.vl||{})[w]).length;
   const tiles=SKILLS.map((k,i)=>{ const x=SKILL[k]; const prog=x.sec?secDone(x.sec):k==="vocab"?(state.vlevel?`${LEVEL_NAME[state.vlevel]} · ${met} words met`:"Find your level"):`${x.menu.length} ways to practise`;
-    return `<button class="skill" data-skill="${k}" style="--sc:${x.c}"><span class="sk-n">${i+1}</span><span class="sk-i" aria-hidden="true">${x.icon}</span><span class="sk-t"><b>${esc(x.title)}</b><span>${esc(x.desc)}</span><em>${prog}</em></span><span class="sk-go" aria-hidden="true">›</span></button>`; }).join("");
+    return `<button class="atile" data-skill="${k}" style="--sc:${x.c}" title="${esc(x.desc)}"><span class="at-i" aria-hidden="true"${[...x.icon].length>2?' style="font-size:1.05rem;white-space:nowrap"':""}>${x.icon}</span><b>${esc(SKILL_SHORT[k])}</b></button>`; }).join("");
   $("view").innerHTML=`
     <div class="hstrip"><span class="flame ${sp.done?"":"cold"}">🔥</span><b>${n}-day streak</b><span class="hs-sp"></span><button class="chip" id="dmix">☀️ Daily mix</button>${due?`<button class="chip" id="drev">🔁 ${due} to refresh</button>`:""}</div>
     <h2 class="hq">What do you want to learn?</h2>
-    <div class="skills">${tiles}</div>
+    <div class="agrid">${tiles}</div>
     <details class="hmore"><summary>Streak shields, milestones and settings</summary>
       <div class="t-safety"><span>🌙 Free rest day: ${restUsed?"used this week":"ready this week"}</span><span>🛡️ Shields: ${d.shields}/${SHIELD_MAX}</span>
       ${d.shields<SHIELD_MAX?`<button class="chip" id="buyShield" ${state.coins<SHIELD_PRICE?"disabled":""}>Buy shield · ${SHIELD_PRICE} coins</button>`:""}</div>
@@ -1607,5 +1622,5 @@ $("tabLearn").onclick=()=>{ stopScene(); clearInterval(gameTimer); try{ if(dict&
 $("tabHouse").onclick=()=>{stopScene();if(tab==="house")room=null;tab="house";render();window.scrollTo(0,0)};
 render();
 </script>
-<script src="games.js?v=21"></script>
+<script src="games.js?v=22"></script>
 </body></html>
