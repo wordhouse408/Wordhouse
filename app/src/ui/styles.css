@@ -706,3 +706,7 @@ a.pill { display: block; text-decoration: none; color: var(--ink); margin: 14px 
 .tabs { overflow-x: auto; scrollbar-width: none; }
 .tabs::-webkit-scrollbar { display: none; }
 .tabs button { flex: 0 0 auto; padding: 10px 12px; white-space: nowrap; }
+
+/* Videos: open more YouTube videos for the word */
+.yt-btn { display: block; margin: 12px 0 6px; text-align: center; background: #ff0033; color: #fff; border-radius: 12px; padding: 12px 14px; font-weight: 700; text-decoration: none; }
+.yt-btn:hover { filter: brightness(0.95); }

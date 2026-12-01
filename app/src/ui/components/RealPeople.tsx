@@ -99,6 +99,13 @@ export function RealPeople({ w }: { w: Word }) {
     }
   };
   const link = `https://youglish.com/pronounce/${encodeURIComponent(w.word)}/english/${accent}`;
+  // More real videos on YouTube itself, as on the old Wordhouse card.
+  const yt = `https://www.youtube.com/results?search_query=${encodeURIComponent(`"${w.word}" meaning examples in a sentence`)}`;
+  const ytBtn = (
+    <a className="btn yt-btn" href={yt} target="_blank" rel="noreferrer">
+      ▶ More videos with “{w.word}” on YouTube
+    </a>
+  );
 
   return (
     <div className="tabbody real">
@@ -122,7 +129,7 @@ export function RealPeople({ w }: { w: Word }) {
           </span>
         </div>
       )}
-      {state === 'none' && <p className="muted">No clips found for “{w.word}” yet. Try the example sentences on the Meaning tab.</p>}
+      {state === 'none' && <p className="muted">No short clips found for “{w.word}” yet. Watch it on YouTube below.</p>}
       {state === 'failed' && (
         <p className="muted">
           The video clips could not load here.{' '}
@@ -132,7 +139,8 @@ export function RealPeople({ w }: { w: Word }) {
           .
         </p>
       )}
-      <p className="muted small">Real people using the word in context, from YouTube via YouGlish. Tap Next person for a different example. {accent === 'uk' ? 'British' : 'American'} speakers first.</p>
+      {state !== 'loading' && ytBtn}
+      <p className="muted small">YouTube clips of real people using the word in context (found by YouGlish). Tap Next person for a different example. {accent === 'uk' ? 'British' : 'American'} speakers first.</p>
     </div>
   );
 }
