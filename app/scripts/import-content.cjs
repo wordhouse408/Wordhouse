@@ -37,15 +37,17 @@ const seen={}, words=win.WH_WORDS.map(w=>{
 // R2: Expert level words, hand-written for this app (content-src/expert/words-*.txt).
 // Line: topic|word|pos|meaning|ex;;ex;;ex|syn:note;;syn:note|opposite|cloze|contrast note
 const topicOf={};
-{const dir=path.join(__dirname,'../content-src/expert');
+// Master (1 Dec): its own curriculum for eloquence, rhetoric and storytelling, same line format (content-src/master/).
+for(const [folder,lvl,src] of [['expert','expert','SkillMansion hand-written (R2)'],['master','master','SkillMansion Master curriculum (R2)']])
+{const dir=path.join(__dirname,'../content-src/'+folder);
  for(const f of fs.readdirSync(dir).filter(f=>f.endsWith('.txt')).sort())
   for(const line of fs.readFileSync(path.join(dir,f),'utf8').split('\n')){if(!line.trim())continue;
    const [topic,word,pos,meaning,ex,syn,opp,cloze,not]=line.split('|');
    const id=slug(word); if(seen[id]) throw new Error('expert word already exists: '+word); seen[id]=1;
-   const district=slug('expert-'+topic); topicOf[district]=topic;
-   words.push({id,sense:id+'#1',word,level:'expert',district,pos,meaning,examples:ex.split(';;'),uk:[],collocation:'',
+   const district=slug(lvl+'-'+topic); topicOf[district]=topic;
+   words.push({id,sense:id+'#1',word,level:lvl,district,pos,meaning,examples:ex.split(';;'),uk:[],collocation:'',
     synonyms:syn.split(';;').map(s=>{const [w,...n]=s.split(':');return {word:w,note:n.join(':')}}),alternatives:[],opposite:opp==='—'?'':opp,
-    cloze,origin:'',from:'',parts:null,why:'',not,nuance:'',source:'SkillMansion hand-written (R2)',license:'original',review:'published'});}}
+    cloze,origin:'',from:'',parts:null,why:'',not,nuance:'',source:src,license:'original',review:'published'});}}
 // 1 Dec (Shaik): no topic categories. Each level is one list of words, learned mission by mission.
 const LEVEL_TITLE=id=>id[0].toUpperCase()+id.slice(1);
 // 1 Dec (Shaik, decision card): the old Master words are Cambridge C2, so they belong in Expert.
@@ -84,7 +86,7 @@ const out={
   'mansion.json':{rooms:literal(V,'ROOMS'),items:literal(V,'ITEMS'),milestones:literal(V,'MILESTONES'),libraryStages:literal(SM,'libraryStages')},
   'skillmansion-extras.json':{comparisons:literal(SM,'comparisons'),upgrades:literal(SM,'upgrades')},
   // Placement: the current app's questions, plus 3 hand-written Expert questions (R2).
-  'placement.json':(()=>{const a=literal(V,'PLACEMENT'),e=JSON.parse(fs.readFileSync(path.join(__dirname,'../content-src/expert/placement.json'),'utf8'));const i=a.findIndex(x=>x[0]==='master');return [...a.slice(0,i),...e.slice(0,1),...a.slice(i).map(x=>x[0]==='master'?['expert',...x.slice(1)]:x)]})(),
+  'placement.json':(()=>{const a=literal(V,'PLACEMENT'),e=JSON.parse(fs.readFileSync(path.join(__dirname,'../content-src/expert/placement.json'),'utf8'));const m=JSON.parse(fs.readFileSync(path.join(__dirname,'../content-src/master/placement.json'),'utf8'));const i=a.findIndex(x=>x[0]==='master');return [...a.slice(0,i),...e.slice(0,1),...a.slice(i).map(x=>x[0]==='master'?['expert',...x.slice(1)]:x),...m]})(),
   'games.json':literal(GJ,'GAMES'),
   'courses.json':{courses:literal(CJ,'COURSES'),outcomes:literal(CJ,'OUTCOMES')},
 };

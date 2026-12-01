@@ -6,14 +6,15 @@ const C = (f: string) => JSON.parse(readFileSync(resolve(__dirname, '../content'
 const words = C('words.json'), counts = C('counts.json'), lessons = C('lessons.json'), nuance = C('nuance.json'), levels = C('levels.json');
 
 describe('content', () => {
-  it('keeps all 1,811 imported words, plus 100 new Expert words', () => {
-    expect(words.length).toBe(1911);
-    expect(counts.words).toBe(1911);
+  it('keeps all 1,811 imported words, plus 100 new Expert words and 60 Master curriculum items', () => {
+    expect(words.length).toBe(1971);
+    expect(counts.words).toBe(1971);
+    expect(words.filter((w: { level: string }) => w.level === 'master').length).toBe(60);
     expect(words.filter((w: { source: string }) => w.source === 'SkillMansion hand-written (R2)').length).toBe(100);
     expect(words.filter((w: { level: string }) => w.level === 'expert').length).toBe(329); // 100 new + the 229 old Master (C2) words
   });
   it('every Expert word has a gap sentence, synonyms with notes, a contrast note and a detailed origin', () => {
-    for (const w of words.filter((x: { source: string }) => x.source === 'SkillMansion hand-written (R2)')) {
+    for (const w of words.filter((x: { source: string }) => x.source.startsWith('SkillMansion'))) {
       expect(w.cloze, w.word).toMatch(/_{3}/);
       expect(w.synonyms.length, w.word).toBeGreaterThan(0);
       expect(w.not, w.word).toBeTruthy();
