@@ -756,4 +756,3 @@ a.pill { display: block; text-decoration: none; color: var(--ink); margin: 14px 
 .og .og-parts { display: flex; flex-wrap: wrap; gap: 8px; }
 .og .og-part { background: #f3f0ff; border-radius: 12px; padding: 8px 12px; display: grid; }
 .og .og-part b { font-size: 1.1rem; color: #4b2fd6; }
-.real .yg-frame { display: block; width: 100%; height: 520px; border: 0; border-radius: 14px; background: #000; }
