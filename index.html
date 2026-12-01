@@ -346,7 +346,7 @@ nav.tabs{padding-block:10px 0}nav.tabs .back{padding:5px 12px;font-size:.85rem}
 </div>
 <div class="toast" id="toast" hidden></div>
 
-<script src="words-pool-intermediate.js?v=38"></script><script src="words-pool-advanced.js?v=38"></script><script src="words-pool-pro.js?v=38"></script><script src="words-pool-master.js?v=38"></script><script src="words-levels.js?v=38"></script><script src="origins.js?v=38"></script><script src="word-origins.js?v=38"></script><script src="words-core.js?v=45"></script><script src="core-origins.js?v=45"></script><script src="word-details.js?v=38"></script><script src="words-intermediate.js?v=38"></script><script src="words-advanced.js?v=38"></script><script src="nuance.js?v=38"></script><script src="topics-grammar.js?v=38"></script><script src="topics-grammar-2.js?v=38"></script><script src="topics-grammar-3.js?v=38"></script><script src="topics-more.js?v=38"></script><script src="topics-accents.js?v=38"></script><script src="topics-accents-us.js?v=38"></script><script src="topics-better.js?v=38"></script><script src="lessons-grammar-1.js?v=38"></script><script src="lessons-grammar-2.js?v=38"></script><script src="lessons-grammar-3.js?v=38"></script><script src="lessons-more.js?v=38"></script>
+<script src="words-pool-intermediate.js?v=38"></script><script src="words-pool-advanced.js?v=38"></script><script src="words-pool-pro.js?v=38"></script><script src="words-pool-master.js?v=38"></script><script src="words-levels.js?v=38"></script><script src="origins.js?v=38"></script><script src="word-origins.js?v=38"></script><script src="words-core.js?v=46"></script><script src="core-origins.js?v=46"></script><script src="word-details.js?v=38"></script><script src="words-intermediate.js?v=38"></script><script src="words-advanced.js?v=38"></script><script src="nuance.js?v=38"></script><script src="topics-grammar.js?v=38"></script><script src="topics-grammar-2.js?v=38"></script><script src="topics-grammar-3.js?v=38"></script><script src="topics-more.js?v=38"></script><script src="topics-accents.js?v=38"></script><script src="topics-accents-us.js?v=38"></script><script src="topics-better.js?v=38"></script><script src="lessons-grammar-1.js?v=38"></script><script src="lessons-grammar-2.js?v=38"></script><script src="lessons-grammar-3.js?v=38"></script><script src="lessons-more.js?v=38"></script>
 <script>
 // ---------- content ----------
 const VOCAB = [
@@ -875,10 +875,10 @@ const HAVE=new Set();
   const feat=[...WORDS.intermediate.flat(),...WORDS.advanced.flat(),...[M0.intermediate,M0.advanced].flatMap(M=>(M||[]).map(a=>({w:a[0],pos:a[1],mean:a[2],origin:a[3],from:a[4],syn:a[5],us:[a[6],a[8]],uk:[a[7],a[8]]})))];
   LEVELS.forEach(l=>WORDS[l]=[]);
   // Starter and Basic: hand-checked everyday words (words-core.js), in topic order
-  ["starter","basic","intermediate","advanced","pro"].forEach(l=>{ WORDS[l]=((window.CORE_WORDS||{})[l]||[]).filter(r=>!HAVE.has(r[0])&&HAVE.add(r[0])).map(r=>({w:r[0],pos:r[1],mean:r[2],us:r[3],uk:r[3],syn:r[4],topic:r[5],cur:1})); });
+  LEVELS.forEach(l=>{ WORDS[l]=((window.CORE_WORDS||{})[l]||[]).filter(r=>!HAVE.has(r[0])&&HAVE.add(r[0])).map(r=>({w:r[0],pos:r[1],mean:r[2],us:r[3],uk:r[3],syn:r[4],topic:r[5],cur:1})); });
   feat.forEach(x=>{ if(HAVE.has(x.w)) return; let l=(window.FEAT_LEVEL||{})[x.w]||WL[x.w]||"advanced"; if(l==="basic"||l==="starter"||l==="intermediate") l="advanced"; if(l==="drop"||!WORDS[l]) return; HAVE.add(x.w); WORDS[l].push(x); }); })();
 // The big pool: thousands of words from WordNet, sorted easier first inside each level.
-const BIG={}; LEVELS.forEach(l=>{ BIG[l]=(l!=="master"?[]:(window.BIG_WORDS||{})[l]||[]).filter(a=>!HAVE.has(a[0])&&HAVE.add(a[0])).map(a=>({w:a[0],pos:a[1],mean:a[2],syn:a[3],us:a[4],uk:a[4],big:1,origin:(window.ORIGINS||{})[a[0]]?.[0],from:(window.ORIGINS||{})[a[0]]?.[1]})); });
+const BIG={}; LEVELS.forEach(l=>{ BIG[l]=([]||(window.BIG_WORDS||{})[l]||[]).filter(a=>!HAVE.has(a[0])&&HAVE.add(a[0])).map(a=>({w:a[0],pos:a[1],mean:a[2],syn:a[3],us:a[4],uk:a[4],big:1,origin:(window.ORIGINS||{})[a[0]]?.[0],from:(window.ORIGINS||{})[a[0]]?.[1]})); });
 // A level = story words mixed into the pool (one story word, then 3 pool words), cut into stages of 20.
 const LWCACHE={};
 const levelWords=l=>LWCACHE[l]||(LWCACHE[l]=(()=>{ const f=WORDS[l].slice(), b=BIG[l].slice(), out=[]; while(f.length||b.length){ if(f.length) out.push(f.shift()); out.push(...b.splice(0,3)); } return out; })());
@@ -901,9 +901,9 @@ const PLACEMENT=[
   ["pro","pragmatic",["dealing with problems in a practical way","very emotional","full of color","impossible to see"],"dealing with problems in a practical way"],
   ["pro","mitigate",["make something less harmful","make something louder","copy something","hide something"],"make something less harmful"],
   ["pro","daunting",["making you nervous because it is difficult","very boring","very cheap","easy and fun"],"making you nervous because it is difficult"],
-  ["master","alacrity",["eager, cheerful readiness","deep sadness","a loud alarm","great wealth"],"eager, cheerful readiness"],
-  ["master","obsequious",["too eager to please or obey","very proud and rude","impossible to see","old and broken"],"too eager to please or obey"],
-  ["master","circuitous",["taking a long, indirect route","perfectly round","full of electricity","short and direct"],"taking a long, indirect route"],
+  ["master","ephemeral",["lasting for a very short time","very large and heavy","full of anger","easy to understand"],"lasting for a very short time"],
+  ["master","superfluous",["more than is needed","very important","hidden from view","very old"],"more than is needed"],
+  ["master","idiosyncratic",["very unusual and personal to one person","shared by everyone","made by machines","very fast"],"very unusual and personal to one person"],
 ];
 const WCACHE={}; const allWordsUpTo=lv=>WCACHE[lv]||(WCACHE[lv]=LEVELS.slice(0,Math.max(0,LEVELS.indexOf(lv))+1).flatMap(levelWords));
 let WMAP=null; const wordIndex=()=>WMAP||(WMAP=new Map(allWordsUpTo("master").map(x=>[x.w,x])));
