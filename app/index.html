@@ -12,5 +12,22 @@
     <div id="root"></div>
     <noscript>SkillMansion needs JavaScript turned on.</noscript>
     <script type="module" src="/src/main.tsx"></script>
+    <script>
+      // Always show the newest version: GitHub Pages lets phones keep an old copy of this page for ~10 minutes.
+      // Ask for a fresh copy; if it points to a newer build, reload once with a cache-busting address.
+      (function () {
+        try {
+          var cur = [].slice.call(document.scripts).map(function (s) { return s.src; }).filter(function (s) { return /assets\/index-/.test(s); })[0];
+          if (!cur) return;
+          fetch(location.pathname + '?fresh=' + Date.now(), { cache: 'no-store' })
+            .then(function (r) { return r.text(); })
+            .then(function (t) {
+              var m = t.match(/assets\/index-[\w-]+\.js/);
+              if (m && cur.indexOf(m[0]) < 0) location.replace(location.pathname + '?v=' + Date.now() + location.hash);
+            })
+            .catch(function () {});
+        } catch (e) {}
+      })();
+    </script>
   </body>
 </html>
