@@ -29,7 +29,7 @@ function topicsFor(ci){ const out=[]; const S=window.SECTIONS||{};
   return mix; }
 const kindOf=d=>d===100?"final":d===50?"mid":d%10===0?"check":d%7===0?"week":d%7===6?"review":"learn";
 const topicOf=x=>{ const S=(window.SECTIONS||{})[x.sec]; return S&&S.topics.find(t=>t.id===x.id); };
-const KIND={final:["🏆","Final test"],mid:["⭐","Mid-course test"],check:["📝","Checkpoint test"],week:["✅","Week check-up"],review:["🔁","Review games"],learn:["📘","Learn"]};
+const KIND={final:["🏆","Final test"],mid:["⭐","Mid-course test"],check:["📝","Checkpoint test"],week:["🧩","Week check-up"],review:["🔁","Review games"],learn:["📘","Learn"]};
 
 // Build the 100-day plan for a course (cached)
 const PLANS={};
@@ -138,12 +138,12 @@ window.renderCourse=()=>{ const v=$("view"), c=window.cs, C=COURSES[c.ci], R=rec
   if(c.screen==="overview"){
     v.innerHTML=`<div class="sec-title"><div><span class="eyebrow" style="color:var(--accent)">100-day courses</span><h2>${C.icon} ${C.title}</h2></div></div>${tabs}
       <p class="sub">${esc(C.desc)} About 15 to 20 minutes a day. Each day opens when the one before is done.</p>
-      <div class="cout"><b>By the end you can:</b><ul>${(OUTCOMES[C.id]||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
+      <details class="cout"><summary><b>By the end you can…</b></summary><ul>${(OUTCOMES[C.id]||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>
       <div class="pbar" style="margin:6px 0"><i style="width:${(Math.min(DAYS,cur-1))/DAYS*100}%"></i></div><p class="from">${Math.min(DAYS,cur-1)} of ${DAYS} days done</p>
       ${cur<=DAYS?`<div class="qfoot" style="justify-content:flex-start"><button class="btn" data-cday="${cur}">▶ Continue: Day ${cur}</button></div>`:`<p><b>🏆 Course complete!</b></p>`}
       <div class="cgrid">${Array.from({length:DAYS},(_,j)=>{ const d=j+1, k=kindOf(d), dn=dayDone(C.id,d,c.ci), open=d<=cur;
-        return `<button class="cday ${dn?"done":""} ${d===cur?"now":""} ${open?"":"lock"} k-${k}" data-cday="${d}" aria-label="Day ${d}">${dn?"✓":open?(k==="learn"?d:KIND[k][0]):"🔒"}<em>${d}</em></button>`; }).join("")}</div>
-      <p class="from">📘 learn · 🔁 review games · ✅ week check-up · 📝 checkpoint · ⭐ Day 50 · 🏆 Day 100</p>`;
+        return `<button class="cday ${dn?"done":""} ${d===cur?"now":""} ${open?"":"lock"} k-${k}" data-cday="${d}" aria-label="Day ${d}">${dn?"✓":k==="learn"?d:KIND[k][0]}<em>${d}</em></button>`; }).join("")}</div>
+      <p class="from">📘 learn · 🔁 review games · 🧩 week check-up · 📝 checkpoint · ⭐ Day 50 · 🏆 Day 100</p>`;
     v.querySelectorAll("[data-cday]").forEach(b=>b.onclick=()=>{ window.cs={ci:c.ci,screen:"day",d:+b.dataset.cday}; render(); window.scrollTo(0,0); });
     bindTabs(); return; }
   // day screen
@@ -172,10 +172,10 @@ const css=document.createElement("style"); css.textContent=`
 .cb-ico{font-size:2rem}.cb-t{flex:1;display:grid;gap:3px;min-width:0}.cb-t b{font-size:1.02rem}.cb-t span{font-size:.88rem;opacity:.9}
 .cb-bar{display:block;height:6px;border-radius:99px;background:rgba(255,255,255,.3);overflow:hidden}.cb-bar i{display:block;height:100%;background:#fff}
 .cb-go{font-weight:800;white-space:nowrap}
-.cout{background:var(--surface-2);border-radius:14px;padding:10px 14px;margin:8px 0}.cout ul{margin:6px 0 0;padding-left:20px}.cout li{margin:3px 0}
+.cout summary{cursor:pointer}.cout{background:var(--surface-2);border-radius:14px;padding:10px 14px;margin:8px 0}.cout ul{margin:6px 0 0;padding-left:20px}.cout li{margin:3px 0}
 .cgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:10px 0}
 .cday{aspect-ratio:1;border:0;border-radius:10px;background:var(--surface-2);color:var(--fg);font:inherit;font-weight:800;font-size:.72rem;display:grid;place-items:center;position:relative;padding:0;cursor:pointer}
-.cday em{display:none}.cday.done{background:var(--good);color:#fff}.cday.now{outline:3px solid var(--accent)}.cday.lock{opacity:.55}
+.cday em{display:none}.cday.done{background:var(--good);color:#fff}.cday.now{outline:3px solid var(--accent)}.cday.lock{opacity:.4}
 .cday.k-week,.cday.k-check,.cday.k-mid,.cday.k-final{background:var(--sun);color:var(--sun-ink)}.cday.k-week.done,.cday.k-check.done,.cday.k-mid.done,.cday.k-final.done{background:var(--good);color:#fff}
 `; document.head.appendChild(css);
 

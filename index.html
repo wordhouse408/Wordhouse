@@ -298,6 +298,31 @@ nav.tabs{min-height:0}nav.tabs .back[hidden]{display:none}
 .at-b{position:absolute;top:6px;left:6px;min-width:20px;height:20px;border-radius:99px;background:var(--surface-2);font-size:.7rem;font-weight:900;display:grid;place-items:center;padding:0 5px}.at-b.ok{background:var(--good);color:#fff}
 .tgrid{margin:8px 0 4px}
 .rrow{display:grid;grid-template-columns:minmax(90px,40%) 18px 1fr;gap:6px;align-items:baseline;padding:6px 8px;border-radius:10px;background:var(--surface-2);margin:4px 0}.rrow b{font-size:.92rem}.rrow span:last-child{font-weight:700}
+
+/* v40: cleaner look. One-line header, chip rows scroll sideways instead of wrapping, stage path */
+.bar .wrap{flex-wrap:nowrap;padding-block:8px}.stats{gap:8px;flex-wrap:nowrap}.logo{font-size:1.25rem}
+.lvl{font-size:.78rem;gap:6px}.xpbar{width:54px;height:8px}
+nav.tabs{padding-block:10px 0}nav.tabs .back{padding:5px 12px;font-size:.85rem}
+.ctabs.lvtabs,.card .ctabs,.scrollrow{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin-inline:-16px;padding-inline:16px;padding-block:2px}
+.ctabs.lvtabs::-webkit-scrollbar,.card .ctabs::-webkit-scrollbar,.scrollrow::-webkit-scrollbar{display:none}
+.scrollrow{display:flex;gap:8px;margin-block:12px 4px}.scrollrow .chip{flex:none;padding:8px 14px;font-size:.88rem;color:var(--fg)}
+.vhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 8px}
+.hero{background:var(--accent);color:var(--accent-fg);border-radius:20px;padding:16px 18px;margin:10px 0 4px}
+.hero .eyebrow{color:inherit}.hero h3{font-size:1.25rem;margin:2px 0 6px}.hero .from{color:inherit;opacity:.85;margin:0}
+.hero .pbar{background:rgba(255,255,255,.25)}.hero .pbar i{background:var(--sun)}
+.hero-btns{display:flex;gap:10px;margin-top:12px}.hero-btns .btn{flex:1;padding:12px;font-size:1rem}
+.hero .btn.main{background:var(--accent-fg);color:var(--accent)}
+.spath{display:flex;flex-direction:column;align-items:center;gap:6px;margin:18px 0 8px}
+.lvl span,.dstreak,.coins{white-space:nowrap}
+@media (max-width:420px){.bar .xpbar{display:none}.logo{font-size:1.15rem}.stats{gap:6px}}
+.pnode{width:64px;height:64px;border-radius:50%;border:0;font:inherit;font-family:var(--display);font-size:1.35rem;font-weight:700;display:grid;place-items:center;background:var(--surface-2);color:var(--muted);box-shadow:0 5px 0 var(--line);transform:translateX(var(--x,0));cursor:pointer}
+.pnode.done{background:var(--good);color:#fff;box-shadow:0 5px 0 #146a3b}
+.pnode.now{background:var(--accent);color:var(--accent-fg);box-shadow:0 5px 0 #0a5662;width:76px;height:76px;outline:4px solid var(--surface-2);outline-offset:4px}
+.pnode.lock{font-size:1.1rem}.pnode.sel{outline:3px solid var(--sun);outline-offset:3px}
+.plabel{font-size:.75rem;font-weight:800;color:var(--muted);transform:translateX(var(--x,0));margin-bottom:6px}
+.ppanel{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:2px 0 12px;display:grid;gap:6px}
+.ppanel span{color:var(--muted);font-size:.88rem}.ppanel .st-btns .btn{flex:1}
+.cardfoot{flex-wrap:nowrap}.cardfoot .btn{flex:1;padding-inline:10px}
 </style>
 
 <header class="bar"><div class="wrap">
@@ -982,20 +1007,25 @@ function renderVocab(){
     const lvOpen=l=>{ const i=LEVELS.indexOf(l); return i<=lvIdx||(i===lvIdx+1&&curDone); };
     const lockHTML=`<div class="jump locked-lv"><b>🔒 ${LEVEL_NAME[lvTab]} is locked</b><span>To open it, finish ${LEVEL_NAME[LEVELS[LEVELS.indexOf(lvTab)-1]]} (all its stages), or pass the ${LEVEL_NAME[lvTab]} test: 10 words from ${LEVEL_NAME[lvTab]}, and you need 7 right.${LEVELS.indexOf(lvTab)>lvIdx+1?` Passing opens ${LEVEL_NAME[lvTab]} and every level before it.`:""}</span>
       <div class="qfoot" style="justify-content:flex-start;margin:6px 0 0"><button class="btn small" data-ltest="${lvTab}" data-jump="1">⏭ Take the ${LEVEL_NAME[lvTab]} test</button><button class="btn ghost small" data-lvtab="${state.vlevel}">Back to ${LEVEL_NAME[state.vlevel]}</button></div></div>`;
-    v.innerHTML=`<div class="sec-title"><div><span class="eyebrow" style="color:var(--accent)">Foundations</span><h2>Vocabulary</h2></div>
-      <p><button class="chip" id="chg">${state.accent==="uk"?"🇬🇧 British":"🇺🇸 American"} · ${LEVEL_NAME[state.vlevel]} · change</button></p></div>
-      ${(()=>{ const all=Object.values(state.ws).filter(r=>r.m>0); const n=dueWords().length; const by=k=>all.filter(r=>r.m===k).length;
-        return `<div class="vstats"><div><b>${all.length}</b><span>words started</span></div><div><b>${by(5)}</b><span>mastered</span></div><div><b>${n}</b><span>to refresh today</span></div>
-        ${n?`<button class="btn" id="refresh">🔁 Refresh ${n} word${n>1?"s":""}</button>`:`<p class="from">No words to refresh today. Learn new ones below.</p>`}</div>`; })()}
-      <div class="ctabs lvtabs" role="tablist" style="margin:10px 0 6px">${LEVELS.map((l,i)=>`<button role="tab" aria-selected="${l===lvTab}" data-lvtab="${l}">${lvOpen(l)?"":"🔒 "}${LEVEL_NAME[l]}${l===state.vlevel?" ⭐":""}</button>`).join("")}</div>
-      ${lvOpen(lvTab)?`<p class="sub"><b>${LEVEL_NAME[lvTab]}:</b> ${LEVEL_DESC[lvTab]} ${nSt} stages of 20 words, getting harder as you go. ${levelWords(lvTab).filter(W=>state.ws[W.w]||state.vl[W.w]).length} of ${levelWords(lvTab).length.toLocaleString()} met.</p>
-      <div class="qfoot" style="justify-content:flex-start;margin:0 0 6px">${cur<nSt?`<button class="btn" data-learn="${lvTab}|${cur}">▶ Continue: Stage ${cur+1}</button>`:`<button class="btn" id="learnNew">✨ Learn 20 new words</button>`}<button class="btn play" id="mix">🎮 Play · today's, yesterday's and due words</button><button class="btn ghost" id="nuance">🎯 Choose the right word</button><button class="btn ghost" id="better">💬 Say it better</button></div>
-      <div class="jump"><b>Already know some of these?</b><span>Take a 10-question test. We'll find your stage, mark the earlier ones done, and you carry on from there.</span>
-        <div class="qfoot" style="justify-content:flex-start;margin:6px 0 0"><button class="btn ghost small" data-ltest="${lvTab}">📍 Where am I in ${LEVEL_NAME[lvTab]}?</button>${nextL&&!lvOpen(nextL)?`<button class="btn ghost small" data-ltest="${nextL}" data-jump="1">⏭ Jump to ${LEVEL_NAME[nextL]}</button>`:""}</div></div>
-      <section class="group"><div class="ghead"><span class="step">${LEVEL_NAME[lvTab]}</span><h3>${lvTab===state.vlevel?"Your level":LEVELS.indexOf(lvTab)<LEVELS.indexOf(state.vlevel)?"Review":"Challenge"}</h3></div>
-        ${Array.from({length:nSt},(_,si)=>stageRow(lvTab,si,stageOf(lvTab,si),cur)).join("")}
-        ${extra&&cur>=nSt?`<div class="stage"><div class="st-info"><b><span class="stepn">♾️</span> Endless words</b><span>${extra.toLocaleString()} more ${LEVEL_NAME[lvTab]} words after Stage ${nSt}${nextL?`, then ${LEVEL_NAME[nextL]}`:""}. Learn them 20 at a time.</span></div><div class="st-btns"><button class="btn small" id="learnNew2">Learn 20</button></div></div>`:""}</section>`:lockHTML}
-      <div class="qfoot"><button class="btn ghost" id="back">Back to all skills</button></div>`;
+    const due=dueWords().length, metN=levelWords(lvTab).filter(W=>state.ws[W.w]||state.vl[W.w]).length, totN=levelWords(lvTab).length;
+    const sel=vs.selSt!=null?vs.selSt:Math.min(cur,nSt-1), offs=[0,46,70,46,0,-46,-70,-46];
+    const panel=si=>{ const words=stageOf(lvTab,si); if(si>cur) return `<div class="ppanel"><b>🔒 Stage ${si+1}</b><span>Opens when Stage ${si} is done. Already know these words? Pass a short test to open it.</span><div class="st-btns"><button class="btn small" data-stest="${lvTab}|${si}|${cur}">Test to unlock</button></div></div>`;
+      const learned=words.filter(w=>state.vl[w.w]||state.ws[w.w]).length, best=state.vbest[lvTab+si]||0;
+      return `<div class="ppanel"><b>Stage ${si+1}${learned===words.length?" ✓":""}</b><span>${words.slice(0,6).map(w=>esc(w.w)).join(" · ")} … +${words.length-6} more</span><span>${learned}/${words.length} met${best?` · best game ${best}/20`:""}</span>
+        <div class="st-btns"><button class="btn small" data-learn="${lvTab}|${si}">Learn</button><button class="btn small play" data-play="${lvTab}|${si}">Play</button></div></div>`; };
+    const path=Array.from({length:nSt},(_,si)=>{ const st=si<cur?"done":si===cur?"now":"lock", x=offs[si%8];
+      return `<button class="pnode ${st} ${si===sel?"sel":""}" data-sel="${si}" style="--x:${x}px" aria-label="Stage ${si+1}">${st==="done"?"✓":st==="lock"?"🔒":si+1}</button><span class="plabel" style="--x:${x}px">Stage ${si+1}</span>${si===sel?panel(si):""}`; }).join("");
+    v.innerHTML=`<div class="vhead"><h2>Vocabulary</h2><button class="chip" id="chg">${state.accent==="uk"?"🇬🇧 British":"🇺🇸 American"} · change</button></div>
+      <div class="ctabs lvtabs" role="tablist">${LEVELS.map((l,i)=>`<button role="tab" aria-selected="${l===lvTab}" data-lvtab="${l}">${lvOpen(l)?"":"🔒 "}${LEVEL_NAME[l]}${l===state.vlevel?" ⭐":""}</button>`).join("")}</div>
+      ${lvOpen(lvTab)?`<div class="hero"><span class="eyebrow">${LEVEL_NAME[lvTab]} · ${cur<nSt?`Stage ${cur+1} of ${nSt}`:"All stages done"}</span>
+        <h3>${cur<nSt?stageOf(lvTab,cur).slice(0,3).map(w=>esc(w.w)).join(", ")+"…":"Keep going with new words"}</h3>
+        <div class="pbar"><i style="width:${metN/totN*100}%"></i></div><p class="from">${metN} of ${totN} words met${due?` · ${due} to refresh today`:""}</p>
+        <div class="hero-btns">${cur<nSt?`<button class="btn main" data-learn="${lvTab}|${cur}">Learn</button>`:`<button class="btn main" id="learnNew">Learn 20 new</button>`}<button class="btn play" id="mix">Play</button></div></div>
+      <div class="scrollrow">${due?`<button class="chip" id="refresh">🔁 Refresh ${due}</button>`:""}<button class="chip" id="nuance">🎯 Right word</button><button class="chip" id="better">💬 Say it better</button><button class="chip" data-ltest="${lvTab}">📍 Where am I?</button>${nextL&&!lvOpen(nextL)?`<button class="chip" data-ltest="${nextL}" data-jump="1">⏭ Jump to ${LEVEL_NAME[nextL]}</button>`:""}</div>
+      <p class="sub" style="margin:10px 0 0">${LEVEL_DESC[lvTab]}</p>
+      <div class="spath">${path}</div>
+      ${extra&&cur>=nSt?`<div class="ppanel"><b>♾️ Endless words</b><span>${extra.toLocaleString()} more ${LEVEL_NAME[lvTab]} words. Learn them 20 at a time.</span><div class="st-btns"><button class="btn small" id="learnNew2">Learn 20</button></div></div>`:""}`:lockHTML}`;
+    document.querySelectorAll("[data-sel]").forEach(b=>b.onclick=()=>{ vs.selSt=+b.dataset.sel; render(); });
     if($("nuance")) $("nuance").onclick=()=>{ vs=null; startQuiz("nuance"); };
     if($("better")) $("better").onclick=()=>{ vs=null; openTopics("better"); };
     document.querySelectorAll("[data-ltest]").forEach(b=>b.onclick=()=>levelTest(b.dataset.ltest,!!b.dataset.jump));
@@ -1005,10 +1035,9 @@ function renderVocab(){
     document.querySelectorAll("[data-learn]").forEach(b=>b.onclick=()=>{const [l,si]=b.dataset.learn.split("|");vs={screen:"card",l,si:+si,i:0,tab:"meaning"};render();window.scrollTo(0,0)});
     document.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>{const [l,si]=b.dataset.play.split("|");startGame(l,+si)});
     $("chg").onclick=()=>{vs={screen:"setup"};render()};
-    document.querySelectorAll("[data-lvtab]").forEach(b=>b.onclick=()=>{ const l=b.dataset.lvtab; if(LEVELS.indexOf(l)===lvIdx+1&&curDone){ state.vlevel=l; save(); toast(`${LEVEL_NAME[l]} unlocked! 🎉`); } vs.lvTab=l; render(); });
+    document.querySelectorAll("[data-lvtab]").forEach(b=>b.onclick=()=>{ const l=b.dataset.lvtab; if(LEVELS.indexOf(l)===lvIdx+1&&curDone){ state.vlevel=l; save(); toast(`${LEVEL_NAME[l]} unlocked! 🎉`); } vs.lvTab=l; vs.selSt=null; render(); });
     if($("mix")) $("mix").onclick=()=>startGame(lvTab,-1);
     if($("refresh")) $("refresh").onclick=()=>{ vs=null; startPlay("review"); };
-    $("back").onclick=()=>{vs=null;render()};
     return;
   }
   if(vs.screen==="card"){
@@ -1055,7 +1084,7 @@ function renderVocab(){
       <div class="mastery">${meter(wsOf(W.w).m)}<span>${MASTERY[wsOf(W.w).m]}</span></div>
       <div class="ctabs" role="tablist">${tabs.map(([k,n])=>`<button role="tab" data-tab="${k}" aria-selected="${vs.tab===k}">${n}</button>`).join("")}</div>
       <div class="cbody">${body}</div>
-      <div class="qfoot"><button class="btn ghost" id="know">✓ I know this, skip</button><button class="btn" id="next">${vs.i===words.length-1?"Finish ✓":"Next word →"}</button></div>
+      <div class="qfoot cardfoot"><button class="btn ghost" id="know">✓ I know it, skip</button><button class="btn" id="next">${vs.i===words.length-1?"Finish ✓":"Next word →"}</button></div>
       <div class="qfoot" style="margin-top:6px"><button class="reset" id="hub">All stages</button></div></div>`;
     $("hear").onclick=()=>{stopScene();speak(W.w,lang)};
     document.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>{stopScene();speak(b.dataset.say,lang,.9)});
@@ -1692,5 +1721,5 @@ $("tabLearn").onclick=()=>{ stopScene(); clearInterval(gameTimer); try{ if(dict&
 $("tabHouse").onclick=()=>{stopScene();if(tab==="house")room=null;tab="house";render();window.scrollTo(0,0)};
 render();
 </script>
-<script src="games.js?v=38"></script><script src="topic-games.js?v=38"></script><script src="courses.js?v=38"></script>
+<script src="games.js?v=38"></script><script src="topic-games.js?v=38"></script><script src="courses.js?v=40"></script>
 </body></html>
