@@ -104,6 +104,7 @@ export interface ContentFiles {
   'nuance.json': NuanceSet[];
   'academies.json': { groups: AcademyGroup[]; academies: Academy[] };
   'mansion.json': Mansion;
+  'speaking.json': { smalltalk: [string, string, string[], string][]; roleplays: Record<string, [string, string, string[], string][]>; lines: string[] };
   'games.json': { id: string; name: string; icon: string; color: string; desc: string }[];
   'lessons.json': LessonCourse[];
   'counts.json': ContentCounts;
@@ -124,7 +125,7 @@ export interface Academy {
   group: string;
   contrast: string;
   about: string;
-  link: { type: 'vocab' } | { type: 'course'; id: string } | { type: 'game'; id: string } | null;
+  link: { type: 'vocab' } | { type: 'course'; id: string } | { type: 'game'; id: string } | { type: 'speak' } | null;
   starter: LessonTopic | null;
 }
 

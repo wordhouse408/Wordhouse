@@ -11,7 +11,7 @@ import { LessonFlow } from './Lessons';
 const status = (a: Academy) => (a.link ? 'Ready' : a.starter ? 'First lesson · more coming' : 'Coming soon');
 
 const linkHref = (a: Academy) =>
-  !a.link ? null : a.link.type === 'vocab' ? href(['learn', 'vocab']) : a.link.type === 'course' ? href(['learn', 'lessons', a.link.id]) : href(['games', a.link.id]);
+  !a.link ? null : a.link.type === 'vocab' ? href(['learn', 'vocab']) : a.link.type === 'course' ? href(['learn', 'lessons', a.link.id]) : a.link.type === 'speak' ? href(['speak']) : href(['games', a.link.id]);
 
 export function Skills({ route }: { route: Route }) {
   const c = useContent('academies.json');

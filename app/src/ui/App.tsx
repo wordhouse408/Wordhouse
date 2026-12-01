@@ -8,6 +8,7 @@ import { ErrorBox, Loading } from './components/Status';
 import { Home, Review } from './screens/Home';
 import { Vocabulary } from './screens/Vocabulary';
 import { Lessons } from './screens/Lessons';
+import { Speaking } from './screens/Speaking';
 import { Skills } from './screens/Skills';
 import { Games } from './screens/Games';
 import { Estate } from './screens/Estate';
@@ -20,7 +21,7 @@ const TABS = [
   ['games', 'Games', '🎮'],
   ['estate', 'My estate', '🏡'],
 ] as const;
-const TAB_OF: Record<string, string> = { home: 'home', learn: 'home', skills: 'home', review: 'home', games: 'games', estate: 'estate' };
+const TAB_OF: Record<string, string> = { home: 'home', learn: 'home', skills: 'home', review: 'home', games: 'games', estate: 'estate', speak: 'home' };
 // Old addresses from the first test build keep working.
 const ALIAS: Record<string, string> = { today: 'home', world: 'estate', progress: 'me', skilly: 'home' };
 
@@ -70,6 +71,7 @@ export function App() {
     else if (a === 'learn' && b === 'vocab') screen = <Vocabulary index={index} route={route} />;
     else if (a === 'learn' && b === 'lessons') screen = <Lessons route={route} />;
     else if (a === 'learn' || a === 'skills') screen = <Skills route={route} />;
+    else if (a === 'speak') screen = <Speaking route={route} />;
     else if (a === 'games') screen = <Games index={index} route={route} />;
     else if (a === 'estate' || a === 'world') screen = <Estate />;
     else if (a === 'me' || a === 'progress') screen = <Progress index={index} />;

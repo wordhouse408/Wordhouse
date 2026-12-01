@@ -156,6 +156,14 @@ const ok = (c, m) => { if (!c) throw new Error('FAILED: ' + m); console.log('ok 
   await p.click('button:text-is("Start")');
   await p.waitForSelector('.cx');
   ok((await p.locator('.clues li').count()) >= 3, 'Mini Crossword builds a puzzle with clues');
+  await p.goto(BASE + '#/speak');
+  await p.waitForSelector('.game-card');
+  ok((await p.locator('a.game-card').count()) === 6, 'Speaking studio lists small talk, 4 role-plays and lines');
+  await p.goto(BASE + '#/speak/roleplay/' + encodeURIComponent('Job interview'));
+  await p.waitForSelector('.bubble.them');
+  await p.locator('.answer').first().click();
+  await p.waitForSelector('.sheet-inline');
+  ok(await p.isVisible('.sheet-inline p'), 'role-play explains the best reply after a choice');
   await p.goto(BASE + '#/estate');
   await p.waitForSelector('.shop-item');
   await p.click('.shop-item:has-text("Round rug") button');
