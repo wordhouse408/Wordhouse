@@ -19,7 +19,6 @@ interface Props {
 
 /** The one word card used everywhere. Meaning, sound and an example are visible at once; the rest is one tap away. */
 export function WordCard({ word: w, district, position, onNext, onClose }: Props) {
-  const [tab, setTab] = useState<Tab>('meaning');
   const accent = useLearner((s) => s.profile.settings.accent);
   const record = useLearner((s) => s.profile.words[w.sense]) ?? newRecord();
   const marked = useLearner((s) => s.profile.bookmarks.includes(w.sense));
@@ -29,7 +28,6 @@ export function WordCard({ word: w, district, position, onNext, onClose }: Props
 
   useEffect(() => {
     discover(w.sense);
-    setTab('meaning');
   }, [w.sense, discover]);
   useEffect(() => {
     if (!onClose) return;
@@ -38,10 +36,6 @@ export function WordCard({ word: w, district, position, onNext, onClose }: Props
     window.addEventListener('keydown', esc);
     return () => window.removeEventListener('keydown', esc);
   }, [onClose]);
-
-  const hasCompare = w.synonyms.length > 0 || !!w.nuance || w.alternatives.length > 0;
-  const hasOrigin = !!(w.origin || w.from || w.originDetail);
-  const tabs: [Tab, string][] = [['meaning', 'Meaning'], ...(hasCompare ? [['compare', 'Compare'] as [Tab, string]] : []), ...(hasOrigin ? [['origin', 'Origin'] as [Tab, string]] : [])];
 
   const body = (
     <article className="wordcard" aria-labelledby={`w-${w.id}`}>
@@ -84,20 +78,7 @@ export function WordCard({ word: w, district, position, onNext, onClose }: Props
         )}
       </p>
 
-      {tabs.length > 1 && (
-        <div className="tabs" role="tablist" aria-label="More about this word">
-          {tabs.map(([id, label]) => (
-            <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>
-              {label}
-            </button>
-          ))}
-        </div>
-      )}
-      <div role="tabpanel">
-        {tab === 'meaning' && <MeaningTab w={w} />}
-        {tab === 'compare' && <CompareTab w={w} />}
-        {tab === 'origin' && <OriginTab w={w} />}
-      </div>
+      <WordTabs w={w} />
 
       <div className="row wc-actions">
         <button className={`btn ghost ${marked ? 'on' : ''}`} aria-pressed={marked} onClick={() => toggle(w.sense)}>
@@ -118,6 +99,34 @@ export function WordCard({ word: w, district, position, onNext, onClose }: Props
     <div className="overlay" role="dialog" aria-modal="true" aria-label={`Word card: ${w.word}`} onClick={(e) => e.target === e.currentTarget && onClose()}>
       {body}
     </div>
+  );
+}
+
+/** Meaning, Compare and Origin tabs for a word: on the word card and on the learning screen, as on the original card. */
+export function WordTabs({ w }: { w: Word }) {
+  const [tab, setTab] = useState<Tab>('meaning');
+  useEffect(() => setTab('meaning'), [w.sense]);
+  const hasCompare = w.synonyms.length > 0 || !!w.nuance || w.alternatives.length > 0;
+  const hasOrigin = !!(w.origin || w.from || w.originDetail);
+  const tabs: [Tab, string][] = [['meaning', 'Meaning'], ...(hasCompare ? [['compare', 'Compare'] as [Tab, string]] : []), ...(hasOrigin ? [['origin', 'Origin'] as [Tab, string]] : [])];
+  return (
+    <>
+      {tabs.length > 1 && (
+        <div className="tabs" role="tablist" aria-label="More about this word">
+          {tabs.map(([id, label]) => (
+            <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+      <div role="tabpanel">
+        {tab === 'meaning' && <MeaningTab w={w} />}
+        {tab === 'compare' && <CompareTab w={w} />}
+        {tab === 'origin' && <OriginTab w={w} />}
+      </div>
+
+    </>
   );
 }
 

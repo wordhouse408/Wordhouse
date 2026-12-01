@@ -5,7 +5,7 @@ import type { Question } from '../../engine/session';
 import { useLearner } from '../../store/learner';
 import { playRight, playWrong } from '../sound';
 import { canSpeak, speak } from '../speech';
-import { Origin } from './Origin';
+import { WordTabs } from './WordCard';
 import type { WordIndex } from '../useWords';
 
 // The full-screen learning player used everywhere: one thing per screen, big answers, Check, then
@@ -228,16 +228,10 @@ function label(q: Question): string {
 }
 
 /** Teach one word: sound, meaning in plain words, the word in a sentence, a memory story, and close words. */
-function TeachWord({ w, ix, headRef, accent, autoSpeak, more }: { w: Word; ix: WordIndex; headRef: React.RefObject<HTMLHeadingElement>; accent: 'us' | 'uk'; autoSpeak: boolean; more?: () => void }) {
-  const [open, setOpen] = useState(false);
+function TeachWord({ w, headRef, accent, autoSpeak }: { w: Word; ix: WordIndex; headRef: React.RefObject<HTMLHeadingElement>; accent: 'us' | 'uk'; autoSpeak: boolean; more?: () => void }) {
   useEffect(() => {
-    setOpen(false);
     if (autoSpeak && canSpeak()) speak(w.word, accent);
   }, [w.sense]); // eslint-disable-line react-hooks/exhaustive-deps
-  const set = ix.nuance.get(w.nuance);
-  const close = set?.words.filter((x) => x.word.toLowerCase() !== w.word.toLowerCase()).slice(0, 3) ?? [];
-  const me = set?.words.find((x) => x.word.toLowerCase() === w.word.toLowerCase());
-  const story = storyOf(w.origin);
   return (
     <div className="teach">
       <span className="ask-label">New word</span>
@@ -261,44 +255,9 @@ function TeachWord({ w, ix, headRef, accent, autoSpeak, more }: { w: Word; ix: W
           </button>
         )}
       </p>
-      {(story || w.originDetail) && <Origin w={w} compact />}
-      {close.length > 0 && (
-        <div className="tw-close">
-          <button className="link" aria-expanded={open} onClick={() => setOpen(!open)}>
-            {open ? '▾' : '▸'} Close words: {close.map((x) => x.word).join(', ')}
-          </button>
-          {open && (
-            <ul>
-              {me && (
-                <li>
-                  <b>{me.word}</b>: {me.when}
-                </li>
-              )}
-              {close.map((x) => (
-                <li key={x.word}>
-                  <b>{x.word}</b>: {x.when}
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      )}
-      {more && (
-        <button className="link" onClick={more}>
-          More about this word
-        </button>
-      )}
+      <WordTabs w={w} />
     </div>
   );
-}
-
-/** First one or two sentences of the origin, as a short story to remember the word by. */
-function storyOf(origin: string): string {
-  if (!origin) return '';
-  const parts = origin.match(/[^.!?]+[.!?]+/g) ?? [origin];
-  let s = parts[0];
-  if (s.length < 70 && parts[1]) s += parts[1];
-  return s.trim();
 }
 
 function Highlight({ text, word }: { text: string; word: string }) {
