@@ -4,6 +4,7 @@ Every change is saved as its own version (a "commit"). Nothing is ever overwritt
 
 | Version | Date | What changed |
 |---|---|---|
+| 28 | 2026-12-01 | Accents is now an ordered course in 4 levels with a level check: Sounds (letters and sounds, schwa, the R), Rhythm (stress, linking), Fast speech (dropped sounds, the quick American T, the stopped T, gonna/wanna), Melody (intonation, US vs UK). The 3 listening games are on the course page |
 | 27 | 2026-12-01 | Lessons rewritten for Sentences, Pronunciation, Phrasal verbs, Mistakes, Spelling and Writing (21 topics): what it is, which form and when, why, and common mistakes |
 | 26 | 2026-12-01 | Grammar lessons rewritten for Level 5 (Advanced) and Level 6 (Expert), 12 topics: what it is, which form and when, why, and common mistakes. All 39 grammar lessons now follow this standard |
 | 25 | 2026-12-01 | Grammar lessons rewritten for Level 3 (Intermediate) and Level 4 (Upper intermediate), 14 topics: what it is, which form and when, why, and common mistakes |

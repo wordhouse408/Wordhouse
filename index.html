@@ -316,7 +316,7 @@ nav.tabs{min-height:0}nav.tabs .back[hidden]{display:none}
 </div>
 <div class="toast" id="toast" hidden></div>
 
-<script src="words-pool-basic.js?v=27"></script><script src="words-pool-intermediate.js?v=27"></script><script src="words-pool-advanced.js?v=27"></script><script src="words-pool-pro.js?v=27"></script><script src="words-pool-master.js?v=27"></script><script src="words-levels.js?v=27"></script><script src="origins.js?v=27"></script><script src="words-intermediate.js?v=27"></script><script src="words-advanced.js?v=27"></script><script src="nuance.js?v=27"></script><script src="topics-grammar.js?v=27"></script><script src="topics-grammar-2.js?v=27"></script><script src="topics-grammar-3.js?v=27"></script><script src="topics-more.js?v=27"></script><script src="lessons-grammar-1.js?v=27"></script><script src="lessons-grammar-2.js?v=27"></script><script src="lessons-grammar-3.js?v=27"></script><script src="lessons-more.js?v=27"></script>
+<script src="words-pool-basic.js?v=28"></script><script src="words-pool-intermediate.js?v=28"></script><script src="words-pool-advanced.js?v=28"></script><script src="words-pool-pro.js?v=28"></script><script src="words-pool-master.js?v=28"></script><script src="words-levels.js?v=28"></script><script src="origins.js?v=28"></script><script src="words-intermediate.js?v=28"></script><script src="words-advanced.js?v=28"></script><script src="nuance.js?v=28"></script><script src="topics-grammar.js?v=28"></script><script src="topics-grammar-2.js?v=28"></script><script src="topics-grammar-3.js?v=28"></script><script src="topics-more.js?v=28"></script><script src="topics-accents.js?v=28"></script><script src="lessons-grammar-1.js?v=28"></script><script src="lessons-grammar-2.js?v=28"></script><script src="lessons-grammar-3.js?v=28"></script><script src="lessons-more.js?v=28"></script>
 <script>
 // ---------- content ----------
 const VOCAB = [
@@ -790,6 +790,7 @@ const LESSONS={
   mistakes:{group:"found",tag:"Common mistakes",title:"Stop common mistakes",desc:"Your/you're, make/do, fewer/less: fix the slips most learners make.",build:n=>buildTopic("mistakes",null,n),icon:"🚫",sec:"mistakes"},
   spelling:{group:"found",tag:"Spelling and word families",title:"Spelling and word families",desc:"Spelling rules, US vs UK spelling, and one root growing into many words.",build:n=>buildTopic("spelling",null,n),icon:"🔡",sec:"spelling"},
   writing:{group:"found",tag:"Punctuation and writing",title:"Punctuation and writing",desc:"Capitals, commas, apostrophes and polite, clear messages.",build:n=>buildTopic("writing",null,n),icon:"✍️",sec:"writing"},
+  accents:{group:"none",tag:"Accents",title:"Accents course",desc:"",build:n=>buildTopic("accents",null,n),icon:"🇺🇸🇬🇧",sec:"accents"},
   vocab:{group:"found",tag:"Vocabulary",title:"Learn & play words",desc:"A level test, then word stories, synonyms, examples and real speech, plus the Word Rush game.",build:buildVocab,icon:"📖"},
   us:{group:"sound",tag:"American accent",title:"Listen like an American",desc:"Hear words in an American voice, pick what you heard and learn how Americans say it.",build:n=>buildOneAccent("en-US",n),icon:"🇺🇸"},
   uk:{group:"sound",tag:"British accent",title:"Listen like a Brit",desc:"Hear words in a British voice, pick what you heard and learn how British people say it.",build:n=>buildOneAccent("en-GB",n),icon:"🇬🇧"},
@@ -1212,6 +1213,7 @@ function renderTopics(){
       <div class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="${order.length}" aria-valuenow="${doneN}"><i style="width:${doneN/order.length*100}%"></i></div>
       <p class="sub">${doneN} of ${order.length} steps done. Pass a step's game (14 out of 20) to complete it. Already know it? Play to test out.</p>
       <div class="qfoot" style="justify-content:flex-start;margin:0 0 10px">${nextId?`<button class="btn" data-tl="${nextId}">▶ Continue: ${esc(tShort(S.topics.find(t=>t.id===nextId)))}</button>`:""}<button class="btn ghost" id="tmix">Mixed game · 20</button></div>
+      ${S.extra?`<div class="jump"><b>🎧 Listening games</b><div class="qfoot" style="justify-content:flex-start;margin:6px 0 0">${S.extra.map(k=>`<button class="btn ghost small" data-xplay="${k}">${LESSONS[k].icon} ${esc(LESSONS[k].title)}</button>`).join("")}</div></div>`:""}
       ${units.map(([un,ids],ui)=>`<section class="group"><div class="ghead"><span class="step">Level ${ui+1}</span><h3>${esc(un)}</h3>${S.units&&ids.some(id=>!td["t_"+ts.sec+"_"+id])?`<button class="chip" data-tunit="${ui}">⏭ Know it? Test out</button>`:""}</div>
       <div class="agrid tgrid">${ids.map(id=>{const t=S.topics.find(x=>x.id===id); if(!t) return ""; step++; const k="t_"+ts.sec+"_"+t.id, done=!!td[k], open=done||prevDone||tp[k]; prevDone=done;
         return `<button class="atile ${open?"":"locked"} ${id===nextId?"next":""}" ${open?`data-tl="${t.id}"`:`data-tp="${t.id}"`} title="${esc(t.title)}"><span class="at-b ${done?"ok":""}">${done?"✓":open?step:"🔒"}</span><span class="at-i" aria-hidden="true">${t.icon}</span><b>${esc(tShort(t))}</b></button>`}).join("")}</div></section>`).join("")}
@@ -1222,6 +1224,7 @@ function renderTopics(){
     v.querySelectorAll("[data-tl]").forEach(b=>b.onclick=()=>{ts={sec:ts.sec,screen:"learn",id:b.dataset.tl};render();window.scrollTo(0,0)});
     v.querySelectorAll("[data-tp]").forEach(b=>b.onclick=()=>startPlay("t_"+ts.sec+"_"+b.dataset.tp));
     $("tmix").onclick=()=>startPlay(ts.sec);
+    v.querySelectorAll("[data-xplay]").forEach(b=>b.onclick=()=>startPlay(b.dataset.xplay));
     $("tback").onclick=()=>{ts=null;render()};
     return;
   }
@@ -1293,7 +1296,7 @@ const SKILL={
   spelling:{title:"Spelling and word families",icon:"🔡",c:"#3d8b5a",desc:"Spelling rules, US vs UK, one root many words.",sec:"spelling"},
   writing:{title:"Punctuation and writing",icon:"✍️",c:"#5b6fa8",desc:"Capitals, commas, apostrophes, clear messages.",sec:"writing"},
   pron:{title:"Pronunciation",icon:"👄",c:"#a04f86",desc:"TH, vowels, word stress, -ed and linking.",sec:"pron"},
-  accents:{title:"American and British accents",icon:"🇺🇸🇬🇧",c:"#2f6db5",desc:"Hear, compare and understand both.",menu:["us","uk","accent"]},
+  accents:{title:"American and British accents",icon:"🇺🇸🇬🇧",c:"#2f6db5",desc:"Sounds, rhythm, fast speech and melody, in order.",sec:"accents"},
   speaking:{title:"Speaking",icon:"🎤",c:"#e8873a",desc:"Small talk, real-life role-plays, say it out loud.",menu:["talk","role","speak"]},
 };
 const SKILLS=Object.keys(SKILL);
@@ -1302,6 +1305,7 @@ const TOPIC_SHORT={present:"Present",past:"Past",perfect:"Present perfect",futur
  nouns:"Nouns",pronouns:"Pronouns",verbs:"Verbs",adjectives:"Adjectives",adverbs:"Adverbs",conjunctions:"Joining words",be:"Am, is, are",wordorder:"Word order",plurals:"Plurals",demonstratives:"This, that",possessives:"My, your",thereis:"There is",usedto:"Used to",gerunds:"To or -ing",pastperfect:"Past perfect",wish:"Wish",mixedcond:"Mixed if",participles:"Participles",
  deduction:"Must have",cleft:"Spotlight",subjunctive:"Formal",futureperfect:"Future perfect",ellipsis:"Saying less",linkers:"Linkers",
  svo:"Basics",compound:"Joining",complex:"Because, if",variety:"Variety",th:"TH",vowels:"Vowels",stress:"Stress",ed:"-ed",linking:"Linking",pv1:"Everyday",pv2:"Work",pv3:"Feelings",
+ phonics:"Sounds",schwa:"Schwa",rsound:"The R",astress:"Stress",alink:"Linking",elision:"Dropped sounds",flap:"Quick T",glottal:"Stopped T",reductions:"Gonna, wanna",intonation:"Melody",usuk:"US vs UK",
  m1:"Mix-ups",m2:"Make or do",m3:"Little errors",sp1:"Rules",sp2:"US or UK",sp3:"Word families",pw1:"Capitals",pw2:"Commas",pw3:"Messages"};
 const tShort=t=>TOPIC_SHORT[t.id]||t.title;
 const secShort=sec=>SKILL_SHORT[sec]||(SECS()[sec]||{}).title;
@@ -1522,7 +1526,7 @@ const PLACES=[
   {id:"garden",name:"Garden",skill:"Words learned",icon:"🌻",unit:"words learned or checked off",need:[3,10,25,50,100],out:1,wall:"#bfe3f7",floor:"#7cbf62",derive:s=>Object.values(s.vl||{}).filter(x=>x!=="tested").length,go:()=>openVocab()},
   {id:"pool",name:"Pool",skill:"Mastery",icon:"🏊",unit:"words mastered",need:[1,3,10,25,50],out:1,wall:"#bfe3f7",floor:"#e9e2cf",derive:s=>Object.values(s.ws||{}).filter(r=>r.m>=5).length,go:()=>openVocab()},
 ];
-const placeOf=kind=>{ if(!kind) return null; if(kind==="grammar"||kind.startsWith("t_")||["sentences","pron","phrasal","mistakes","spelling","writing"].includes(kind)) return "study"; if(kind==="vocab"||kind==="review"||kind==="nuance") return "library";
+const placeOf=kind=>{ if(!kind) return null; if(kind==="accents"||kind.startsWith("t_accents")) return "music"; if(kind==="grammar"||kind.startsWith("t_")||["sentences","pron","phrasal","mistakes","spelling","writing"].includes(kind)) return "study"; if(kind==="vocab"||kind==="review"||kind==="nuance") return "library";
   if(["us","uk","accent"].includes(kind)) return "music"; if(["talk","role","speak"].includes(kind)) return "living"; return null; };
 // Called for every right answer. kind = lesson kind, play = true in Play games.
 function gain(kind,play){ state.sk=state.sk||{}; const p=placeOf(kind); if(p) state.sk[p]=(state.sk[p]||0)+1; if(play) state.sk.court=(state.sk.court||0)+1; }
@@ -1628,5 +1632,5 @@ $("tabLearn").onclick=()=>{ stopScene(); clearInterval(gameTimer); try{ if(dict&
 $("tabHouse").onclick=()=>{stopScene();if(tab==="house")room=null;tab="house";render();window.scrollTo(0,0)};
 render();
 </script>
-<script src="games.js?v=27"></script>
+<script src="games.js?v=28"></script>
 </body></html>
