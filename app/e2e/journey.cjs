@@ -181,6 +181,41 @@ const ok = (c, m) => { if (!c) throw new Error('FAILED: ' + m); console.log('ok 
   await p.goto(BASE + '#/home');
   const box = await p.locator('.tabs-main').boundingBox();
   ok(box.width < 300 && box.height > 400, 'sidebar on desktop');
+  // Bigger storage: the profile is in IndexedDB, and progress survives when localStorage is full.
+  const idbProfile = () =>
+    p.evaluate(
+      () =>
+        new Promise((ok) => {
+          const r = indexedDB.open('skillmansion', 1);
+          r.onsuccess = () => {
+            const g = r.result.transaction('kv').objectStore('kv').get('skillmansion-app-v2');
+            g.onsuccess = () => ok(g.result ? JSON.parse(g.result) : null);
+          };
+        }),
+    );
+  const inIdb = await idbProfile();
+  ok(inIdb && inIdb.rev === (await prof()).rev, 'the profile is saved in IndexedDB too');
+  const coinsBefore = inIdb.wallet.coins;
+  await p.addInitScript(() => {
+    const set = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k, v) {
+      if (k === 'skillmansion-app-v2') throw new DOMException('full', 'QuotaExceededError');
+      return set.call(this, k, v);
+    };
+  });
+  await p.goto(BASE + '#/games/daily');
+  await p.reload();
+  await p.waitForSelector('input[aria-label="Your guess"]');
+  await p.goto(BASE + '#/estate');
+  await p.waitForSelector('.shop-item');
+  const afford = p.locator('.shop-item button:not([disabled])').first();
+  if (await afford.count()) await afford.click();
+  await p.waitForTimeout(400);
+  const after = await idbProfile();
+  ok(after.wallet.coins !== coinsBefore || after.rev > inIdb.rev, 'progress still saves when localStorage is full');
+  await p.reload();
+  await p.waitForSelector('.shop-item');
+  ok((await p.textContent('header')).includes(String(after.wallet.coins)), 'after a reload the app reads the IndexedDB copy');
   ok(errors.length === 0, 'no page errors ' + errors.join(' | '));
   await b.close();
 })().catch((e) => { console.error(e.message); process.exit(1); });

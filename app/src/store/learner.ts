@@ -9,13 +9,14 @@ import type { MissionRun } from '../engine/mission';
 import type { Flow } from '../engine/flow';
 import { LEGACY_KEYS, migrateLegacy } from './legacy';
 import { PROFILE_KEY, newProfile, upgradeProfile, type Profile } from './profile';
-import { backupOnce, localAdapter, type StorageAdapter } from './storage';
+import { backupOnce, type StorageAdapter } from './storage';
+import { storageRef } from './idb';
 import { validateProfile } from './validate';
 
 // Central state. Every screen reads and changes the learner only through these actions,
 // so rewards, mastery and progress follow the same rules everywhere.
 
-const storage: StorageAdapter = localAdapter;
+const storage: StorageAdapter = storageRef.get(); // IndexedDB when available (set in main.tsx), else localStorage
 
 export type SaveStatus = 'saved' | 'failed';
 

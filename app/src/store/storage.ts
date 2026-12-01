@@ -1,9 +1,9 @@
 // The storage layer (AR-1). The learning engines and the store never touch browser storage directly,
 // so a secure server can replace this later without rewriting them.
 //
-// Today: localStorage. A profile for the current 1,811 words stays well under 1 MB. At about 10,500 words
-// with full histories it can approach the ~5 MB browser limit, so the plan is to move this adapter to
-// IndexedDB (same interface) before content grows past ~5,000 words. See the Tracker, B-35.
+// The live adapter is IndexedDB (src/store/idb.ts, B-35) with a localStorage mirror; localStorage alone is the fallback.
+// localStorage holds ~5 MB; IndexedDB usually allows hundreds of MB, so big profiles keep saving.
+//
 
 export interface StorageAdapter {
   get(key: string): string | null;
