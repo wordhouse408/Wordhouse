@@ -273,6 +273,15 @@ nav.tabs{min-height:0}nav.tabs .back[hidden]{display:none}
 .exl{font-weight:900;font-size:.8rem;margin-right:6px}.ex.bad .exl{color:var(--bad)}.ex.good .exl{color:var(--good)}
 .trybox{border:2px dashed var(--accent);border-radius:18px;padding:12px 14px;margin:14px 0 6px}
 .lsum ol{padding-left:20px;display:flex;flex-direction:column;gap:6px}.lsum li span{display:block;color:var(--muted);font-size:.92rem}
+
+.hstrip{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:8px 12px;margin:12px 0 4px}.hstrip .flame{font-size:1.3rem}.hs-sp{flex:1}
+.hq{margin:16px 2px 10px;font-size:1.35rem}
+.skills{display:flex;flex-direction:column;gap:10px}
+.skill{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-left:6px solid var(--sc);background:var(--surface);border-radius:18px;padding:14px;cursor:pointer;font:inherit;color:var(--fg);box-shadow:0 2px 0 var(--line)}
+.skill:active{transform:translateY(2px)}.sk-n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--sc);color:#fff;display:grid;place-items:center;font-weight:900;font-size:.85rem}
+.sk-i{flex:none;font-size:1.6rem;min-width:40px;text-align:center;font-weight:900;color:var(--sc)}.sk-t{flex:1;display:flex;flex-direction:column;gap:2px}.sk-t b{font-size:1.08rem}.sk-t span{color:var(--muted);font-size:.88rem}.sk-t em{font-style:normal;font-weight:800;font-size:.8rem;color:var(--sc)}
+.sk-go{font-size:1.8rem;color:var(--muted)}
+.hmore{margin:18px 0;background:var(--surface);border-radius:16px;padding:10px 14px}.hmore summary{cursor:pointer;font-weight:800;color:var(--muted)}
 </style>
 
 <header class="bar"><div class="wrap">
@@ -296,7 +305,7 @@ nav.tabs{min-height:0}nav.tabs .back[hidden]{display:none}
 </div>
 <div class="toast" id="toast" hidden></div>
 
-<script src="words-pool-basic.js?v=17"></script><script src="words-pool-intermediate.js?v=17"></script><script src="words-pool-advanced.js?v=17"></script><script src="words-pool-pro.js?v=17"></script><script src="words-pool-master.js?v=17"></script><script src="words-levels.js?v=17"></script><script src="words-intermediate.js?v=17"></script><script src="words-advanced.js?v=17"></script><script src="nuance.js?v=17"></script><script src="topics-grammar.js?v=17"></script><script src="topics-grammar-2.js?v=17"></script><script src="topics-grammar-3.js?v=17"></script><script src="topics-more.js?v=17"></script>
+<script src="words-pool-basic.js?v=18"></script><script src="words-pool-intermediate.js?v=18"></script><script src="words-pool-advanced.js?v=18"></script><script src="words-pool-pro.js?v=18"></script><script src="words-pool-master.js?v=18"></script><script src="words-levels.js?v=18"></script><script src="words-intermediate.js?v=18"></script><script src="words-advanced.js?v=18"></script><script src="nuance.js?v=18"></script><script src="topics-grammar.js?v=18"></script><script src="topics-grammar-2.js?v=18"></script><script src="topics-grammar-3.js?v=18"></script><script src="topics-more.js?v=18"></script>
 <script>
 // ---------- content ----------
 const VOCAB = [
@@ -932,13 +941,14 @@ function renderVocab(){
         ${n?`<button class="btn" id="refresh">🔁 Refresh ${n} word${n>1?"s":""}</button>`:`<p class="from">No words to refresh today. Learn new ones below.</p>`}</div>`; })()}
       <div class="ctabs lvtabs" role="tablist" style="margin:10px 0 6px">${LEVELS.map((l,i)=>`<button role="tab" aria-selected="${l===lvTab}" data-lvtab="${l}">${LEVEL_NAME[l]}${l===state.vlevel?" ⭐":""}</button>`).join("")}</div>
       <p class="sub"><b>${LEVEL_NAME[lvTab]}:</b> ${LEVEL_DESC[lvTab]} ${nSt} stages of 20 words, getting harder as you go. ${levelWords(lvTab).filter(W=>state.ws[W.w]||state.vl[W.w]).length} of ${levelWords(lvTab).length.toLocaleString()} met.</p>
-      <div class="qfoot" style="justify-content:flex-start;margin:0 0 6px">${cur<nSt?`<button class="btn" data-learn="${lvTab}|${cur}">▶ Continue: Stage ${cur+1}</button>`:`<button class="btn" id="learnNew">✨ Learn 20 new words</button>`}<button class="btn play" id="mix">🎮 Play · today's, yesterday's and due words</button></div>
+      <div class="qfoot" style="justify-content:flex-start;margin:0 0 6px">${cur<nSt?`<button class="btn" data-learn="${lvTab}|${cur}">▶ Continue: Stage ${cur+1}</button>`:`<button class="btn" id="learnNew">✨ Learn 20 new words</button>`}<button class="btn play" id="mix">🎮 Play · today's, yesterday's and due words</button><button class="btn ghost" id="nuance">🎯 Choose the right word</button></div>
       <div class="jump"><b>Already know some of these?</b><span>Take a 10-question test. We'll find your stage, mark the earlier ones done, and you carry on from there.</span>
         <div class="qfoot" style="justify-content:flex-start;margin:6px 0 0"><button class="btn ghost small" data-ltest="${lvTab}">📍 Where am I in ${LEVEL_NAME[lvTab]}?</button>${nextL?`<button class="btn ghost small" data-ltest="${nextL}" data-jump="1">⏭ Jump to ${LEVEL_NAME[nextL]}</button>`:""}</div></div>
       <section class="group"><div class="ghead"><span class="step">${LEVEL_NAME[lvTab]}</span><h3>${lvTab===state.vlevel?"Your level":LEVELS.indexOf(lvTab)<LEVELS.indexOf(state.vlevel)?"Review":"Challenge"}</h3></div>
         ${Array.from({length:nSt},(_,si)=>stageRow(lvTab,si,stageOf(lvTab,si),cur)).join("")}
         ${extra?`<div class="stage"><div class="st-info"><b><span class="stepn">♾️</span> Endless words</b><span>${extra.toLocaleString()} more ${LEVEL_NAME[lvTab]} words after Stage ${nSt}${nextL?`, then ${LEVEL_NAME[nextL]}`:""}. Learn them 20 at a time.</span></div><div class="st-btns"><button class="btn small" id="learnNew2">Learn 20</button></div></div>`:""}</section>
       <div class="qfoot"><button class="btn ghost" id="back">Back to all skills</button></div>`;
+    $("nuance").onclick=()=>{ vs=null; startQuiz("nuance"); };
     document.querySelectorAll("[data-ltest]").forEach(b=>b.onclick=()=>levelTest(b.dataset.ltest,!!b.dataset.jump));
     const learn20=()=>{ const list=newWords(lvTab,20); if(!list.length){ toast("You've met every word. Amazing!"); return; } vs={screen:"card",l:lvTab,si:-1,list,i:0,tab:"meaning"}; render(); window.scrollTo(0,0); };
     if($("learnNew")) $("learnNew").onclick=learn20; if($("learnNew2")) $("learnNew2").onclick=learn20;
@@ -1140,7 +1150,7 @@ function renderGame(){
 }
 
 // ---------- navigation: a Back button on every screen + the phone's back gesture ----------
-const atHome=()=>tab==="learn"&&!vs&&!quiz&&!ts;
+const atHome=()=>tab==="learn"&&!vs&&!quiz&&!ts&&!menu;
 // Topic hub state: {sec, screen:"list"|"learn", id}
 let ts=null;
 Object.entries(SECS()).forEach(([sec,S])=>S.topics.forEach(t=>{ LESSONS["t_"+sec+"_"+t.id]={group:"topic",tag:t.title,title:t.title,desc:t.intro,icon:t.icon,topic:{sec,id:t.id},build:n=>buildTopic(sec,[t.id],n)}; }));
@@ -1242,6 +1252,7 @@ function goBack(){
   stopScene(); clearInterval(gameTimer); try{ if(dict&&dict.active()) dict.stop(); }catch(e){}
   if(tab==="house"){ if(room) room=null; else tab="learn"; }
   else if(quiz) quiz=null;
+  else if(menu&&!vs&&!ts) menu=null;
   else if(ts){ ts=(ts.screen==="learn"||ts.screen==="place")?{sec:ts.sec,screen:"list"}:null; if(ts&&!state.tplace[ts.sec]) state.tplace[ts.sec]="zero"; }
   else if(vs){ if(vs.screen==="hub"||vs.screen==="setup") vs=null; else if(vs.screen==="placement") vs={screen:"setup"}; else if(vs.from==="home") vs=null; else vs={screen:state.vlevel?"hub":"setup"}; }
   render(); window.scrollTo(0,0);
@@ -1255,9 +1266,32 @@ function render(){
   $("tabLearn").setAttribute("aria-selected",tab==="learn");
   $("tabHouse").setAttribute("aria-selected",tab==="house");
   renderBar();
-  if(tab==="learn") vs?renderVocab():quiz?renderQuiz():ts?renderTopics():renderLearn(); else renderHouse();
+  if(tab==="learn") vs?renderVocab():quiz?renderQuiz():ts?renderTopics():menu?renderMenu():renderLearn(); else renderHouse();
 }
 
+// Home = one big button per skill, in learning order. Each opens its own levels and topics.
+const SKILL={
+  grammar:{title:"Grammar",icon:"Aa",c:"#1f7a8c",desc:"From nouns and verbs to expert English, step by step.",sec:"grammar"},
+  vocab:{title:"Vocabulary",icon:"📖",c:"#d8624f",desc:"Basic to Master: 20 stages of 20 words in every level."},
+  phrasal:{title:"Phrasal verbs",icon:"🧩",c:"#7a5ac8",desc:"Look after, call off, put up with.",sec:"phrasal"},
+  sentences:{title:"Sentence building",icon:"🧱",c:"#c98a1a",desc:"Word order, joining ideas, sentences that flow.",sec:"sentences"},
+  mistakes:{title:"Common mistakes",icon:"🚫",c:"#b5523b",desc:"Fix the slips most learners make.",sec:"mistakes"},
+  spelling:{title:"Spelling and word families",icon:"🔡",c:"#3d8b5a",desc:"Spelling rules, US vs UK, one root many words.",sec:"spelling"},
+  writing:{title:"Punctuation and writing",icon:"✍️",c:"#5b6fa8",desc:"Capitals, commas, apostrophes, clear messages.",sec:"writing"},
+  pron:{title:"Pronunciation",icon:"👄",c:"#a04f86",desc:"TH, vowels, word stress, -ed and linking.",sec:"pron"},
+  accents:{title:"American and British accents",icon:"🇺🇸🇬🇧",c:"#2f6db5",desc:"Hear, compare and understand both.",menu:["us","uk","accent"]},
+  speaking:{title:"Speaking",icon:"🎤",c:"#e8873a",desc:"Small talk, real-life role-plays, say it out loud.",menu:["talk","role","speak"]},
+};
+const SKILLS=Object.keys(SKILL);
+let menu=null;
+function openSkill(k){ const x=SKILL[k]; if(k==="vocab") return openVocab(); if(x.sec) return openTopics(x.sec); menu=k; render(); window.scrollTo(0,0); }
+function renderMenu(){ const x=SKILL[menu];
+  $("view").innerHTML=`<div class="sec-title"><div><span class="eyebrow" style="color:var(--accent)">${x.icon} Skill</span><h2>${esc(x.title)}</h2></div><p class="sub">${esc(x.desc)}</p></div>
+    <div class="lessons">${x.menu.map(k=>{const l=LESSONS[k]; return `<div class="lesson"><span class="ico" aria-hidden="true">${l.icon}</span><span class="tag">${l.tag}</span><h3>${l.title}</h3><p>${l.desc}</p>
+      <span class="done">Played ${state.types[k]||0} time${state.types[k]===1?"":"s"}</span>
+      <div class="gobtns"><button class="go" data-start="${k}">${k==="speak"?"Practise":"Learn"}</button>${k==="speak"?"":`<button class="go play" data-play="${k}">Play · 20</button>`}</div></div>`}).join("")}</div>`;
+  document.querySelectorAll("[data-start]").forEach(b=>b.onclick=()=>startQuiz(b.dataset.start));
+  document.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>startPlay(b.dataset.play)); }
 function renderLearn(){
   const card=([k,l])=>`
     <div class="lesson"><span class="ico" aria-hidden="true">${l.icon}</span><span class="tag">${l.tag}</span><h3>${l.title}</h3><p>${l.desc}</p>
@@ -1274,18 +1308,22 @@ function renderLearn(){
     <div class="t-safety"><span>🌙 Free rest day: ${restUsed?"used this week":"ready this week"}</span><span>🛡️ Shields: ${d.shields}/${SHIELD_MAX}</span>
       ${d.shields<SHIELD_MAX?`<button class="chip" id="buyShield" ${state.coins<SHIELD_PRICE?"disabled":""}>Buy shield · ${SHIELD_PRICE} coins</button>`:""}</div>
   </section>`;
+  const secDone=sec=>{ const S=SECS()[sec]; if(!S) return ""; const ids=(S.units||[["",S.topics.map(t=>t.id)]]).flatMap(u=>u[1]); const td=state.tdone||{}; return `${ids.filter(id=>td["t_"+sec+"_"+id]).length} of ${ids.length} steps`; };
+  const met=Object.keys(state.vl||{}).length+Object.keys(state.ws||{}).filter(w=>!(state.vl||{})[w]).length;
+  const tiles=SKILLS.map((k,i)=>{ const x=SKILL[k]; const prog=x.sec?secDone(x.sec):k==="vocab"?(state.vlevel?`${LEVEL_NAME[state.vlevel]} · ${met} words met`:"Find your level"):`${x.menu.length} ways to practise`;
+    return `<button class="skill" data-skill="${k}" style="--sc:${x.c}"><span class="sk-n">${i+1}</span><span class="sk-i" aria-hidden="true">${x.icon}</span><span class="sk-t"><b>${esc(x.title)}</b><span>${esc(x.desc)}</span><em>${prog}</em></span><span class="sk-go" aria-hidden="true">›</span></button>`; }).join("");
   $("view").innerHTML=`
-    ${todayCard}
-    <button class="gbanner" id="hgames"><span class="gbi" aria-hidden="true">🔤🏁🧱👂✏️👾🪜</span><b>🎮 7 word games</b><span>Letter Tiles, Synonym Race, Word Boss, Mini Crossword and more. Tap to play.</span></button>
-    <div class="path"><span class="eyebrow">Communication skills</span><h2>Speak English with confidence, anywhere.</h2>
-      <p>Learn step by step, or jump straight into a game. Play as many games as you like: every game is a new mix of 20 questions.</p></div>
-    ${L}
-    <div class="sec-title"><h2>Milestones</h2><p>${state.got.length} of ${MILESTONES.length} reached</p></div>
-    <ul class="miles">${M}</ul>
-    <p class="note">Your progress is saved in this browser only. <button class="reset" id="resetBtn">Start over</button></p>`;
-  document.querySelectorAll("[data-start]").forEach(b=>b.onclick=()=>startQuiz(b.dataset.start));
-  document.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>startPlay(b.dataset.play));
-  $("dmix").onclick=()=>startPlay("mix"); if($("hgames")) $("hgames").onclick=()=>$("tabGames").click();
+    <div class="hstrip"><span class="flame ${sp.done?"":"cold"}">🔥</span><b>${n}-day streak</b><span class="hs-sp"></span><button class="chip" id="dmix">☀️ Daily mix</button>${due?`<button class="chip" id="drev">🔁 ${due} to refresh</button>`:""}</div>
+    <h2 class="hq">What do you want to learn?</h2>
+    <div class="skills">${tiles}</div>
+    <details class="hmore"><summary>Streak shields, milestones and settings</summary>
+      <div class="t-safety"><span>🌙 Free rest day: ${restUsed?"used this week":"ready this week"}</span><span>🛡️ Shields: ${d.shields}/${SHIELD_MAX}</span>
+      ${d.shields<SHIELD_MAX?`<button class="chip" id="buyShield" ${state.coins<SHIELD_PRICE?"disabled":""}>Buy shield · ${SHIELD_PRICE} coins</button>`:""}</div>
+      <div class="sec-title"><h2>Milestones</h2><p>${state.got.length} of ${MILESTONES.length} reached</p></div>
+      <ul class="miles">${M}</ul>
+      <p class="note">Your progress is saved in this browser only. <button class="reset" id="resetBtn">Start over</button></p></details>`;
+  document.querySelectorAll("[data-skill]").forEach(b=>b.onclick=()=>openSkill(b.dataset.skill));
+  $("dmix").onclick=()=>startPlay("mix");
   if($("drev")) $("drev").onclick=()=>startPlay("review");
   if($("buyShield")) $("buyShield").onclick=()=>{ if(state.coins<SHIELD_PRICE||state.daily.shields>=SHIELD_MAX) return; state.coins-=SHIELD_PRICE; state.daily.shields++; save(); toast("Streak shield ready 🛡️ It covers a missed day."); render(); };
   $("resetBtn").onclick=()=>{ if($("resetBtn").dataset.sure){state=fresh();save();render();toast("Progress reset")} else {$("resetBtn").dataset.sure=1;$("resetBtn").textContent="Tap again to erase everything"} };
@@ -1564,9 +1602,9 @@ function renderHouse(){
 setTimeout(()=>{ try{ loadYG() }catch(e){} },2500); // warm up the real-clips player in the background
 let awaitingPop=false;
 $("backBtn").onclick=()=>{ if(navPushed){ try{ awaitingPop=true; history.back(); setTimeout(()=>{ if(awaitingPop){ awaitingPop=false; navPushed=false; goBack(); } },400); return; }catch(e){} } goBack(); };
-$("tabLearn").onclick=()=>{ stopScene(); clearInterval(gameTimer); try{ if(dict&&dict.active()) dict.stop(); }catch(e){} quiz=null; vs=null; ts=null; room=null; tab="learn"; render(); window.scrollTo(0,0); };
+$("tabLearn").onclick=()=>{ stopScene(); clearInterval(gameTimer); try{ if(dict&&dict.active()) dict.stop(); }catch(e){} quiz=null; vs=null; ts=null; menu=null; room=null; tab="learn"; render(); window.scrollTo(0,0); };
 $("tabHouse").onclick=()=>{stopScene();if(tab==="house")room=null;tab="house";render();window.scrollTo(0,0)};
 render();
 </script>
-<script src="games.js?v=17"></script>
+<script src="games.js?v=18"></script>
 </body></html>
