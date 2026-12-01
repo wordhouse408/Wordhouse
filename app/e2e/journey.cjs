@@ -51,7 +51,7 @@ const ok = (c, m) => { if (!c) throw new Error('FAILED: ' + m); console.log('ok 
   await p.waitForSelector('.hero-btn');
   ok(await p.isVisible('text=🪙 50'), 'old coins from both apps are in one wallet (40 + 10)');
   ok(await p.isVisible('text=1 word to review'), 'Home offers the migrated word for review');
-  ok(await p.isVisible('.big-choice:has-text("Grammar")') && await p.isVisible('.big-choice:has-text("Vocabulary")') && await p.isVisible('.big-choice:has-text("Academies")'), 'Home: Grammar, Vocabulary, Academies');
+  ok((await p.$$eval('.big-choice b', (xs) => xs.map((x) => x.textContent))).join(',') === 'Vocabulary,Academy,Games,My estate', 'Home: Vocabulary, Academy, Games, My estate');
   ok((await p.$$eval('.tabs-main a', (xs) => xs.map((x) => x.textContent.trim()))).join('|').includes('Home') && await p.isVisible('.tabs-main >> text=My estate'), 'bottom bar: Home, Games, My estate');
 
   await p.goto(BASE + '#/me');

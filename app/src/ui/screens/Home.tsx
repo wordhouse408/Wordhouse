@@ -84,14 +84,7 @@ export function Home({ index: ix }: { index: WordIndex }) {
         </button>
       )}
 
-      <div className="big3">
-        <a className="big-choice c1" href={href(['learn', 'lessons', 'grammar'])}>
-          <span className="bc-icon" aria-hidden="true">
-            Aa
-          </span>
-          <b>Grammar</b>
-          <span>44 lessons, all 12 tenses</span>
-        </a>
+      <div className="big3 big4">
         <a className="big-choice c2" href={href(['learn', 'vocab'])}>
           <span className="bc-icon" aria-hidden="true">
             📖
@@ -99,12 +92,26 @@ export function Home({ index: ix }: { index: WordIndex }) {
           <b>Vocabulary</b>
           <span>{ix.words.length.toLocaleString()} words, 7 levels</span>
         </a>
-        <a className="big-choice c3" href={href(['skills'])}>
+        <a className="big-choice c1" href={href(['skills'])}>
           <span className="bc-icon" aria-hidden="true">
-            🎯
+            🎓
           </span>
-          <b>Academies</b>
-          <span>9 academies, from words to the stage</span>
+          <b>Academy</b>
+          <span>9 academies, grammar included</span>
+        </a>
+        <a className="big-choice c3" href={href(['games'])}>
+          <span className="bc-icon" aria-hidden="true">
+            🎮
+          </span>
+          <b>Games</b>
+          <span>Play with your words, earn coins</span>
+        </a>
+        <a className="big-choice c4" href={href(['estate'])}>
+          <span className="bc-icon" aria-hidden="true">
+            🏡
+          </span>
+          <b>My estate</b>
+          <span>Spend coins, build your mansion</span>
         </a>
       </div>
 
