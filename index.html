@@ -135,6 +135,9 @@ details.more p{margin:0 0 8px}
 .syn,.exs{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:8px}
 .syn li{display:grid;gap:2px;background:var(--surface-2);border-radius:12px;padding:10px 12px}
 .syn li span{color:var(--muted);font-size:.92rem}
+.syn li i{font-style:normal;font-size:.88rem}.wsub{margin:14px 0 6px;font-size:1rem}.wsub+p.from{margin-top:-2px}
+.bdown{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.bdown span{background:var(--surface-2);border-radius:12px;padding:6px 10px;display:grid;gap:1px}.bdown b{color:var(--accent)}.bdown em{font-style:normal;font-size:.85rem;color:var(--muted)}
+.wnote{background:var(--surface-2);border-radius:12px;padding:10px 12px;margin:6px 0}
 .exs li{display:flex;gap:10px;align-items:center;background:var(--surface-2);border-radius:12px;padding:10px 12px}
 .exs li span{flex:1;min-width:0}
 .exs b{color:var(--accent)}
@@ -316,7 +319,7 @@ nav.tabs{min-height:0}nav.tabs .back[hidden]{display:none}
 </div>
 <div class="toast" id="toast" hidden></div>
 
-<script src="words-pool-basic.js?v=31"></script><script src="words-pool-intermediate.js?v=31"></script><script src="words-pool-advanced.js?v=31"></script><script src="words-pool-pro.js?v=31"></script><script src="words-pool-master.js?v=31"></script><script src="words-levels.js?v=31"></script><script src="origins.js?v=31"></script><script src="words-intermediate.js?v=31"></script><script src="words-advanced.js?v=31"></script><script src="nuance.js?v=31"></script><script src="topics-grammar.js?v=31"></script><script src="topics-grammar-2.js?v=31"></script><script src="topics-grammar-3.js?v=31"></script><script src="topics-more.js?v=31"></script><script src="topics-accents.js?v=31"></script><script src="lessons-grammar-1.js?v=31"></script><script src="lessons-grammar-2.js?v=31"></script><script src="lessons-grammar-3.js?v=31"></script><script src="lessons-more.js?v=31"></script>
+<script src="words-pool-basic.js?v=32"></script><script src="words-pool-intermediate.js?v=32"></script><script src="words-pool-advanced.js?v=32"></script><script src="words-pool-pro.js?v=32"></script><script src="words-pool-master.js?v=32"></script><script src="words-levels.js?v=32"></script><script src="origins.js?v=32"></script><script src="word-origins.js?v=32"></script><script src="word-details.js?v=32"></script><script src="words-intermediate.js?v=32"></script><script src="words-advanced.js?v=32"></script><script src="nuance.js?v=32"></script><script src="topics-grammar.js?v=32"></script><script src="topics-grammar-2.js?v=32"></script><script src="topics-grammar-3.js?v=32"></script><script src="topics-more.js?v=32"></script><script src="topics-accents.js?v=32"></script><script src="lessons-grammar-1.js?v=32"></script><script src="lessons-grammar-2.js?v=32"></script><script src="lessons-grammar-3.js?v=32"></script><script src="lessons-more.js?v=32"></script>
 <script>
 // ---------- content ----------
 const VOCAB = [
@@ -879,6 +882,8 @@ let vs=null; // vocabulary screen state
 const curList=()=>vs.list||stageOf(vs.l,vs.si);
 // Next n words you haven't met yet at level l (hand-written ones first, then the big pool)
 const newWords=(l,n)=>{ const out=[]; for(let k=Math.max(0,LEVELS.indexOf(l));k<LEVELS.length&&out.length<n;k++) out.push(...levelWords(LEVELS[k]).filter(W=>!state.ws[W.w]&&!state.vl[W.w]).slice(0,n-out.length)); return out; };
+(function(){ const go=()=>{ if(window.WORD_EXTRA) return; const sc=document.createElement("script"); sc.src="word-extra.js?v=32"; sc.onload=()=>{ try{ if(vs&&vs.screen==="card"&&vs.tab!=="real") render(); }catch(e){} }; document.body.appendChild(sc); };
+  if(document.readyState==="complete") setTimeout(go,300); else window.addEventListener("load",()=>setTimeout(go,300)); })();
 function openVocab(){ vs={screen: state.vlevel?"hub":"setup"}; quiz=null; render(); window.scrollTo(0,0); }
 
 // "Where am I in this level?" / "Jump to the next level": one word from every other stage. The first stage you miss is where you start.
@@ -1007,13 +1012,26 @@ function renderVocab(){
     const places=acc==="uk"?["a London café","an office in Manchester","a park in Edinburgh","a train to Brighton"]:["a New York diner","an office in Chicago","a park in Seattle","a road trip in Texas"];
     const place=places[(W.w.length+vs.i)%places.length];
     const mark=s=>esc(s).split(" ").map((t,k)=>`<span data-k="${k}" class="${new RegExp("^\\W*"+W.w,"i").test(t)?"kw":""}">${t}</span>`).join(" ");
-    const tabs=[["meaning","Meaning"],["origin","Where it came from"],["syn","Synonyms"],["ex","Examples"],["real","🎬 Real people"]]
+    const tabs=[["meaning","Meaning"],["origin","Origin"],["syn","Synonyms"],["ex","Examples"],["real","🎬 Real people"]]
+    // Extra word data: hand-written details first, then the full-pool files
+    const WD=(window.WORD_DETAILS||{})[W.w]||{}, AO=(window.AUTO_ORIGINS||{})[W.w], WX=(window.WORD_EXTRA||{})[W.w]||{};
+    const oStory=W.origin?esc(W.origin):AO?AO[0]:"", oFrom=W.origin?W.from:AO?AO[1]:"", parts=WD.parts||(AO&&AO[2])||null;
+    const seenW=new Set([W.w]); const uniq=(arr)=>arr.filter(x=>{ const k=String(x[0]).toLowerCase(); if(seenW.has(k)) return false; seenW.add(k); return true; });
+    const synAll=uniq([...W.syn.map(([a,d])=>[a,d,""]),...(WD.syn||[]),...(WX.s||[]).map(([a,d])=>[a,d,""])]), altAll=uniq((WX.a||[]).map(([a,d])=>[a,d,""]));
+    const exSeen=new Set(), exAll=[...ex,...(WD.ex||[]),...(WX.e||[])].filter(x=>{ const k=x.toLowerCase().replace(/[^a-z]/g,""); if(exSeen.has(k)) return false; exSeen.add(k); return true; });
+    const synLi=([a,d,e])=>`<li><b>${esc(a)}</b><span>${esc(d)}</span>${e?`<i>“${esc(e)}”</i>`:""}</li>`;
     if(!vs.tab) vs.tab="meaning";
     const body={
       meaning:`<p class="big-def">${esc(W.mean)}</p>`,
-      origin:W.origin?`<p>${esc(W.origin)}</p><p class="from">📍 ${esc(W.from)}</p>`:`<p>We are still writing the full story of <b>${esc(W.w)}</b>: where it started, what its parts meant and how it changed. More word stories are being added.</p>`,
-      syn:`${NSET[W.w]?nuanceTable(NSET[W.w],W.w):""}<ul class="syn">${W.syn.map(([s,d])=>`<li><b>${esc(s)}</b><span>${esc(d)}</span></li>`).join("")}</ul><p class="from">Similar words are close, not identical. The note says when to use each one.</p>`,
-      ex:`<ul class="exs">${ex.map(s=>`<li><span>${esc(s).replace(new RegExp("\\b("+W.w+")","i"),"<b>$1</b>")}</span><button class="icon" data-say="${esc(s)}" aria-label="Hear this sentence">🔊</button></li>`).join("")}</ul><p class="from">${accName} examples. Change your accent from the Vocabulary page.</p>`,
+      origin:`${oStory?`<p>${oStory}</p>${oFrom?`<p class="from">📍 ${esc(oFrom)}</p>`:""}`:""}
+        ${parts?`<h4 class="wsub">Breakdown</h4><div class="bdown">${parts.map(([p,m])=>`<span><b>${esc(p)}</b><em>${esc(m)}</em></span>`).join("")}</div>`:""}
+        ${WD.why?`<h4 class="wsub">Why these parts?</h4><p>${esc(WD.why)}</p>`:""}
+        ${WD.not?`<h4 class="wsub">Where not to use it</h4><p class="wnote">${esc(WD.not)}</p>`:""}
+        ${!oStory&&!parts?`<p><b>${esc(W.w)}</b> is an English word. ${esc(W.mean[0].toUpperCase()+W.mean.slice(1))}.</p>`:""}`,
+      syn:`${NSET[W.w]?nuanceTable(NSET[W.w],W.w):""}${synAll.length?`<h4 class="wsub">Synonyms</h4><ul class="syn">${synAll.map(synLi).join("")}</ul>`:""}
+        ${altAll.length?`<h4 class="wsub">What else can I say here?</h4><p class="from">Other words you can use instead, and how each one is different.</p><ul class="syn">${altAll.map(synLi).join("")}</ul>`:""}
+        ${!synAll.length&&!altAll.length?`<p>No close synonym: <b>${esc(W.w)}</b> is the best word for this idea.</p>`:""}<p class="from">Similar words are close, not identical. The note says when to use each one.</p>`,
+      ex:`<ul class="exs">${exAll.map(s=>`<li><span>${esc(s).replace(new RegExp("\\b("+W.w+")","i"),"<b>$1</b>")}</span><button class="icon" data-say="${esc(s)}" aria-label="Hear this sentence">🔊</button></li>`).join("")}</ul><p class="from">${accName} examples. Change your accent from the Vocabulary page.</p>`,
       real:`<div class="ygload" id="ygload" hidden><div class="spin"></div>Loading real people…</div><div id="ygbox" hidden><div id="ygw"></div>
         <div class="ygctl"><span id="ygstatus" class="from">Finding people who say “${esc(W.w)}”…</span>
         <div class="listen"><button id="ygreplay">🔁 Hear again</button><span class="ygspd" role="group" aria-label="Speed">${[0.5,0.75,1,1.25].map(x=>`<button data-spd="${x}" aria-pressed="${(state.ygSpeed||1)===x}">${x}x</button>`).join("")}</span><button id="ygnext">▶ Next example</button></div></div><p class="from">Real clips from YouTube, found by YouGlish. Each video belongs to its owner and is protected by copyright.</p></div>
@@ -1658,5 +1676,5 @@ $("tabLearn").onclick=()=>{ stopScene(); clearInterval(gameTimer); try{ if(dict&
 $("tabHouse").onclick=()=>{stopScene();if(tab==="house")room=null;tab="house";render();window.scrollTo(0,0)};
 render();
 </script>
-<script src="games.js?v=31"></script><script src="topic-games.js?v=31"></script>
+<script src="games.js?v=32"></script><script src="topic-games.js?v=32"></script>
 </body></html>
