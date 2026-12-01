@@ -1729,6 +1729,14 @@ render();
  const st=document.createElement('style'); st.textContent='header.bar,nav.bnav{display:none!important}'; document.head.appendChild(st);
  const R=render;
  render=function(){ if(tab!=="learn") tab="learn"; if(!vs) { quiz=null; ts=null; menu=null; window.cs=null; vs={screen: state.vlevel?"hub":"setup"}; } R(); if(vs&&(vs.screen==="hub"||vs.screen==="setup")) document.getElementById("backBtn").hidden=true; };
- render();
+ // Today: share a small summary with SkillMansion's Home, and start today's session when asked (go=today).
+ const summary=()=>{ try{ const l=state.vlevel; let next=null; if(l){ const n=Math.min(STAGES_PER_LEVEL,stageCount(l)); for(let i=0;i<n;i++){ if(stageOf(l,i).some(W=>!state.vl[W.w]&&!state.ws[W.w])){ next=i; break; } } }
+   const goal=state.dayGoal||20, right=(state.dayRight&&state.dayRight.d===today())?state.dayRight.n:0;
+   localStorage.setItem("wh-today",JSON.stringify({day:today(),level:l?LEVEL_NAME[l]:null,stage:next==null?null:next+1,words:next==null?[]:stageOf(l,next).slice(0,3).map(W=>W.w),due:dueWords().length,right,goal,streak:streakNow()})); }catch(e){} };
+ const R2=render; render=function(){ R2(); summary(); };
+ if(/[?&]go=today/.test(location.search)&&state.vlevel){ if(dueWords().length){ vs=null; startPlay("review"); }
+   else{ const l=state.vlevel, n=Math.min(STAGES_PER_LEVEL,stageCount(l)); let si=-1; for(let i=0;i<n;i++){ if(stageOf(l,i).some(W=>!state.vl[W.w]&&!state.ws[W.w])){ si=i; break; } }
+     if(si>=0){ vs={screen:"card",l,si,i:0,tab:"meaning"}; render(); } else { const list=newWords(l,20); if(list.length){ vs={screen:"card",l,si:-1,list,i:0,tab:"meaning"}; render(); } else render(); } } }
+ else render();
 })();</script>
 </body></html>
