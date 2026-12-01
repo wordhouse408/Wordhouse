@@ -4,6 +4,7 @@ Every change is saved as its own version (a "commit"). Nothing is ever overwritt
 
 | Version | Date | What changed |
 |---|---|---|
+| 31 | 2026-12-01 | Locks: each vocabulary stage opens when the one before is done, or by passing a short test. Every locked level (Pro too) offers its own test; passing opens it. |
 | 30 | 2026-12-01 | Every topic in every course: after the lesson, a choice of 4 games for that topic: Choose (the 20-question game), Right or wrong?, Build it (put the words in order) and Speed race (60 seconds). 70% in any game completes the step |
 | 29 | 2026-12-01 | Vocabulary levels: earlier levels are always open. A higher level is locked (🔒) until you finish your current level or pass its jump test (7 of 10 right). Failing the test shows Not yet and keeps you in your level |
 | 28 | 2026-12-01 | Accents is now an ordered course in 4 levels with a level check: Sounds (letters and sounds, schwa, the R), Rhythm (stress, linking), Fast speech (dropped sounds, the quick American T, the stopped T, gonna/wanna), Melody (intonation, US vs UK). The 3 listening games are on the course page |

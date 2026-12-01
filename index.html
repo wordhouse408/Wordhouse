@@ -213,7 +213,7 @@ a.btn{display:inline-block;text-decoration:none;margin:4px 0 8px}
 @keyframes cpop{from{transform:scale(.4);opacity:0}}
 @media (prefers-reduced-motion:reduce){.burst{display:none}.gpath li.now .node,.cstars span.on,.cbox{animation:none}}
 @media (max-width:420px){.estate{gap:6px;padding:8px}.plot b{font-size:.74rem}}
-.stage.locked{opacity:.6}.stage.next{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}.stepn{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:50%;background:var(--surface-2);font-size:.8rem;margin-right:2px}.stepn.ok{background:var(--good-bg);color:var(--good)}
+.stage.locked{opacity:.6}.stage.locked{opacity:.75}.stage.next{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}.stepn{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:50%;background:var(--surface-2);font-size:.8rem;margin-right:2px}.stepn.ok{background:var(--good-bg);color:var(--good)}
 .why{background:var(--surface-2);border-radius:12px;padding:8px 12px;margin:8px 0 0;line-height:1.45}
 .afb{margin-top:12px;border-radius:18px;padding:14px;background:var(--surface);border:2px solid var(--line);animation:fadein .2s}
 .afb.good{border-color:var(--good)}.afb.bad{border-color:#e8873a}
@@ -316,7 +316,7 @@ nav.tabs{min-height:0}nav.tabs .back[hidden]{display:none}
 </div>
 <div class="toast" id="toast" hidden></div>
 
-<script src="words-pool-basic.js?v=30"></script><script src="words-pool-intermediate.js?v=30"></script><script src="words-pool-advanced.js?v=30"></script><script src="words-pool-pro.js?v=30"></script><script src="words-pool-master.js?v=30"></script><script src="words-levels.js?v=30"></script><script src="origins.js?v=30"></script><script src="words-intermediate.js?v=30"></script><script src="words-advanced.js?v=30"></script><script src="nuance.js?v=30"></script><script src="topics-grammar.js?v=30"></script><script src="topics-grammar-2.js?v=30"></script><script src="topics-grammar-3.js?v=30"></script><script src="topics-more.js?v=30"></script><script src="topics-accents.js?v=30"></script><script src="lessons-grammar-1.js?v=30"></script><script src="lessons-grammar-2.js?v=30"></script><script src="lessons-grammar-3.js?v=30"></script><script src="lessons-more.js?v=30"></script>
+<script src="words-pool-basic.js?v=31"></script><script src="words-pool-intermediate.js?v=31"></script><script src="words-pool-advanced.js?v=31"></script><script src="words-pool-pro.js?v=31"></script><script src="words-pool-master.js?v=31"></script><script src="words-levels.js?v=31"></script><script src="origins.js?v=31"></script><script src="words-intermediate.js?v=31"></script><script src="words-advanced.js?v=31"></script><script src="nuance.js?v=31"></script><script src="topics-grammar.js?v=31"></script><script src="topics-grammar-2.js?v=31"></script><script src="topics-grammar-3.js?v=31"></script><script src="topics-more.js?v=31"></script><script src="topics-accents.js?v=31"></script><script src="lessons-grammar-1.js?v=31"></script><script src="lessons-grammar-2.js?v=31"></script><script src="lessons-grammar-3.js?v=31"></script><script src="lessons-more.js?v=31"></script>
 <script>
 // ---------- content ----------
 const VOCAB = [
@@ -886,7 +886,19 @@ function levelTest(l,jump){ const n=Math.min(STAGES_PER_LEVEL,stageCount(l)); co
   for(let si=0;si<n;si+=2){ const st=stageOf(l,si); const W=st[Math.floor(Math.random()*st.length)]; if(!W) continue;
     const others=shuffle(pool.filter(x=>x.w!==W.w&&x.mean!==W.mean)).slice(0,3).map(x=>x.mean); qs.push({W,si,opts:shuffle([W.mean,...others])}); }
   vs={screen:"ltest",l,jump,qs,i:0,miss:null}; render(); window.scrollTo(0,0); }
+// Locked stage: a short test on the stages you'd skip. Pass (70%) and they count as done, so the stage opens.
+function stageTest(l,to,from){ const pool=[]; for(let k=from;k<to;k++) pool.push(...stageOf(l,k)); const all=levelWords(l); const qs=take(pool,10).map(W=>{ const si=Math.floor(pool.indexOf(W)/STAGE_N)+from;
+    return {W,si,opts:shuffle([W.mean,...shuffle(all.filter(x=>x.w!==W.w&&x.mean!==W.mean)).slice(0,3).map(x=>x.mean)])}; });
+  vs={screen:"ltest",l,stage:to,from,qs,i:0,miss:null}; render(); window.scrollTo(0,0); }
 function renderLevelTest(v){ const q=vs.qs[vs.i], L=LEVEL_NAME[vs.l];
+  if(!q&&vs.stage!=null){ const right=vs.qs.filter(x=>x.ok).length, need=Math.ceil(vs.qs.length*.7), ok=right>=need, st=vs.stage, from=vs.from, l=vs.l;
+    v.innerHTML=`<div class="quiz result"><span class="eyebrow" style="color:var(--accent)">Unlock Stage ${st+1}</span><h2>${ok?`Stage ${st+1} is open! 🔓`:"Not yet"}</h2>
+      <p class="sub">You got ${right} of ${vs.qs.length}. ${ok?`Stages ${from+1} to ${st} now count as done.`:`You need ${need}. Finish Stage ${from+1} first, or try the test again.`}</p>
+      <div class="qfoot" style="justify-content:center"><button class="btn ghost" id="stay">All stages</button>${ok?`<button class="btn" id="go">Start Stage ${st+1}</button>`:""}</div></div>`;
+    if(ok){ for(let k=from;k<st;k++) stageOf(l,k).forEach(W=>{ if(!state.vl[W.w]) state.vl[W.w]="tested"; }); save(); }
+    $("stay").onclick=()=>{ vs={screen:"hub",lvTab:l}; render(); };
+    if($("go")) $("go").onclick=()=>{ vs={screen:"card",l,si:st,i:0,tab:"meaning"}; render(); window.scrollTo(0,0); };
+    return; }
   if(!q&&vs.jump&&vs.qs.filter(x=>x.ok).length<Math.ceil(vs.qs.length*.7)){ const right=vs.qs.filter(x=>x.ok).length;
     v.innerHTML=`<div class="quiz result"><span class="eyebrow" style="color:var(--accent)">Jump to ${L}</span><h2>Not yet</h2>
       <p class="sub">You got ${right} of ${vs.qs.length}. You need ${Math.ceil(vs.qs.length*.7)} to jump. Keep going in ${LEVEL_NAME[state.vlevel]}: when you finish it, ${L} opens by itself. You can try the test again any time.</p>
@@ -900,7 +912,7 @@ function renderLevelTest(v){ const q=vs.qs[vs.i], L=LEVEL_NAME[vs.l];
     $("go").onclick=()=>{ for(let k=0;k<si;k++) stageOf(vs.l,k).forEach(W=>{ if(!state.vl[W.w]) state.vl[W.w]="tested"; }); if(vs.jump||LEVELS.indexOf(vs.l)>LEVELS.indexOf(state.vlevel)) state.vlevel=vs.l; save(); vs={screen:"hub",lvTab:vs.l}; render(); window.scrollTo(0,0); };
     if($("stay")) $("stay").onclick=()=>{ vs={screen:"hub"}; render(); };
     return; }
-  v.innerHTML=`<div class="quiz"><div class="qhead"><span>${vs.jump?"Jump to "+L:L+" check"} · ${vs.i+1} of ${vs.qs.length}</span><span class="dots">${vs.qs.map((x,i)=>`<i class="${i<vs.i?(x.ok?"ok":"no"):i===vs.i?"now":""}"></i>`).join("")}</span></div>
+  v.innerHTML=`<div class="quiz"><div class="qhead"><span>${vs.stage!=null?L+" · Stage test":vs.jump?"Jump to "+L:L+" check"} · ${vs.i+1} of ${vs.qs.length}</span><span class="dots">${vs.qs.map((x,i)=>`<i class="${i<vs.i?(x.ok?"ok":"no"):i===vs.i?"now":""}"></i>`).join("")}</span></div>${vs.stage!=null?`<p class="sub" style="margin:4px 0 0"><b>Unlock Stage ${vs.stage+1}:</b> get 7 of 10 right.</p>`:""}
     <div class="prompt">What does <b>${esc(q.W.w)}</b> mean?</div><p class="sub">From Stage ${q.si+1}. Not sure? "I don't know" is fine.</p>
     <div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-o="${i}">${esc(o)}</button>`).join("")}<button class="opt" data-o="-1">I don't know</button></div><div id="pfb" hidden></div></div>`;
   v.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{ if(vs.plock) return; vs.plock=true; const ok=q.opts[+b.dataset.o]===q.W.mean; q.ok=ok; if(!ok&&vs.miss===null) vs.miss=q.si;
@@ -946,7 +958,9 @@ function renderVocab(){
     const lvIdx=LEVELS.indexOf(state.vlevel); const lvTab=vs.lvTab||state.vlevel;
     state.vstage=state.vstage||{};
     const resume=l=>{ const n=Math.min(STAGES_PER_LEVEL,stageCount(l)); for(let i=0;i<n;i++){ if(stageOf(l,i).some(W=>!state.vl[W.w]&&!state.ws[W.w])) return i; } return n; };
-    const stageRow=(l,si,words,cur)=>{ const key=l+si; const learned=words.filter(w=>state.vl[w.w]||state.ws[w.w]).length; const best=state.vbest[key]||0; const mastered=words.filter(w=>wsOf(w.w).m>=5).length; const done=learned===words.length;
+    const stageRow=(l,si,words,cur)=>{ const key=l+si;
+      if(si>cur) return `<div class="stage locked"><div class="st-info"><b><span class="stepn">🔒</span> Stage ${si+1}</b><span>Opens when Stage ${si} is done.</span><span class="st-prog">Know these already? Pass a short test to open it.</span></div>
+        <div class="st-btns"><button class="btn small ghost" data-stest="${l}|${si}|${cur}">Test to unlock</button></div></div>`; const learned=words.filter(w=>state.vl[w.w]||state.ws[w.w]).length; const best=state.vbest[key]||0; const mastered=words.filter(w=>wsOf(w.w).m>=5).length; const done=learned===words.length;
       return `<div class="stage ${si===cur?"next":""}"><div class="st-info"><b><span class="stepn ${done?"ok":""}">${done?"✓":si+1}</span> Stage ${si+1}</b><span>${words.slice(0,5).map(w=>esc(w.w)).join(" · ")} … +${words.length-5} more</span>
         <span class="st-prog">${learned}/${words.length} met${mastered?` · ${mastered} mastered`:""}${best?` · best game ${best}/20`:""}${si===cur?" · up next":""}</span></div>
         <div class="st-btns"><button class="btn small" data-learn="${l}|${si}">Learn</button><button class="btn small play" data-play="${l}|${si}">Play</button></div></div>`; };
@@ -954,8 +968,8 @@ function renderVocab(){
     // Going back is always open. The next level opens when the current one is finished, or by passing its jump test.
     const curDone=resume(state.vlevel)>=Math.min(STAGES_PER_LEVEL,stageCount(state.vlevel));
     const lvOpen=l=>{ const i=LEVELS.indexOf(l); return i<=lvIdx||(i===lvIdx+1&&curDone); };
-    const lockHTML=`<div class="jump locked-lv"><b>🔒 ${LEVEL_NAME[lvTab]} is locked</b><span>To open it, finish ${LEVEL_NAME[state.vlevel]} (all its stages), or pass the jump test: 10 words from ${LEVEL_NAME[lvTab]}, and you need 7 right.</span>
-      <div class="qfoot" style="justify-content:flex-start;margin:6px 0 0">${LEVELS.indexOf(lvTab)===lvIdx+1?`<button class="btn small" data-ltest="${lvTab}" data-jump="1">⏭ Take the jump test</button>`:`<span class="from">Open ${LEVEL_NAME[LEVELS[LEVELS.indexOf(lvTab)-1]]} first.</span>`}<button class="btn ghost small" data-lvtab="${state.vlevel}">Back to ${LEVEL_NAME[state.vlevel]}</button></div></div>`;
+    const lockHTML=`<div class="jump locked-lv"><b>🔒 ${LEVEL_NAME[lvTab]} is locked</b><span>To open it, finish ${LEVEL_NAME[LEVELS[LEVELS.indexOf(lvTab)-1]]} (all its stages), or pass the ${LEVEL_NAME[lvTab]} test: 10 words from ${LEVEL_NAME[lvTab]}, and you need 7 right.${LEVELS.indexOf(lvTab)>lvIdx+1?` Passing opens ${LEVEL_NAME[lvTab]} and every level before it.`:""}</span>
+      <div class="qfoot" style="justify-content:flex-start;margin:6px 0 0"><button class="btn small" data-ltest="${lvTab}" data-jump="1">⏭ Take the ${LEVEL_NAME[lvTab]} test</button><button class="btn ghost small" data-lvtab="${state.vlevel}">Back to ${LEVEL_NAME[state.vlevel]}</button></div></div>`;
     v.innerHTML=`<div class="sec-title"><div><span class="eyebrow" style="color:var(--accent)">Foundations</span><h2>Vocabulary</h2></div>
       <p><button class="chip" id="chg">${state.accent==="uk"?"🇬🇧 British":"🇺🇸 American"} · ${LEVEL_NAME[state.vlevel]} · change</button></p></div>
       ${(()=>{ const all=Object.values(state.ws).filter(r=>r.m>0); const n=dueWords().length; const by=k=>all.filter(r=>r.m===k).length;
@@ -968,10 +982,11 @@ function renderVocab(){
         <div class="qfoot" style="justify-content:flex-start;margin:6px 0 0"><button class="btn ghost small" data-ltest="${lvTab}">📍 Where am I in ${LEVEL_NAME[lvTab]}?</button>${nextL&&!lvOpen(nextL)?`<button class="btn ghost small" data-ltest="${nextL}" data-jump="1">⏭ Jump to ${LEVEL_NAME[nextL]}</button>`:""}</div></div>
       <section class="group"><div class="ghead"><span class="step">${LEVEL_NAME[lvTab]}</span><h3>${lvTab===state.vlevel?"Your level":LEVELS.indexOf(lvTab)<LEVELS.indexOf(state.vlevel)?"Review":"Challenge"}</h3></div>
         ${Array.from({length:nSt},(_,si)=>stageRow(lvTab,si,stageOf(lvTab,si),cur)).join("")}
-        ${extra?`<div class="stage"><div class="st-info"><b><span class="stepn">♾️</span> Endless words</b><span>${extra.toLocaleString()} more ${LEVEL_NAME[lvTab]} words after Stage ${nSt}${nextL?`, then ${LEVEL_NAME[nextL]}`:""}. Learn them 20 at a time.</span></div><div class="st-btns"><button class="btn small" id="learnNew2">Learn 20</button></div></div>`:""}</section>`:lockHTML}
+        ${extra&&cur>=nSt?`<div class="stage"><div class="st-info"><b><span class="stepn">♾️</span> Endless words</b><span>${extra.toLocaleString()} more ${LEVEL_NAME[lvTab]} words after Stage ${nSt}${nextL?`, then ${LEVEL_NAME[nextL]}`:""}. Learn them 20 at a time.</span></div><div class="st-btns"><button class="btn small" id="learnNew2">Learn 20</button></div></div>`:""}</section>`:lockHTML}
       <div class="qfoot"><button class="btn ghost" id="back">Back to all skills</button></div>`;
     if($("nuance")) $("nuance").onclick=()=>{ vs=null; startQuiz("nuance"); };
     document.querySelectorAll("[data-ltest]").forEach(b=>b.onclick=()=>levelTest(b.dataset.ltest,!!b.dataset.jump));
+    document.querySelectorAll("[data-stest]").forEach(b=>b.onclick=()=>{ const [l,si,from]=b.dataset.stest.split("|"); stageTest(l,+si,+from); });
     const learn20=()=>{ const list=newWords(lvTab,20); if(!list.length){ toast("You've met every word. Amazing!"); return; } vs={screen:"card",l:lvTab,si:-1,list,i:0,tab:"meaning"}; render(); window.scrollTo(0,0); };
     if($("learnNew")) $("learnNew").onclick=learn20; if($("learnNew2")) $("learnNew2").onclick=learn20;
     document.querySelectorAll("[data-learn]").forEach(b=>b.onclick=()=>{const [l,si]=b.dataset.learn.split("|");vs={screen:"card",l,si:+si,i:0,tab:"meaning"};render();window.scrollTo(0,0)});
@@ -1643,5 +1658,5 @@ $("tabLearn").onclick=()=>{ stopScene(); clearInterval(gameTimer); try{ if(dict&
 $("tabHouse").onclick=()=>{stopScene();if(tab==="house")room=null;tab="house";render();window.scrollTo(0,0)};
 render();
 </script>
-<script src="games.js?v=30"></script><script src="topic-games.js?v=30"></script>
+<script src="games.js?v=31"></script><script src="topic-games.js?v=31"></script>
 </body></html>
