@@ -104,6 +104,7 @@ export interface ContentFiles {
   'nuance.json': NuanceSet[];
   'academies.json': { groups: AcademyGroup[]; academies: Academy[] };
   'mansion.json': Mansion;
+  'courses.json': { courses: { id: string; title: string; lv: string; icon: string; desc: string }[]; outcomes: Record<string, string[]> };
   'speaking.json': { smalltalk: [string, string, string[], string][]; roleplays: Record<string, [string, string, string[], string][]>; lines: string[] };
   'games.json': { id: string; name: string; icon: string; color: string; desc: string }[];
   'lessons.json': LessonCourse[];

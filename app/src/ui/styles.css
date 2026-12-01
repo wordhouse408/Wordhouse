@@ -427,3 +427,18 @@ body.in-flow .app { padding: 0; }
 .heard.ok { border-color: var(--ok); }
 .center-text { text-align: center; }
 .small { font-size: 0.85rem; }
+
+/* ── 100-day courses ── */
+.course-pill { display: inline-block; margin: 14px 0 0; text-decoration: none; }
+.outcomes { list-style: none; padding: 0; }
+.outcomes li { margin: 6px 0; }
+.days { list-style: none; padding: 0; display: grid; gap: 6px; }
+.day { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); }
+.day.done { opacity: 0.65; }
+.day.today { border: 2px solid var(--brand); }
+.day-n { flex: none; width: 2.2rem; height: 2.2rem; border-radius: 50%; display: grid; place-items: center; background: var(--brand-soft); font-weight: 800; }
+.day.done .day-n { background: var(--ok-soft); color: var(--ok); }
+.day-what { font-size: 0.95rem; }
+.day-card { margin: 14px 0; }
+.day-items { list-style: none; padding: 0; display: grid; gap: 8px; margin: 10px 0; }
+.day-items .btn { width: 100%; justify-content: flex-start; text-align: left; }

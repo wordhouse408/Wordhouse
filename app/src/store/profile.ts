@@ -25,6 +25,7 @@ export interface Profile {
   daily: { day: string | null; right: number };
   sessions: Record<string, Session>; // lessons and challenges in progress
   runs: Record<string, MissionRun>; // missions in progress, by mission id
+  courses: Record<string, { started: string; marked: number[] }>; // 100-day courses: start date and review/practice days marked done
   flows: Record<string, Flow>; // other full-screen sessions in progress (review, lessons, challenges), by ref
   activeSession: string | null;
   lastRoute: string | null;
@@ -48,6 +49,7 @@ export function newProfile(now: string): Profile {
     daily: { day: null, right: 0 },
     sessions: {},
     runs: {},
+    courses: {},
     flows: {},
     activeSession: null,
     lastRoute: null,
@@ -73,6 +75,7 @@ export function upgradeProfile(saved: unknown, now: string): Profile {
     // Missions saved by the first test build had a different shape; they restart cleanly.
     runs: Object.fromEntries(Object.entries(s.runs ?? {}).filter(([, r]) => r && typeof r === 'object' && 'flow' in r)),
     flows: { ...(s.flows ?? {}) },
+    courses: { ...(s.courses ?? {}) },
     version: PROFILE_VERSION,
   };
 }

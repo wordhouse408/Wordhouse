@@ -112,6 +112,10 @@ export function Home({ index: ix }: { index: WordIndex }) {
         </a>
       </div>
 
+      <a className="pill course-pill" href={href(['courses'])}>
+        📅 100-day courses: a small plan every day
+      </a>
+
       {featured.length > 0 && (
         <>
           <h2>Talk anywhere with confidence</h2>

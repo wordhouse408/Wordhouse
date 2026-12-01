@@ -49,6 +49,8 @@ interface Actions {
   passLevelChallenge(level: LevelId, skippedSenses: string[], eventId: string): void;
   setLevel(level: LevelId): void;
   milestone(id: string, coins: number): boolean;
+  startCourse(id: string): void;
+  markCourseDay(id: string, day: number): void;
   toggleBookmark(sense: string): void;
   setSettings(s: Partial<Profile['settings']>): void;
   setRoute(r: string): void;
@@ -140,6 +142,20 @@ export const useLearner = create<LearnerState>((set, get) => {
         const old = p.missions[id] ?? { passed: false, best: 0 };
         const wallet = passed ? pay(p.wallet, eventId, REWARDS.missionPassed).wallet : p.wallet;
         return { ...p, wallet, missions: { ...p.missions, [id]: { passed: old.passed || passed, best: Math.max(old.best, score) } } };
+      });
+    },
+
+    /** Start (or restart from day 1 view) a 100-day course. Progress comes from passed missions and lessons. */
+    startCourse(id) {
+      update((p) => (p.courses[id] ? p : { ...p, courses: { ...p.courses, [id]: { started: new Date().toISOString(), marked: [] } } }));
+    },
+
+    /** Mark a review or practice day done, and pay its reward once. */
+    markCourseDay(id, day) {
+      update((p) => {
+        const c = p.courses[id] ?? { started: new Date().toISOString(), marked: [] };
+        if (c.marked.includes(day)) return p;
+        return { ...p, courses: { ...p.courses, [id]: { ...c, marked: [...c.marked, day] } } };
       });
     },
 

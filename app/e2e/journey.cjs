@@ -164,6 +164,12 @@ const ok = (c, m) => { if (!c) throw new Error('FAILED: ' + m); console.log('ok 
   await p.locator('.answer').first().click();
   await p.waitForSelector('.sheet-inline');
   ok(await p.isVisible('.sheet-inline p'), 'role-play explains the best reply after a choice');
+  await p.goto(BASE + '#/courses/basics');
+  await p.waitForSelector('.days');
+  ok((await p.locator('.day').count()) === 100, '100-day course shows 100 days');
+  await p.click('button:text-is("Start day 1")');
+  await p.waitForSelector('.day-card');
+  ok((await p.textContent('.day-card')).includes('Day 1'), 'starting a course shows day 1 with its mission');
   await p.goto(BASE + '#/estate');
   await p.waitForSelector('.shop-item');
   await p.click('.shop-item:has-text("Round rug") button');
