@@ -108,6 +108,14 @@ const out={
   'games.json':literal(GJ,'GAMES'),
   'courses.json':{courses:literal(CJ,'COURSES'),outcomes:literal(CJ,'OUTCOMES')},
 };
+// More synonyms and alternatives for every word (Princeton WordNet 3.1, see content-src/extra/build-extra.py and LICENSE-WORDNET.txt).
+// Hand-written ones stay first; WordNet ones are added after them, each with a note on how it differs.
+{ const X=JSON.parse(fs.readFileSync(path.join(__dirname,'../content-src/extra/wordnet-extra.json'),'utf8')); let ns=0,na=0;
+  for(const w of words){ const x=X[w.sense]; if(!x) continue; const have=new Set([w.word,w.opposite,...w.synonyms.map(s=>s.word),...(w.alternatives||[]).map(a=>Array.isArray(a)?a[0]:a)].filter(Boolean).map(s=>String(s).toLowerCase()));
+    for(const [word,note] of x.s||[]){ if(w.synonyms.length>=10||have.has(word)) continue; have.add(word); w.synonyms.push({word,note}); ns++; }
+    if(!Array.isArray(w.alternatives)) w.alternatives=[];
+    for(const [word,note] of x.a||[]){ if(w.alternatives.length>=8||have.has(word)) continue; have.add(word); w.alternatives.push([word,note]); na++; } }
+  console.log('wordnet extra: +'+ns+' synonyms, +'+na+' alternatives'); }
 { const {pronounce}=require('./pronunciation.cjs'); let miss=[]; for(const w of words){ const p=pronounce(w.word); if(p) w.pron=p; else miss.push(w.word);} console.log('pronunciation:', words.length-miss.length, 'of', words.length, miss.length?'missing: '+miss.join(', '):''); }
 for(const [f,v] of Object.entries(out)) fs.writeFileSync(OUT+f, JSON.stringify(v,null,0));
 const counts={words:words.length,senses:new Set(words.map(w=>w.sense)).size,districts:districts.length,nuance:nuance.length,
