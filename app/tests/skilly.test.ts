@@ -14,7 +14,7 @@ describe('Skilly', () => {
   });
   it('a word missed twice gets its memory shortcut', () => {
     const p = newProfile('2026-12-01T00:00:00Z');
-    p.words['tough#1'] = { ...newRecord(), state: 'learning', mistakes: 3 };
+    p.words['tough#1'] = { ...newRecord(), state: 'practiced', mistakes: 3 };
     const t = skillyTips(p, new Map([['tough#1', w('tough')]]), new Map(), '2026-12-01');
     expect(t[0].id).toBe('hard:tough#1');
     expect(t[0].detail).toContain('A tip.');

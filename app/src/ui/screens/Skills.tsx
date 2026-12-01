@@ -8,7 +8,8 @@ import { LessonFlow } from './Lessons';
 
 // Every skill academy in one place, grouped, with an honest label for how much is ready.
 
-const status = (a: Academy) => (a.link ? 'Ready' : a.starter ? 'First lesson · more coming' : 'Coming soon');
+const lessonsOf = (a: Academy) => [...(a.starter ? [a.starter] : []), ...(a.more ?? [])];
+const status = (a: Academy) => (a.link ? 'Ready' : lessonsOf(a).length ? `${lessonsOf(a).length} lessons · more coming` : 'Coming soon');
 
 const linkHref = (a: Academy) =>
   !a.link ? null : a.link.type === 'vocab' ? href(['learn', 'vocab']) : a.link.type === 'course' ? href(['learn', 'lessons', a.link.id]) : a.link.type === 'speak' ? href(['speak']) : href(['games', a.link.id]);
@@ -18,16 +19,16 @@ export function Skills({ route }: { route: Route }) {
   const lessons = useLearner((s) => s.profile.lessons);
   if (c.error) return <ErrorBox message={c.error} retry={c.retry} />;
   if (!c.data) return <Loading what="Loading skills" />;
-  const [, id, sub] = route.path;
+  const [, id, sub, lid] = route.path;
   const a = c.data.academies.find((x) => x.id === id);
   if (id && !a) return <ErrorBox message="This skill does not exist." />;
-  if (a && sub === 'lesson' && a.starter) {
-    const r = lessons[`academy:${a.id}/${a.starter.id}`];
-    return <LessonFlow course={`academy:${a.id}`} topic={a.starter} crumbs={[{ label: 'All skills', path: ['skills'] }, { label: a.title, path: ['skills', a.id] }, { label: a.starter.title }]} back={['skills', a.id]} best={r?.best} passed={r?.passed} />;
+  const topic = a && sub === 'lesson' ? (lid ? lessonsOf(a).find((t) => t.id === lid) : a.starter) : undefined;
+  if (a && topic) {
+    const r = lessons[`academy:${a.id}/${topic.id}`];
+    return <LessonFlow course={`academy:${a.id}`} topic={topic} crumbs={[{ label: 'All skills', path: ['skills'] }, { label: a.title, path: ['skills', a.id] }, { label: topic.title }]} back={['skills', a.id]} best={r?.best} passed={r?.passed} />;
   }
   if (a) {
     const to = linkHref(a);
-    const r = a.starter ? lessons[`academy:${a.id}/${a.starter.id}`] : undefined;
     return (
       <>
         <Crumbs items={[{ label: 'All skills', path: ['skills'] }, { label: a.title }]} />
@@ -50,19 +51,24 @@ export function Skills({ route }: { route: Route }) {
             Open {a.title}
           </a>
         )}
-        {a.starter && (
-          <a className="lesson-row" href={href(['skills', a.id, 'lesson'])}>
-            <span aria-hidden="true" className="lr-icon">
-              {a.starter.icon}
-            </span>
-            <span className="grow">
-              <b>{a.starter.title}</b>
-              <span className="muted"> · {a.starter.qs.length} questions</span>
-            </span>
-            {r?.passed ? <span className="tag ok">Passed</span> : <span className="tag">Start ▶</span>}
-          </a>
-        )}
-        {!a.link && <p className="muted">This academy starts with one lesson. Its full levels, missions and practice are being written and will appear here as they are ready.</p>}
+        {lessonsOf(a).map((t, i) => {
+          const lr = lessons[`academy:${a.id}/${t.id}`];
+          return (
+            <a key={t.id} className="lesson-row" href={href(['skills', a.id, 'lesson', t.id])}>
+              <span aria-hidden="true" className="lr-icon">
+                {t.icon}
+              </span>
+              <span className="grow">
+                <b>
+                  {i + 1}. {t.title}
+                </b>
+                <span className="muted"> · {t.qs.length} questions</span>
+              </span>
+              {lr?.passed ? <span className="tag ok">Passed</span> : <span className="tag">Start ▶</span>}
+            </a>
+          );
+        })}
+        {!a.link && <p className="muted">This academy has its first lessons. Its full levels, missions and practice are being written and will appear here as they are ready.</p>}
       </>
     );
   }

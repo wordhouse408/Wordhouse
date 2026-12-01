@@ -150,6 +150,10 @@ add('executive','Executive presence','👔','work','over-explaining vs concise a
  L('"Bottom line first" means…','start with your answer',['end with your answer','never give an answer','tell a long story first'],'Busy listeners want the conclusion first.'),
  L('Which words weaken your message?','just, maybe, sort of',['because, therefore','we will, I recommend','clearly, first'],'Fillers make you sound unsure.'),
  L('After making your point, you should…','stop and let it land',['keep explaining','apologise','repeat it five times'],'Silence after a point shows confidence.')]))
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from academy_more import MORE
+for a in A: a['more'] = MORE.get(a['id'], [])
 data={'groups':[{'id':a,'title':b,'tagline':c} for a,b,c in G],'academies':A}
 json.dump(data,open('/home/user/wordhouse/app/content/academies.json','w'),ensure_ascii=False)
 print(len(A))

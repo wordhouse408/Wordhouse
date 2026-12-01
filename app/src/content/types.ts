@@ -128,6 +128,7 @@ export interface Academy {
   about: string;
   link: { type: 'vocab' } | { type: 'course'; id: string } | { type: 'game'; id: string } | { type: 'speak' } | null;
   starter: LessonTopic | null;
+  more?: LessonTopic[]; // further lessons after the starter
 }
 
 export interface MansionItem {

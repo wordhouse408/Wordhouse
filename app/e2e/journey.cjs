@@ -120,8 +120,9 @@ const ok = (c, m) => { if (!c) throw new Error('FAILED: ' + m); console.log('ok 
   ok((await p.locator('.skill-tile').count()) === 34, 'all 34 skill academies listed');
   await p.goto(BASE + '#/skills/show');
   await p.waitForSelector('.contrast-card');
-  ok(await p.isVisible('text=First lesson · more coming'), 'honest label on a new academy');
-  await p.click('.lesson-row');
+  ok(await p.isVisible('text=3 lessons · more coming'), 'honest label on a new academy');
+  ok((await p.locator('.lesson-row').count()) === 3, 'a new academy has 3 lessons');
+  await p.locator('.lesson-row').first().click();
   await p.click('button.btn.big');
   await play((pr) => pr.flows['lesson:academy:show/show1']);
   ok(await p.isVisible('text=Lesson passed!'), 'Showmanship starter lesson passed');
