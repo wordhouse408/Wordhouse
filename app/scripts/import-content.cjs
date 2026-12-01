@@ -46,8 +46,12 @@ const topicOf={};
    words.push({id,sense:id+'#1',word,level:'expert',district,pos,meaning,examples:ex.split(';;'),uk:[],collocation:'',
     synonyms:syn.split(';;').map(s=>{const [w,...n]=s.split(':');return {word:w,note:n.join(':')}}),alternatives:[],opposite:opp==='—'?'':opp,
     cloze,origin:'',from:'',parts:null,why:'',not,nuance:'',source:'SkillMansion hand-written (R2)',license:'original',review:'published'});}}
+// 1 Dec (Shaik): no topic categories. Each level is one list of words, learned mission by mission.
+const LEVEL_TITLE=id=>id[0].toUpperCase()+id.slice(1);
+for(const w of words){ w.district=w.level+'-words'; topicOf[w.district]=LEVEL_TITLE(w.level); }
+words.sort((a,b)=>LEVELS.indexOf(a.level)-LEVELS.indexOf(b.level));
 const districts=[];const dseen={};
-for(const w of words){if(!dseen[w.district]){const orig=win.WH_WORDS.find(x=>slug(x.level.toLowerCase()+'-'+x.topic)===w.district);dseen[w.district]={id:w.district,level:w.level,title:orig?orig.topic:topicOf[w.district],words:0};districts.push(dseen[w.district])}dseen[w.district].words++}
+for(const w of words){if(!dseen[w.district]){const orig=win.WH_WORDS.find(x=>slug(x.level.toLowerCase()+'-'+x.topic)===w.district);dseen[w.district]={id:w.district,level:w.level,title:topicOf[w.district],words:0};districts.push(dseen[w.district])}dseen[w.district].words++}
 const levels=LEVELS.map(id=>({id,title:id[0].toUpperCase()+id.slice(1),openByDefault:id==='starter'||id==='basic',
   purpose:{starter:'Essential foundational English (optional)',basic:'Everyday vocabulary',intermediate:'Natural conversations and independent communication',advanced:'Precise, expressive communication',pro:'Professional and sophisticated language',expert:'Nuanced language, complex ideas and advanced expression',master:'Eloquence, rhetoric, persuasion and exceptional word choice'}[id],
   desc:(literal(V,'LEVEL_DESC')||{})[id]||''}));

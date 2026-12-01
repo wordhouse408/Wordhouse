@@ -99,7 +99,7 @@ const ok = (c, m) => { if (!c) throw new Error('FAILED: ' + m); console.log('ok 
   const pr1 = await prof();
   ok(pr1.mansion.milestones.includes('first'), 'first mission gives the first estate reward');
   ok(pr1.wallet.coins > 50, `coins earned (${pr1.wallet.coins})`);
-  await p.click('text=Back to district');
+  await p.click('text=Back to the level');
   await p.waitForSelector('.mission');
 
   // A grammar lesson in the same player.

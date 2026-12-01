@@ -112,7 +112,7 @@ export function App() {
       <main id="main" tabIndex={-1}>
         {screen}
       </main>
-      {word && index && <WordCard word={word} district={index.districtById.get(word.district)?.title} onClose={closeWord} />}
+      {word && index && <WordCard word={word} district={index.districtById.get(word.district)?.title?.toLowerCase() === word.level ? undefined : index.districtById.get(word.district)?.title} onClose={closeWord} />}
     </div>
   );
 }

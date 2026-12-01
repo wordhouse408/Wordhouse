@@ -27,7 +27,7 @@ export function Vocabulary({ index: ix, route }: { index: WordIndex; route: Rout
   if (L === 'placement') return <Placement ix={ix} route={route} />;
   if (!level) return <ErrorBox message="This level does not exist." />;
   if (D === 'challenge') return <Challenge ix={ix} route={route} kind="level" level={level.id} />;
-  if (!D) return <LevelView ix={ix} level={level.id} />;
+  if (!D) return <LevelView ix={ix} level={level.id} route={route} />;
   const d = ix.districtById.get(D);
   if (!d || d.level !== level.id) return <ErrorBox message="This district does not exist." />;
   if (a === 'challenge') return <Challenge ix={ix} route={route} kind="district" level={level.id} district={d} />;
@@ -38,7 +38,7 @@ export function Vocabulary({ index: ix, route }: { index: WordIndex; route: Rout
 const crumbsFor = (ix: WordIndex, l?: LevelId, d?: District, last?: string): Crumb[] => {
   const c: Crumb[] = [{ label: 'Learn', path: ['learn'] }, { label: 'Vocabulary', path: ['learn', 'vocab'] }];
   if (l) c.push({ label: ix.levels.find((x) => x.id === l)!.title, path: ['learn', 'vocab', l] });
-  if (d) c.push({ label: d.title, path: ['learn', 'vocab', d.level, d.id] });
+  if (d && d.title !== c[c.length - 1].label) c.push({ label: d.title, path: ['learn', 'vocab', d.level, d.id] });
   if (last) c.push({ label: last });
   return c;
 };
@@ -95,7 +95,7 @@ function Levels({ ix }: { ix: WordIndex }) {
   );
 }
 
-function LevelView({ ix, level }: { ix: WordIndex; level: LevelId }) {
+function LevelView({ ix, level, route }: { ix: WordIndex; level: LevelId; route: Route }) {
   const p = useLearner((s) => s.profile);
   const setLevel = useLearner((s) => s.setLevel);
   const open = openLevelIds(p, ix).includes(level);
@@ -120,7 +120,8 @@ function LevelView({ ix, level }: { ix: WordIndex; level: LevelId }) {
           Make {l.title} my current level
         </button>
       )}
-      <div className="grid">
+      {open && ds.length === 1 && <DistrictBody ix={ix} district={ds[0]} route={route} />}
+      {!(open && ds.length === 1) && <div className="grid">
         {ds.map((d) => {
           const ms = missionList(p, ix, d);
           const words = ix.words.filter((w) => w.district === d.id);
@@ -137,20 +138,30 @@ function LevelView({ ix, level }: { ix: WordIndex; level: LevelId }) {
             </a>
           );
         })}
-      </div>
+      </div>}
     </>
   );
 }
 
 function DistrictView({ ix, district: d, route }: { ix: WordIndex; district: District; route: Route }) {
   const p = useLearner((s) => s.profile);
-  if (!openLevelIds(p, ix).includes(d.level)) return <ErrorBox message="This district's level is still locked." />;
-  const ms = missionList(p, ix, d);
-  const words = ix.words.filter((w) => w.district === d.id);
+  if (!openLevelIds(p, ix).includes(d.level)) return <ErrorBox message="This level is still locked." />;
   return (
     <>
       <Crumbs items={crumbsFor(ix, d.level, d)} />
       <h1>{d.title}</h1>
+      <DistrictBody ix={ix} district={d} route={route} />
+    </>
+  );
+}
+
+/** A word list's missions, its check and all its words. Shown on the level page itself. */
+function DistrictBody({ ix, district: d, route }: { ix: WordIndex; district: District; route: Route }) {
+  const p = useLearner((s) => s.profile);
+  const ms = missionList(p, ix, d);
+  const words = ix.words.filter((w) => w.district === d.id);
+  return (
+    <>
       <p className="lead">
         {words.length} words in {ms.length} missions. Each mission: learn the words one at a time and use them straight away, then a short check ({passMark('mission')} to pass).
       </p>
@@ -176,9 +187,9 @@ function DistrictView({ ix, district: d, route }: { ix: WordIndex; district: Dis
         })}
       </div>
       <div className="card">
-        <b>District challenge</b>
+        <b>Level check</b>
         <p className="muted">
-          {DISTRICT_CHALLENGE_SIZE} questions from all {words.length} words. Pass with {passMark('district')} to finish the district. You can take it any time to test out.
+          {DISTRICT_CHALLENGE_SIZE} questions from all {words.length} words. Pass with {passMark('district')} to finish this level. You can take it any time to test out.
         </p>
         <a className="btn ghost" href={href(['learn', 'vocab', d.level, d.id, 'challenge'])}>
           {districtDone(p, d.id) ? 'Take it again' : 'Take the challenge'}
@@ -220,7 +231,7 @@ function Mission({ ix, route, district: d, n }: { ix: WordIndex; route: Route; d
   const openWord = (s: string) => (location.hash = withWord(route, s));
   const words = m.senses.map((s) => ix.bySense.get(s)!).filter(Boolean);
   const earlier = list.filter((x) => x.n < n).flatMap((x) => x.senses.map((s) => ix.bySense.get(s)!).filter(Boolean));
-  const back = () => go(['learn', 'vocab', d.level, d.id]);
+  const back = () => go(['learn', 'vocab', d.level]);
   const nextM = list.find((x) => x.n === n + 1);
   const run: MissionRun | undefined = p.runs[m.id];
   const earned = () => useLearner.getState().profile.wallet.earned;
@@ -239,7 +250,7 @@ function Mission({ ix, route, district: d, n }: { ix: WordIndex; route: Route; d
               ? { label: 'Continue', go: () => (setChecked(null), back()) }
               : { label: 'Try the check again', go: () => (setChecked(null), run && putRun(toCheck(run, words, earlier, ix.words, now(), earned(), ix.nuance))) }
         }
-        secondary={checked.result.passed ? { label: 'Back to district', go: () => (setChecked(null), back()) } : { label: 'Learn the words again', go: () => (setChecked(null), endRun(m.id)) }}
+        secondary={checked.result.passed ? { label: 'Back to the level', go: () => (setChecked(null), back()) } : { label: 'Learn the words again', go: () => (setChecked(null), endRun(m.id)) }}
       />
     );
   }
@@ -329,10 +340,10 @@ function Challenge({ ix, route, kind, level, district }: { ix: WordIndex; route:
   const id = kind === 'level' ? levelChallengeId(level) : districtChallengeId(district!.id);
   const words: Word[] = ix.words.filter((w) => (kind === 'level' ? w.level === level : w.district === district!.id));
   const lt = ix.levels.find((l) => l.id === level)!.title;
-  const name = kind === 'level' ? `${lt} fast-track test` : `${district!.title} challenge`;
+  const name = kind === 'level' ? `${lt} fast-track test` : `${district!.title} level check`;
   const size = Math.min(kind === 'level' ? LEVEL_CHALLENGE_SIZE : DISTRICT_CHALLENGE_SIZE, words.length);
   const crumbs = crumbsFor(ix, level, district, kind === 'level' ? 'Fast-track test' : 'Challenge');
-  const back = kind === 'level' ? ['learn', 'vocab'] : ['learn', 'vocab', level, district!.id];
+  const back = kind === 'level' ? ['learn', 'vocab'] : ['learn', 'vocab', level];
   const flow = p.flows[id];
 
   if (done) {
