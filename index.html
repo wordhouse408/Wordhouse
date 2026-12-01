@@ -321,7 +321,7 @@ nav.tabs{min-height:0}nav.tabs .back[hidden]{display:none}
 </div>
 <div class="toast" id="toast" hidden></div>
 
-<script src="words-pool-basic.js?v=34"></script><script src="words-pool-intermediate.js?v=34"></script><script src="words-pool-advanced.js?v=34"></script><script src="words-pool-pro.js?v=34"></script><script src="words-pool-master.js?v=34"></script><script src="words-levels.js?v=34"></script><script src="origins.js?v=34"></script><script src="word-origins.js?v=34"></script><script src="word-details.js?v=34"></script><script src="words-intermediate.js?v=34"></script><script src="words-advanced.js?v=34"></script><script src="nuance.js?v=34"></script><script src="topics-grammar.js?v=34"></script><script src="topics-grammar-2.js?v=34"></script><script src="topics-grammar-3.js?v=34"></script><script src="topics-more.js?v=34"></script><script src="topics-accents.js?v=34"></script><script src="topics-better.js?v=34"></script><script src="lessons-grammar-1.js?v=34"></script><script src="lessons-grammar-2.js?v=34"></script><script src="lessons-grammar-3.js?v=34"></script><script src="lessons-more.js?v=34"></script>
+<script src="words-pool-basic.js?v=35"></script><script src="words-pool-intermediate.js?v=35"></script><script src="words-pool-advanced.js?v=35"></script><script src="words-pool-pro.js?v=35"></script><script src="words-pool-master.js?v=35"></script><script src="words-levels.js?v=35"></script><script src="origins.js?v=35"></script><script src="word-origins.js?v=35"></script><script src="word-details.js?v=35"></script><script src="words-intermediate.js?v=35"></script><script src="words-advanced.js?v=35"></script><script src="nuance.js?v=35"></script><script src="topics-grammar.js?v=35"></script><script src="topics-grammar-2.js?v=35"></script><script src="topics-grammar-3.js?v=35"></script><script src="topics-more.js?v=35"></script><script src="topics-accents.js?v=35"></script><script src="topics-accents-us.js?v=35"></script><script src="topics-better.js?v=35"></script><script src="lessons-grammar-1.js?v=35"></script><script src="lessons-grammar-2.js?v=35"></script><script src="lessons-grammar-3.js?v=35"></script><script src="lessons-more.js?v=35"></script>
 <script>
 // ---------- content ----------
 const VOCAB = [
@@ -884,7 +884,7 @@ let vs=null; // vocabulary screen state
 const curList=()=>vs.list||stageOf(vs.l,vs.si);
 // Next n words you haven't met yet at level l (hand-written ones first, then the big pool)
 const newWords=(l,n)=>{ const out=[]; for(let k=Math.max(0,LEVELS.indexOf(l));k<LEVELS.length&&out.length<n;k++) out.push(...levelWords(LEVELS[k]).filter(W=>!state.ws[W.w]&&!state.vl[W.w]).slice(0,n-out.length)); return out; };
-(function(){ const go=()=>{ if(window.WORD_EXTRA) return; const sc=document.createElement("script"); sc.src="word-extra.js?v=34"; sc.onload=()=>{ try{ if(vs&&vs.screen==="card"&&vs.tab!=="real") render(); }catch(e){} }; document.body.appendChild(sc); };
+(function(){ const go=()=>{ if(window.WORD_EXTRA) return; const sc=document.createElement("script"); sc.src="word-extra.js?v=35"; sc.onload=()=>{ try{ if(vs&&vs.screen==="card"&&vs.tab!=="real") render(); }catch(e){} }; document.body.appendChild(sc); };
   if(document.readyState==="complete") setTimeout(go,300); else window.addEventListener("load",()=>setTimeout(go,300)); })();
 function openVocab(){ vs={screen: state.vlevel?"hub":"setup"}; quiz=null; render(); window.scrollTo(0,0); }
 
@@ -1352,11 +1352,11 @@ const SKILL={
 };
 const SKILLS=Object.keys(SKILL);
 const SKILL_SHORT={grammar:"Grammar",vocab:"Vocabulary",phrasal:"Phrasal verbs",sentences:"Sentences",mistakes:"Mistakes",spelling:"Spelling",writing:"Writing",pron:"Pronunciation",accents:"Accents",speaking:"Speaking"};
-const TOPIC_SHORT={present:"Present",past:"Past",perfect:"Present perfect",future:"Future",articles:"Articles",prepositions:"Prepositions",questions:"Questions",modals:"Modals",comparatives:"Comparing",countable:"Much and many",conditionals:"If",passive:"Passive",reported:"Reported speech",relative:"Who, which",inversion:"Inversion",
+const TOPIC_SHORT={ing:"-ing → -in'",hdrop:"Silent H",assim:"Joined sounds",sstress:"Sentence stress",cheat:"Cheat sheet",work:"Work talk",plan:"30-day plan",present:"Present",past:"Past",perfect:"Present perfect",future:"Future",articles:"Articles",prepositions:"Prepositions",questions:"Questions",modals:"Modals",comparatives:"Comparing",countable:"Much and many",conditionals:"If",passive:"Passive",reported:"Reported speech",relative:"Who, which",inversion:"Inversion",
  nouns:"Nouns",pronouns:"Pronouns",verbs:"Verbs",adjectives:"Adjectives",adverbs:"Adverbs",conjunctions:"Joining words",be:"Am, is, are",wordorder:"Word order",plurals:"Plurals",demonstratives:"This, that",possessives:"My, your",thereis:"There is",usedto:"Used to",gerunds:"To or -ing",pastperfect:"Past perfect",wish:"Wish",mixedcond:"Mixed if",participles:"Participles",
  deduction:"Must have",cleft:"Spotlight",subjunctive:"Formal",futureperfect:"Future perfect",ellipsis:"Saying less",linkers:"Linkers",
  svo:"Basics",compound:"Joining",complex:"Because, if",variety:"Variety",th:"TH",vowels:"Vowels",stress:"Stress",ed:"-ed",linking:"Linking",pv1:"Everyday",pv2:"Work",pv3:"Feelings",
- phonics:"Sounds",schwa:"Schwa",rsound:"The R",astress:"Stress",alink:"Linking",elision:"Dropped sounds",flap:"Quick T",glottal:"Stopped T",reductions:"Gonna, wanna",intonation:"Melody",usuk:"US vs UK",
+ phonics:"Sounds",schwa:"Schwa",rsound:"The R",astress:"Stress",alink:"Linking",elision:"Dropped T, D",flap:"Flap T",glottal:"Stopped T",reductions:"Gonna, wanna",intonation:"Melody",usuk:"US vs UK",
  m1:"Mix-ups",m2:"Make or do",m3:"Little errors",sp1:"Rules",sp2:"US or UK",sp3:"Word families",pw1:"Capitals",pw2:"Commas",pw3:"Messages"};
 const tShort=t=>TOPIC_SHORT[t.id]||t.title;
 const secShort=sec=>SKILL_SHORT[sec]||(SECS()[sec]||{}).title;
@@ -1683,5 +1683,5 @@ $("tabLearn").onclick=()=>{ stopScene(); clearInterval(gameTimer); try{ if(dict&
 $("tabHouse").onclick=()=>{stopScene();if(tab==="house")room=null;tab="house";render();window.scrollTo(0,0)};
 render();
 </script>
-<script src="games.js?v=34"></script><script src="topic-games.js?v=34"></script>
+<script src="games.js?v=35"></script><script src="topic-games.js?v=35"></script>
 </body></html>

@@ -4,6 +4,7 @@ Every change is saved as its own version (a "commit"). Nothing is ever overwritt
 
 | Version | Date | What changed |
 |---|---|---|
+| 35 | 2026-12-01 | Accents: full American connected-speech course in 6 units and 18 lessons (Sounds; Dropped sounds: T/D, -ing → -in', silent H; T sounds: flap, stopped T; Joining: linking, joined sounds, gonna/wanna; Stress & melody; Real talk: cheat sheet, work phrases, US vs UK, 30-day plan with a 20-minute daily routine). Each lesson: rule, many examples, mouth position, memory trick, exceptions, daily and work sentences, practice checklist, games. |
 | 34 | 2026-12-01 | New "💬 Say it better" in Vocabulary: 56 swaps of "very + plain word" for one precise word (very confused → bewildered, very quick → prompt…) in 5 topics (Feelings, Food & weather, Places & things, People, Work & email), each with a lesson and games. Also fixed: lesson examples with a highlighted word were breaking into narrow columns. |
 | 33 | 2026-12-01 | Word controls in Real people: 🔁 Again, a speed slider you drag (0.5x to 1.5x, remembered), and Next ex. ▶ (one example at a time). Bottom buttons: ✓ I know this, skip / Next word. |
 | 32 | 2026-12-01 | Word card: tab renamed "Origin"; every word now has its origin story and a Breakdown of its parts (no more "still writing" message). More synonyms, a new "What else can I say here?" list with how each word differs, and more examples. Origin data partly from Etymological WordNet (de Melo, CC BY-SA 3.0). |
