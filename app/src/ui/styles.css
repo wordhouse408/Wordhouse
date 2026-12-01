@@ -141,7 +141,7 @@ a.card:hover { border-color: var(--brand); }
 .tip { background: var(--brand-soft); border-radius: 10px; padding: 8px 12px; }
 .nuance { display: grid; gap: 8px; }
 .nu { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
-.nu.me { border-color: var(--brand); }
+.nu.nu-me { border-color: var(--brand); border-width: 2px; }
 .nu-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .strength { display: inline-flex; gap: 2px; }
 .strength i { width: 10px; height: 10px; border-radius: 3px; background: var(--line); }
@@ -455,3 +455,10 @@ body.in-flow .app { padding: 0; }
 .origin .wnote { margin: 0; }
 .mission-actions { gap: 8px; flex-wrap: wrap; }
 .mission-actions .btn { flex: 1 1 0; min-width: 88px; text-align: center; }
+.yg-box { border-radius: 12px; overflow: hidden; background: #000; }
+.yg-ctl { gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+.small { font-size: 0.8rem; }
+.tabs { overflow-x: auto; white-space: nowrap; }
+/* Word tabs: all four fit on a phone without scrolling */
+.tabs { gap: 0; }
+.tabs button { flex: 1 1 auto; padding: 10px 6px; font-size: 0.92rem; }

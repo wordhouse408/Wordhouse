@@ -5,8 +5,9 @@ import { BRICK_LABEL, newRecord } from '../../engine/mastery';
 import { useLearner } from '../../store/learner';
 import { canSpeak, speak } from '../speech';
 import { Origin } from './Origin';
+import { RealPeople } from './RealPeople';
 
-type Tab = 'meaning' | 'compare' | 'origin';
+type Tab = 'meaning' | 'compare' | 'origin' | 'real';
 const TONE_WORDS = ['very weak', 'weak', 'mild', 'neutral', 'strong', 'very strong'];
 
 interface Props {
@@ -108,7 +109,7 @@ export function WordTabs({ w }: { w: Word }) {
   useEffect(() => setTab('meaning'), [w.sense]);
   const hasCompare = w.synonyms.length > 0 || !!w.nuance || w.alternatives.length > 0;
   const hasOrigin = !!(w.origin || w.from || w.originDetail);
-  const tabs: [Tab, string][] = [['meaning', 'Meaning'], ...(hasCompare ? [['compare', 'Compare'] as [Tab, string]] : []), ...(hasOrigin ? [['origin', 'Origin'] as [Tab, string]] : [])];
+  const tabs: [Tab, string][] = [['meaning', 'Meaning'], ...(hasCompare ? [['compare', 'Compare'] as [Tab, string]] : []), ...(hasOrigin ? [['origin', 'Origin'] as [Tab, string]] : []), ['real', '🎬 Videos']];
   return (
     <>
       {tabs.length > 1 && (
@@ -124,6 +125,7 @@ export function WordTabs({ w }: { w: Word }) {
         {tab === 'meaning' && <MeaningTab w={w} />}
         {tab === 'compare' && <CompareTab w={w} />}
         {tab === 'origin' && <OriginTab w={w} />}
+        {tab === 'real' && <RealPeople w={w} />}
       </div>
 
     </>
@@ -176,7 +178,7 @@ function CompareTab({ w }: { w: Word }) {
           <h3>Words like this: {set.idea}</h3>
           <div className="nuance">
             {set.words.map((x) => (
-              <div key={x.word} className={`nu ${x.word.toLowerCase() === w.word.toLowerCase() ? 'me' : ''}`}>
+              <div key={x.word} className={`nu ${x.word.toLowerCase() === w.word.toLowerCase() ? 'nu-me' : ''}`}>
                 <div className="nu-head">
                   <b>{x.word}</b>
                   <span className="strength" aria-label={`Strength ${x.strength} of 5, ${TONE_WORDS[x.strength] ?? ''}`}>
