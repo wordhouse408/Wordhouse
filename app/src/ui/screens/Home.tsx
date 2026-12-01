@@ -6,6 +6,7 @@ import { isDue, type QuestionKind } from '../../engine/mastery';
 import { wordQuestion } from '../../engine/questions';
 import { useLearner } from '../../store/learner';
 import { Finish } from '../components/Finish';
+import { Skilly } from '../components/Skilly';
 import { FlowPlayer } from '../components/FlowPlayer';
 import { nextMission } from '../progress';
 import { go, href, withWord, type Route } from '../router';
@@ -111,6 +112,8 @@ export function Home({ index: ix }: { index: WordIndex }) {
           <span>{ac.data ? `${ac.data.academies.length} academies` : 'Speaking, people, work'}</span>
         </a>
       </div>
+
+      <Skilly ix={ix} onReview={startReview} />
 
       <a className="pill course-pill" href={href(['courses'])}>
         📅 100-day courses: a small plan every day
