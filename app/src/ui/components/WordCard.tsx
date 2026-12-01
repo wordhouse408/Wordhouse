@@ -107,11 +107,13 @@ export function WordCard({ word: w, district, position, onNext, onClose }: Props
 
 /** Meaning, Compare and Origin tabs for a word: on the word card and on the learning screen, as on the original card. */
 export function WordTabs({ w }: { w: Word }) {
-  const [tab, setTab] = useState<Tab>('meaning');
-  useEffect(() => setTab('meaning'), [w.sense]);
+  // Learning by comparing comes first (Shaik, 1 Dec): Compare is the first tab and opens by default.
   const hasCompare = w.synonyms.length > 0 || !!w.nuance || w.alternatives.length > 0;
+  const first: Tab = hasCompare ? 'compare' : 'meaning';
+  const [tab, setTab] = useState<Tab>(first);
+  useEffect(() => setTab(first), [w.sense]); // eslint-disable-line react-hooks/exhaustive-deps
   const hasOrigin = !!(w.origin || w.from || w.originDetail);
-  const tabs: [Tab, string][] = [['meaning', 'Meaning'], ...(hasCompare ? [['compare', 'Compare'] as [Tab, string]] : []), ...(hasOrigin ? [['origin', 'Origin'] as [Tab, string]] : []), ['real', '🎬 Videos']];
+  const tabs: [Tab, string][] = [...(hasCompare ? [['compare', 'Compare'] as [Tab, string]] : []), ['meaning', 'Meaning'], ...(hasOrigin ? [['origin', 'Origin'] as [Tab, string]] : []), ['real', '🎬 Videos']];
   return (
     <>
       {tabs.length > 1 && (

@@ -79,6 +79,21 @@ const nuance=win.NUANCE.map(n=>({id:n.id,idea:n.idea,words:n.words.map(([word,st
  for(const n of nuance){const a=add.tables[n.id];if(!a)continue;
   n.words.push(...a.words.map(([word,strength,tone,when,example])=>({word,strength,tone,when,example,source:add.source})));
   n.picks.push(...a.picks.map(([situation,answer,why])=>({situation,answer,why,source:add.source})));}}
+// Compare for every word (Shaik, 1 Dec: "learn through comparing"): new tables from content-src/nuance-r2.txt,
+// then any word without a table is linked to an existing table that holds it.
+{const f2=path.join(__dirname,'../content-src/nuance-r2.txt');
+ if(fs.existsSync(f2)){let cur=null;
+  for(const line of fs.readFileSync(f2,'utf8').split('\n')){
+   if(!line.trim()||line.startsWith('#'))continue;
+   if(line.startsWith('= ')){const [id,idea,link]=line.slice(2).split('|');cur={id,idea,words:[],picks:[],link:(link||'').split(',').map(x=>x.trim()).filter(Boolean),source:'SkillMansion compare tables (R2)'};nuance.push(cur);continue;}
+   if(line.startsWith('? ')){const [situation,answer,why]=line.slice(2).split('|');cur.picks.push({situation,answer,why});continue;}
+   const [word,strength,tone,when,example]=line.split('|');cur.words.push({word,strength:Number(strength),tone,when,example});}
+  const byId=new Map(nuance.map(n=>[n.id,n]));
+  for(const n of nuance) for(const lw of (n.link||[])) for(const w of words) if(w.word.toLowerCase()===lw.toLowerCase()) w.nuance=n.id;
+  for(const n of nuance) delete n.link;}
+ const home=new Map();for(const n of nuance)if(n.words.length>=2)for(const x of n.words){const k=x.word.toLowerCase();if(!home.has(k))home.set(k,n.id);}
+ let linked=0;for(const w of words){const ok=w.nuance&&nuance.some(n=>n.id===w.nuance&&n.words.length>=2);if(!ok&&home.has(w.word.toLowerCase())){w.nuance=home.get(w.word.toLowerCase());linked++;}}
+ console.log('compare: linked',linked,'words to existing tables; without a table:',words.filter(w=>!nuance.some(n=>n.id===w.nuance&&n.words.length>=2)).length);}
 // Lessons: every course with its units and topics, as the current app shows them.
 const courses=Object.entries(win.SECTIONS).map(([id,s])=>({id,title:s.title,icon:s.icon,desc:s.desc,extra:s.extra||null,
   units:s.units.map(([title,ids])=>({title,topics:ids})), topics:s.topics}));

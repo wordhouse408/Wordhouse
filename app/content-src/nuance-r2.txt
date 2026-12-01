@@ -1,0 +1,99 @@
+# Compare tables written for SkillMansion (R2). "= id|idea|app words that link here", then "word|strength 1-5|tone|when|example", then "? situation|answer|why".
+# For nouns, strength shows how general or big the thing is (1 = small or specific, 5 = big or general).
+= r2_cup|things you drink from|cup,bottle
+cup|2|everyday|Small, with a handle, for hot drinks like tea or coffee. Often on a saucer.|A cup of tea, please.
+mug|3|informal|A big, tall cup with straight sides, for hot drinks. No saucer.|He drank coffee from a big mug.
+glass|2|neutral|Made of glass, no handle, for cold drinks like water or juice.|Can I have a glass of water?
+bottle|3|neutral|Tall with a narrow top and a lid, to keep or carry a drink.|I always carry a bottle of water.
+can|2|neutral|Metal, closed until you open it. For soft drinks or beer.|A can of cola.
+? You want hot tea at a café.|cup|Tea comes in a cup. A glass is for cold drinks.
+? You want cold water with dinner.|glass|Cold drinks at the table go in a glass.
+= r2_plate|things you eat from|plate,bowl
+plate|3|neutral|Flat and round. For food you cut, like rice and curry or pizza.|Put the chicken on a plate.
+bowl|2|neutral|Deep and round. For food with liquid, like soup or cereal.|A bowl of soup.
+dish|4|neutral|Any plate or bowl; also a type of food cooked in a special way.|Wash the dishes. / Biryani is my favourite dish.
+tray|5|neutral|Big and flat, to carry several plates or cups at once.|The waiter carried a tray of drinks.
+? You are eating soup.|bowl|Soup is liquid, so it needs a deep bowl.
+? You say "Biryani is my favourite ___."|dish|A cooked kind of food is a dish, not a plate.
+= r2_cutlery|things you eat with|spoon,knife
+spoon|2|neutral|Round end for soup, rice or stirring tea.|Eat your soup with a spoon.
+fork|2|neutral|Points (prongs) to pick up food like pasta or salad.|I need a fork for this salad.
+knife|2|neutral|Sharp edge to cut food.|Cut the bread with a knife.
+chopsticks|2|neutral|Two thin sticks used in East Asian food.|Can you eat with chopsticks?
+cutlery|5|British|All the knives, forks and spoons together. Americans say silverware.|Where do you keep the cutlery?
+? You want to stir your coffee.|spoon|You stir with a spoon.
+= r2_sweet|sweet baked things|cake,cookie,chocolate
+cake|4|neutral|Soft and sweet, baked in an oven; often big, cut into pieces.|A slice of birthday cake.
+cookie|2|American|Small, flat and sweet, often soft or crunchy. British: biscuit.|Chocolate chip cookies.
+biscuit|2|British|Small, flat and crisp. In the US a biscuit is a soft bread roll!|Tea and biscuits.
+chocolate|2|neutral|Sweet brown food made from cocoa; a bar or a small sweet.|A bar of chocolate.
+dessert|5|neutral|Any sweet food you eat after a meal.|What's for dessert?
+sweets|2|British|Small sugary things. Americans say candy.|The children want sweets.
+? A British friend offers tea and a small crisp sweet thing.|biscuit|In British English that is a biscuit; Americans say cookie.
+? You ask what sweet food comes after dinner.|dessert|Dessert is the general word for the sweet course.
+= r2_fruitveg|fruit and vegetables|apple,banana,potato,tomato
+fruit|5|neutral|The sweet part of a plant with seeds, eaten raw: apples, bananas, mangoes.|Eat more fruit.
+vegetable|5|neutral|A plant part, usually not sweet, often cooked: potatoes, carrots, onions.|Vegetables are good for you.
+apple|2|neutral|A round fruit, red or green, crunchy.|An apple a day.
+banana|2|neutral|A long yellow fruit with soft inside.|A ripe banana.
+potato|2|neutral|A vegetable that grows under the ground; cooked as chips, mash or curry.|Boiled potatoes.
+tomato|2|neutral|Red and juicy. Cooks call it a vegetable; scientists call it a fruit.|Tomato sauce.
+? Which word covers carrots, onions and potatoes?|vegetable|They are all vegetables: plant parts, usually cooked, not sweet.
+= r2_fastfood|quick meals|sandwich,pizza,hamburger,soup
+sandwich|2|neutral|Two pieces of bread with food between them.|A cheese sandwich.
+hamburger|2|neutral|Minced meat in a round bun. Usually just "burger".|A hamburger and chips.
+burger|2|informal|Short for hamburger; also chicken or veggie burgers.|A veggie burger.
+pizza|3|neutral|Flat round bread baked with tomato, cheese and toppings.|Let's order a pizza.
+soup|3|neutral|Hot liquid food made from vegetables, meat or fish.|Tomato soup.
+snack|1|neutral|A small amount of food between meals.|I had a snack at four.
+? You want something small between lunch and dinner.|snack|A small bite between meals is a snack.
+= r2_dairy|food from milk and farms|cheese,butter,chicken,sugar
+milk|3|neutral|The white drink from cows.|A glass of milk.
+cheese|3|neutral|Solid food made from milk.|Cheese on toast.
+butter|2|neutral|Soft yellow fat from milk, spread on bread.|Bread and butter.
+cream|2|neutral|The thick part of milk; on desserts or in coffee.|Strawberries and cream.
+chicken|3|neutral|The bird and its meat. Say "chicken" (meat), not "a chicken", for food.|Chicken curry.
+sugar|2|neutral|Sweet white or brown grains.|Do you take sugar?
+? You say "I had ___ for dinner." (the meat)|chicken|Meat is uncountable: "chicken", not "a chicken" (that's the live bird).
+= r2_roof|parts of a house|roof,shelf
+roof|5|neutral|The top that covers a building.|The roof is red.
+ceiling|4|neutral|The inside top of a room; you see it when you look up.|A lamp hangs from the ceiling.
+wall|4|neutral|The side of a room or building.|A picture on the wall.
+floor|4|neutral|What you walk on inside.|Don't sit on the floor.
+shelf|1|neutral|A flat board on a wall to put things on.|Books on the shelf.
+? Inside a room, you look up and see the ___.|ceiling|The ceiling is inside; the roof is outside on top.
+= r2_relatives|your family members|aunt,uncle,cousin,grandfather,grandmother,grandparent
+aunt|3|neutral|Your parent's sister (or your uncle's wife).|My aunt lives nearby.
+uncle|3|neutral|Your parent's brother (or your aunt's husband).|My uncle is funny.
+cousin|3|neutral|Your aunt's or uncle's child. Same word for boys and girls.|My cousin is ten.
+grandparent|4|neutral|Your parent's parent. Usually plural: grandparents.|I visit my grandparents.
+grandfather|3|neutral|Your parent's father. Family say grandpa or granddad.|My grandfather was a farmer.
+grandmother|3|neutral|Your parent's mother. Family say grandma or granny.|My grandmother bakes bread.
+relative|5|neutral|Any person in your family.|We have relatives in Canada.
+? Your mother's sister's daughter is your ___.|cousin|Your aunt's child is your cousin.
+? Which word covers aunts, uncles and cousins?|relative|Relative is the general word for anyone in your family.
+= r2_friends|people close to you|classmate,boyfriend,girlfriend
+friend|3|neutral|Someone you like and trust.|She's my best friend.
+classmate|2|neutral|A person in the same class at school.|My classmate helped me.
+colleague|2|formal|A person you work with.|I had lunch with a colleague.
+boyfriend|3|neutral|A man someone is in love with and dating.|Her boyfriend is kind.
+girlfriend|3|neutral|A woman someone is in love with and dating.|His girlfriend is a doctor.
+partner|4|neutral|The person you live with or love; neutral for any couple.|My partner and I cook together.
+? A person you work with in an office.|colleague|At work it's a colleague; at school it's a classmate.
+= r2_jobs_people|jobs with people|nurse,waiter,driver
+nurse|3|neutral|Cares for ill people every day in hospital.|The nurse checked my blood pressure.
+doctor|4|neutral|Finds out what is wrong and decides the treatment.|See a doctor.
+waiter|2|neutral|Brings food to tables in a restaurant. US: server.|The waiter brought the menu.
+driver|2|neutral|Drives a car, bus, taxi or truck.|The taxi driver was friendly.
+pilot|3|neutral|Flies a plane.|The pilot spoke to us.
+? Who decides which medicine you need?|doctor|The doctor diagnoses; the nurse cares for you.
+= r2_jobs_arts|jobs in arts and science|actor,singer,musician,reporter,scientist,engineer,farmer,owner
+actor|3|neutral|Plays a character in a film or play.|The actor cried on stage.
+singer|2|neutral|Uses the voice to make music.|She's a pop singer.
+musician|4|neutral|Plays any music: an instrument or voice.|He's a jazz musician.
+reporter|3|neutral|Finds and tells the news.|A TV reporter.
+scientist|3|neutral|Studies how the world works with experiments.|A climate scientist.
+engineer|3|neutral|Designs and builds machines, roads or software.|A software engineer.
+farmer|3|neutral|Grows food or keeps animals on a farm.|The farmer sells milk.
+owner|4|neutral|The person something belongs to: a shop, a car, a dog.|The shop owner.
+? He plays the guitar and the drums in a band.|musician|Musician covers any instrument; a singer only uses the voice.
