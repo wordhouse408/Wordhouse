@@ -8,7 +8,7 @@ import { canSpeak, speak } from '../speech';
 import { Origin } from './Origin';
 import { RealPeople } from './RealPeople';
 
-type Tab = 'meaning' | 'compare' | 'alt' | 'origin' | 'real';
+type Tab = 'meaning' | 'compare' | 'origin' | 'real';
 const TONE_WORDS = ['very weak', 'weak', 'mild', 'neutral', 'strong', 'very strong'];
 
 interface Props {
@@ -107,9 +107,8 @@ export function WordCard({ word: w, district, position, onNext, onClose }: Props
 
 /** Meaning, Compare and Origin tabs for a word: on the word card and on the learning screen, as on the original card. */
 export function WordTabs({ w }: { w: Word }) {
-  // Order (Shaik, 1 Dec): Meaning, Origin, Synonyms (how each differs), Alternatives, Videos. Meaning opens first.
+  // Order (Shaik, 1 Dec): Meaning, Origin, Synonyms (how each differs), Videos. Alternatives removed (Shaik, 1 Dec: "doesn't make sense"). Meaning opens first.
   const hasSyn = w.synonyms.length > 0 || !!w.nuance;
-  const hasAlt = w.alternatives.length > 0;
   const [tab, setTab] = useState<Tab>('meaning');
   useEffect(() => setTab('meaning'), [w.sense]);
   const hasOrigin = !!(w.origin || w.from || w.originDetail);
@@ -117,7 +116,6 @@ export function WordTabs({ w }: { w: Word }) {
     ['meaning', 'Meaning'],
     ...(hasOrigin ? [['origin', 'Origin'] as [Tab, string]] : []),
     ...(hasSyn ? [['compare', 'Synonyms'] as [Tab, string]] : []),
-    ...(hasAlt ? [['alt', 'Alternatives'] as [Tab, string]] : []),
     ['real', '🎬 Videos'],
   ];
   return (
@@ -134,7 +132,6 @@ export function WordTabs({ w }: { w: Word }) {
       <div role="tabpanel">
         {tab === 'meaning' && <MeaningTab w={w} />}
         {tab === 'compare' && <CompareTab w={w} />}
-        {tab === 'alt' && <AltTab w={w} />}
         {tab === 'origin' && <OriginTab w={w} />}
         {tab === 'real' && <RealPeople w={w} />}
       </div>
@@ -236,22 +233,6 @@ function CompareTab({ w }: { w: Word }) {
           </>
         )
       )}
-    </div>
-  );
-}
-
-function AltTab({ w }: { w: Word }) {
-  return (
-    <div className="tabbody">
-      <h3>Other ways to say it</h3>
-      <ul>
-        {(w.alternatives as [string, string][]).map(([a, note]) => (
-          <li key={a}>
-            <b>{a}</b>
-            {note ? `: ${note}` : ''}
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }
