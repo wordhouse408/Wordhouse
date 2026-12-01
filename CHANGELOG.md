@@ -4,6 +4,7 @@ Every change is saved as its own version (a "commit"). Nothing is ever overwritt
 
 | Version | Date | What changed |
 |---|---|---|
+| 45 | 2026-12-01 | Pro rebuilt: 170 new hand-checked C1 words for confident, precise speaking (meetings, opinions, persuasion, phrases like "on the same page"), 5 examples each, plus 34 older story words that fit C1. Auto word pool removed from Pro. Level test uses fitting Pro words. |
 | 44 | 2026-12-01 | Advanced rebuilt: 263 new hand-checked B2 words (5 examples each, hand-written origins) plus 22 older story words that fit B2. Older story words sorted into the right level by the CEFR lists; the noisy auto word pool is gone from Advanced. Level test uses fitting Advanced words. |
 | 43 | 2026-12-01 | 3 more hand-written examples for every Intermediate word (361 words). |
 | 42 | 2026-12-01 | 3 more hand-written examples for every Starter and Basic word (5 per word, 721 words). |
