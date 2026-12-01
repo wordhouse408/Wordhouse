@@ -4,6 +4,7 @@ Every change is saved as its own version (a "commit"). Nothing is ever overwritt
 
 | Version | Date | What changed |
 |---|---|---|
+| 7 | 2026-12-01 | Daily streak with a free rest day each week and shields to buy; smart word review (missed words come back sooner); 5-step mastery for every word; 3-minute daily mix on the home screen |
 | 6 | 2026-12-01 | Back button on every screen (house and shop too) and the phone back gesture; every category has Play with 20 questions per game, a new mix each time; bigger question banks |
 | 5 | 2026-12-01 | Added this list of versions |
 | 4 | 2026-12-01 | App feels faster: fonts load without blocking, real-clips player warms up early, loading spinner, quicker taps and game |

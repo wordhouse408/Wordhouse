@@ -92,6 +92,19 @@ details.more p{margin:0 0 8px}
 .ygctl{display:grid;gap:6px;margin:10px 0 4px}
 .ygctl .listen{margin:0}
 #ygnext:disabled{opacity:.5}
+.dstreak{font-weight:800;font-variant-numeric:tabular-nums;padding:4px 10px;border-radius:99px;background:var(--surface-2)}
+.dstreak.cold{filter:grayscale(1);opacity:.7}
+.today{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px 18px;display:grid;gap:12px;margin-top:6px}
+.t-streak{display:flex;gap:12px;align-items:center}
+.t-streak .flame{font-size:2.2rem;line-height:1}.t-streak .flame.cold{filter:grayscale(1);opacity:.6}
+.t-streak b{font-family:var(--display);font-size:1.3rem;display:block}.t-streak span{color:var(--muted);font-size:.92rem}
+.t-actions{display:flex;gap:8px;flex-wrap:wrap}
+.t-safety{display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:.85rem;color:var(--muted);font-weight:700}
+.chip:disabled{opacity:.5}
+.mastery{display:flex;align-items:center;gap:8px;margin:-4px 0 10px;font-size:.85rem;font-weight:800;color:var(--muted)}
+.meter{display:inline-flex;gap:3px}.meter i{width:16px;height:7px;border-radius:4px;background:var(--surface-2)}.meter i.on{background:var(--good)}
+.vstats{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.vstats div{display:grid;min-width:72px}.vstats b{font-family:var(--display);font-size:1.4rem;color:var(--accent)}.vstats span{font-size:.78rem;color:var(--muted);font-weight:700}
 .choice{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
 .pick{border:2px solid var(--line);background:var(--surface);border-radius:14px;padding:12px 14px;text-align:left;display:grid;gap:2px}
 .pick span{color:var(--muted);font-size:.85rem}
@@ -202,6 +215,7 @@ a.btn{display:inline-block;text-decoration:none;margin:4px 0 8px}
   <div class="logo"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 13 14 4l11 9v11H3z" fill="currentColor"/><rect x="11" y="16" width="6" height="8" rx="1" fill="var(--sun)"/></svg>Wordhouse</div>
   <div class="stats">
     <div class="lvl"><span id="lvlText">Level 1</span><div class="xpbar" title="XP to next level"><i id="xpFill" style="width:0%"></i></div></div>
+    <div class="dstreak cold" id="dstreak" title="Daily streak">🔥 0</div>
     <div class="coins" title="Coins"><span class="coin"></span><span id="coinText">0</span></div>
   </div>
 </div></header>
@@ -472,7 +486,10 @@ const MILESTONES = [
   {id:"first",label:"Finish your first lesson",reward:20,test:s=>s.rounds>=1},
   {id:"c10",label:"Get 10 answers right",reward:25,test:s=>s.correct>=10},
   {id:"perfect",label:"Score 5 out of 5 in a lesson",reward:30,test:s=>s.perfect>=1},
-  {id:"all8",label:"Try all eight lessons",reward:60,test:s=>Object.keys(LESSONS).every(k=>s.types[k])},
+  {id:"all8",label:"Try all eight lessons",reward:60,test:s=>["grammar","vocab","us","uk","accent","talk","role","speak"].every(k=>s.types[k])},
+  {id:"streak3",label:"Keep a 3-day streak",reward:40,test:s=>(s.daily&&s.daily.best||0)>=3},
+  {id:"streak7",label:"Keep a 7-day streak",reward:100,test:s=>(s.daily&&s.daily.best||0)>=7},
+  {id:"master10",label:"Master 10 words",reward:80,test:s=>Object.values(s.ws||{}).filter(r=>r.m>=5).length>=10},
   {id:"speak5",label:"Finish 3 role-plays",reward:40,test:s=>(s.types.role||0)>=3},
   {id:"words10",label:"Learn or check off 10 words",reward:40,test:s=>Object.keys(s.vl||{}).length>=10},
   {id:"rush10",label:"Score 10 in Word Rush",reward:50,test:s=>Object.values(s.vbest||{}).some(x=>x>=10)},
@@ -486,9 +503,10 @@ const MILESTONES = [
 // ---------- state ----------
 const XP_PER_LEVEL = 100;
 const lvl = xp => Math.floor(xp/XP_PER_LEVEL)+1;
-const fresh = () => ({coins:30,xp:0,correct:0,rounds:0,perfect:0,owned:[],got:[],types:{},accent:null,vlevel:null,vl:{},vbest:{},games:0});
+const fresh = () => ({coins:30,xp:0,correct:0,rounds:0,perfect:0,owned:[],got:[],types:{},accent:null,vlevel:null,vl:{},vbest:{},games:0,daily:{count:0,best:0,last:null,restWeek:null,shields:0},ws:{}});
 let state = fresh();
 try{ const raw=localStorage.getItem("wordhouse-v1"); if(raw) state=Object.assign(fresh(),JSON.parse(raw)); }catch(e){}
+if(!state.daily) state.daily=fresh().daily; if(!state.ws) state.ws={};
 const save=()=>{try{localStorage.setItem("wordhouse-v1",JSON.stringify(state))}catch(e){}};
 
 let tab="learn", room="living", quiz=null;
@@ -498,7 +516,53 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 
 function toast(msg){const t=$("toast");t.textContent=msg;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,2800)}
 
+// ---------- dates ----------
+const fmtDay=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const today=()=>fmtDay(new Date());
+const addDays=(ds,n)=>{ const d=new Date(ds+"T12:00:00"); d.setDate(d.getDate()+n); return fmtDay(d); };
+const dayDiff=(a,b)=>Math.round((new Date(b+"T12:00:00")-new Date(a+"T12:00:00"))/864e5);
+const weekKey=ds=>{ const d=new Date(ds+"T12:00:00"); const wd=(d.getDay()+6)%7; d.setDate(d.getDate()-wd); return fmtDay(d); }; // Monday of that week
+
+// ---------- daily streak: one finished game or lesson a day keeps it; one free rest day a week; shields cover more ----------
+const SHIELD_PRICE=60, SHIELD_MAX=2;
+function streakPlan(){ // what happens if you practise today
+  const s=state.daily, t=today();
+  if(s.last===t) return {done:true};
+  if(!s.last) return {start:true};
+  const gap=dayDiff(s.last,t); if(gap<=1) return {keep:true};
+  let missed=gap-1, rest=false, shields=0;
+  const wk=weekKey(addDays(t,-1)); if(s.restWeek!==wk&&missed>=1){ missed--; rest=true; }
+  if(missed>0&&s.shields>=missed){ shields=missed; missed=0; }
+  return missed>0?{lost:true}:{saved:true,rest,shields,wk};
+}
+function practiced(){
+  const s=state.daily, plan=streakPlan(); if(plan.done) return;
+  if(plan.lost){ s.count=1; toast("New streak started. Day 1! 🔥"); }
+  else { if(plan.saved){ if(plan.rest) s.restWeek=plan.wk; s.shields-=plan.shields; toast(plan.rest&&!plan.shields?"Your free rest day kept your streak safe 🌙":"A streak shield kept your streak safe 🛡️"); }
+    s.count=(s.count||0)+1; if(!plan.saved) toast(`🔥 ${s.count}-day streak!`); }
+  s.last=today(); s.best=Math.max(s.best||0,s.count); save(); renderBar();
+}
+function streakNow(){ const p=streakPlan(); return p.lost?0:(state.daily.count||0); }
+
+// ---------- smart word review (spaced repetition) and mastery ----------
+const MASTERY=["New","Work needed","Getting there","Good","Strong","Mastered"];
+const GAPS=[0,1,2,4,8,16]; // days until the word comes back, by mastery step
+const allWords=()=>allWordsUpTo("advanced");
+const wordByName=w=>allWords().find(x=>x.w===w);
+const wsOf=w=>state.ws[w]||{m:0,due:null,seen:0};
+function srs(w,ok){ // after any answer about word w
+  const r=Object.assign({m:0,due:null,seen:0},state.ws[w]); r.seen++;
+  if(ok){ r.m=Math.min(5,r.m+1); r.due=addDays(today(),GAPS[r.m]); }
+  else { r.m=Math.max(1,r.m-1); r.due=today(); } // missed: comes back today
+  state.ws[w]=r;
+}
+function srsMet(w,known){ const r=Object.assign({m:0,due:null,seen:0},state.ws[w]); if(known){ r.m=Math.max(r.m,3); r.due=addDays(today(),GAPS[r.m]); } else { r.m=Math.max(r.m,1); r.due=addDays(today(),1); } state.ws[w]=r; }
+const dueWords=()=>Object.entries(state.ws).filter(([w,r])=>r.m>0&&r.due&&r.due<=today()&&wordByName(w)).sort((a,b)=>a[1].m-b[1].m).map(([w])=>wordByName(w));
+const meter=m=>`<span class="meter" title="${MASTERY[m]}">${[1,2,3,4,5].map(i=>`<i class="${i<=m?"on":""}"></i>`).join("")}</span>`;
+function wordQ(W){ const g=gameQuestion([W],allWords()); return {prompt:g.p,opts:g.opts,ans:g.ans,word:W.w}; }
+
 function renderBar(){
+  const ds=$("dstreak"); if(ds){ const n=streakNow(); ds.textContent="🔥 "+n; ds.title=n+"-day streak"; ds.classList.toggle("cold",streakPlan().done!==true); }
   $("coinText").textContent=state.coins;
   $("lvlText").textContent="Level "+lvl(state.xp);
   $("xpFill").style.width=(state.xp%XP_PER_LEVEL)+"%";
@@ -571,6 +635,13 @@ function buildSpeak(n=5){
   return take(SPEAK_LINES,n).map(t=>({speak:t,prompt:`“${esc(t)}”`,sub:"Listen, then say it out loud.",say:t,opts:[],ans:null}));
 }
 
+function buildMix(){
+  const lv=state.vlevel||"beginner", pool=allWordsUpTo(lv), due=dueWords();
+  const fresh=pool.filter(w=>!state.ws[w.w]);
+  const words=take(due.length?due:pool,Math.min(4,Math.max(due.length,3))).concat(take(fresh.length?fresh:pool,2));
+  const qs=words.map(wordQ).concat(buildSmallTalk(2),buildGrammar(2),buildAccent(1).slice(0,1));
+  return shuffle(qs).slice(0,10);
+}
 const GROUPS=[
   {id:"found",step:"Step 1",title:"Foundations",desc:"The building blocks: correct sentences and the right words."},
   {id:"sound",step:"Step 2",title:"Sound natural",desc:"Understand and use American and British pronunciation."},
@@ -584,6 +655,8 @@ const LESSONS={
   vocab:{group:"found",tag:"Vocabulary",title:"Learn & play words",desc:"A level test, then word stories, synonyms, examples and real speech, plus the Word Rush game.",build:buildVocab,icon:"📖"},
   us:{group:"sound",tag:"American accent",title:"Listen like an American",desc:"Hear words in an American voice, pick what you heard and learn how Americans say it.",build:n=>buildOneAccent("en-US",n),icon:"🇺🇸"},
   uk:{group:"sound",tag:"British accent",title:"Listen like a Brit",desc:"Hear words in a British voice, pick what you heard and learn how British people say it.",build:n=>buildOneAccent("en-GB",n),icon:"🇬🇧"},
+  mix:{group:"none",tag:"Daily mix",title:"3-minute daily mix",desc:"",build:()=>buildMix(),icon:"☀️"},
+  review:{group:"none",tag:"Word refresh",title:"Words to refresh",desc:"",build:()=>take(dueWords(),Math.min(20,dueWords().length)).map(wordQ),icon:"🔁"},
   accent:{group:"sound",tag:"American vs British",title:"Learn both, side by side",desc:"Guess which accent you heard, compare both voices, and learn US and UK words and spellings.",build:buildAccent,icon:"🇺🇸🇬🇧"},
 };
 
@@ -690,12 +763,15 @@ function renderVocab(){
   }
   if(vs.screen==="hub"){
     const lvIdx=LEVELS.indexOf(state.vlevel);
-    const stageRow=(l,si,words)=>{ const key=l+si; const learned=words.filter(w=>state.vl[w.w]).length; const best=state.vbest[key]||0;
+    const stageRow=(l,si,words)=>{ const key=l+si; const learned=words.filter(w=>state.vl[w.w]).length; const best=state.vbest[key]||0; const mastered=words.filter(w=>wsOf(w.w).m>=5).length;
       return `<div class="stage"><div class="st-info"><b>Stage ${si+1}</b><span>${words.map(w=>esc(w.w)).join(" · ")}</span>
-        <span class="st-prog">${learned}/5 learned${best?` · best game score ${best}`:""}</span></div>
+        <span class="st-prog">${learned}/5 learned${mastered?` · ${mastered} mastered`:""}${best?` · best game ${best}/20`:""}</span></div>
         <div class="st-btns"><button class="btn small" data-learn="${l}|${si}">Learn</button><button class="btn small play" data-play="${l}|${si}">Play</button></div></div>`; };
     v.innerHTML=`<div class="sec-title"><div><span class="eyebrow" style="color:var(--accent)">Foundations</span><h2>Vocabulary</h2></div>
       <p><button class="chip" id="chg">${state.accent==="uk"?"🇬🇧 British":"🇺🇸 American"} · ${LEVEL_NAME[state.vlevel]} · change</button></p></div>
+      ${(()=>{ const all=Object.values(state.ws).filter(r=>r.m>0); const n=dueWords().length; const by=k=>all.filter(r=>r.m===k).length;
+        return `<div class="vstats"><div><b>${all.length}</b><span>words started</span></div><div><b>${by(5)}</b><span>mastered</span></div><div><b>${n}</b><span>to refresh today</span></div>
+        ${n?`<button class="btn" id="refresh">🔁 Refresh ${n} word${n>1?"s":""}</button>`:`<p class="from">No words to refresh today. Learn new ones below.</p>`}</div>`; })()}
       <p class="sub">Learn a stage word by word, or skip straight to Play if you already know the words.</p>
       <div class="qfoot" style="justify-content:flex-start;margin:0 0 6px"><button class="btn play" id="mix">▶ Play a mixed game · 20 words</button></div>
       ${LEVELS.map((l,i)=>`<section class="group ${i>lvIdx?"dim":""}"><div class="ghead"><span class="step">${LEVEL_NAME[l]}</span><h3>${i<lvIdx?"Review":i===lvIdx?"Your level":"Challenge"}</h3></div>
@@ -705,6 +781,7 @@ function renderVocab(){
     document.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>{const [l,si]=b.dataset.play.split("|");startGame(l,+si)});
     $("chg").onclick=()=>{vs={screen:"setup"};render()};
     $("mix").onclick=()=>startGame(state.vlevel,-1);
+    if($("refresh")) $("refresh").onclick=()=>{ vs=null; startPlay("review"); };
     $("back").onclick=()=>{vs=null;render()};
     return;
   }
@@ -735,6 +812,7 @@ function renderVocab(){
     v.innerHTML=`<div class="quiz card">
       <div class="qhead"><span>${LEVEL_NAME[vs.l]} · Stage ${vs.si+1} · Word ${vs.i+1} of 5</span><span class="dots">${words.map((_,i)=>`<i class="${i<vs.i?"ok":i===vs.i?"now":""}"></i>`).join("")}</span></div>
       <div class="word-head"><h2 class="word">${esc(W.w)}</h2><span class="pos">${W.pos}</span><button class="icon big" id="hear" aria-label="Hear the word">🔊</button></div>
+      <div class="mastery">${meter(wsOf(W.w).m)}<span>${MASTERY[wsOf(W.w).m]}</span></div>
       <div class="ctabs" role="tablist">${tabs.map(([k,n])=>`<button role="tab" data-tab="${k}" aria-selected="${vs.tab===k}">${n}</button>`).join("")}</div>
       <div class="cbody">${body}</div>
       <div class="qfoot"><button class="btn ghost" id="know">I know this word, skip</button><button class="btn" id="next">${last?"Next word →":"Next"}</button></div>
@@ -743,7 +821,7 @@ function renderVocab(){
     document.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>{stopScene();speak(b.dataset.say,lang,.9)});
     document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{stopScene();vs.tab=b.dataset.tab;renderVocab()});
     const order=tabs.map(t=>t[0]);
-    const nextWord=(known)=>{ stopScene(); state.types.vocab=(state.types.vocab||0)+(vs.i===4?1:0); if(!state.vl[W.w]){ state.vl[W.w]=known?"known":"learned"; const c=known?3:5; state.coins+=c; state.xp+=c; toast(`${known?"Already known":"Learned"}: ${W.w} +${c} coins`); save(); checkMilestones(); }
+    const nextWord=(known)=>{ stopScene(); srsMet(W.w,known); state.types.vocab=(state.types.vocab||0)+(vs.i===4?1:0); if(!state.vl[W.w]){ state.vl[W.w]=known?"known":"learned"; const c=known?3:5; state.coins+=c; state.xp+=c; toast(`${known?"Already known":"Learned"}: ${W.w} +${c} coins`); save(); checkMilestones(); }
       vs.i++; vs.tab="meaning"; render(); window.scrollTo(0,0); };
     $("know").onclick=()=>nextWord(true);
     $("next").onclick=()=>{ stopScene(); const k=order.indexOf(vs.tab); if(k<order.length-1){vs.tab=order[k+1];renderVocab()} else nextWord(false); };
@@ -843,7 +921,7 @@ function startGame(l,si,from){
 }
 function endGame(){
   vs.over=true; const key=vs.si<0?"mix_"+vs.l:vs.l+vs.si; const best=state.vbest[key]||0; vs.newBest=vs.score>best; if(vs.newBest) state.vbest[key]=vs.score;
-  state.coins+=vs.coins; state.xp+=vs.score*5; state.games=(state.games||0)+1; state.types.vocab=(state.types.vocab||0)+1; save(); checkMilestones(); renderGame();
+  state.coins+=vs.coins; state.xp+=vs.score*5; state.games=(state.games||0)+1; state.types.vocab=(state.types.vocab||0)+1; save(); if(vs.n) practiced(); checkMilestones(); renderGame();
 }
 function renderGame(){
   const v=$("view");
@@ -860,6 +938,7 @@ function renderGame(){
   document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
     if(vs.lock) return; vs.lock=true; const ok=b.dataset.o===q.ans;
     document.querySelectorAll(".opt").forEach(x=>{x.disabled=true; if(x.dataset.o===q.ans)x.classList.add("ok"); else if(x===b)x.classList.add("no")});
+    srs(vs.targets[vs.n].w,ok);
     if(ok){vs.score++;vs.streak++;vs.coins+=vs.streak>=3?10:5}else vs.streak=0;
     const cur=vs; setTimeout(()=>{ cur.lock=false; if(vs!==cur||vs.over) return; vs.n++; if(vs.n>=PLAY_N) return endGame(); vs.q=gameQuestion([vs.targets[vs.n]],vs.all); renderGame(); }, ok?450:1100);
   });
@@ -896,7 +975,16 @@ function renderLearn(){
   const L=GROUPS.map(g=>`<section class="group"><div class="ghead"><span class="step">${g.step}</span><h3>${g.title}</h3><p>${g.desc}</p></div>
     <div class="lessons">${Object.entries(LESSONS).filter(([,l])=>l.group===g.id).map(card).join("")}</div></section>`).join("");
   const M=MILESTONES.map(m=>{const g=state.got.includes(m.id);return `<li class="${g?"got":""}"><span class="chk">${g?"✓":""}</span><span>${esc(m.label)}</span><span class="rw">+${m.reward}</span></li>`}).join("");
+  const sp=streakPlan(), n=streakNow(), due=dueWords().length, d=state.daily;
+  const restUsed=d.restWeek===weekKey(today());
+  const todayCard=`<section class="today">
+    <div class="t-streak"><span class="flame ${sp.done?"":"cold"}">🔥</span><div><b>${n}-day streak</b><span>${sp.done?"Done for today. See you tomorrow!":sp.lost?"Play one game to start a new streak.":sp.saved?"You missed a day, but you're covered. Play one game to keep it.":"Play one game today to keep it going."}</span></div></div>
+    <div class="t-actions"><button class="btn" id="dmix">☀️ 3-minute daily mix</button>${due?`<button class="btn ghost" id="drev">🔁 Refresh ${due} word${due>1?"s":""}</button>`:""}</div>
+    <div class="t-safety"><span>🌙 Free rest day: ${restUsed?"used this week":"ready this week"}</span><span>🛡️ Shields: ${d.shields}/${SHIELD_MAX}</span>
+      ${d.shields<SHIELD_MAX?`<button class="chip" id="buyShield" ${state.coins<SHIELD_PRICE?"disabled":""}>Buy shield · ${SHIELD_PRICE} coins</button>`:""}</div>
+  </section>`;
   $("view").innerHTML=`
+    ${todayCard}
     <div class="path"><span class="eyebrow">Communication skills</span><h2>Speak English with confidence, anywhere.</h2>
       <p>Learn step by step, or jump straight into a game. Play as many games as you like: every game is a new mix of 20 questions.</p></div>
     ${L}
@@ -905,6 +993,9 @@ function renderLearn(){
     <p class="note">Your progress is saved in this browser only. <button class="reset" id="resetBtn">Start over</button></p>`;
   document.querySelectorAll("[data-start]").forEach(b=>b.onclick=()=>startQuiz(b.dataset.start));
   document.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>startPlay(b.dataset.play));
+  $("dmix").onclick=()=>startPlay("mix");
+  if($("drev")) $("drev").onclick=()=>startPlay("review");
+  if($("buyShield")) $("buyShield").onclick=()=>{ if(state.coins<SHIELD_PRICE||state.daily.shields>=SHIELD_MAX) return; state.coins-=SHIELD_PRICE; state.daily.shields++; save(); toast("Streak shield ready 🛡️ It covers a missed day."); render(); };
   $("resetBtn").onclick=()=>{ if($("resetBtn").dataset.sure){state=fresh();save();render();toast("Progress reset")} else {$("resetBtn").dataset.sure=1;$("resetBtn").textContent="Tap again to erase everything"} };
 }
 
@@ -912,6 +1003,7 @@ function startQuiz(kind){ if(kind==="vocab") return openVocab(); loadVoices(); q
 const PLAY_N=20;
 function startPlay(kind){
   if(kind==="vocab"){ if(!state.vlevel){ vs={screen:"setup",then:"play"}; render(); return; } return startGame(state.vlevel,-1,"home"); }
+  if(kind==="review"&&!dueWords().length){ toast("Nothing to refresh today. Nice!"); return; }
   loadVoices(); quiz={kind,play:true,qs:LESSONS[kind].build(PLAY_N),i:0,marks:[],answered:false,score:0,streak:0,coins:0}; render(); window.scrollTo(0,0);
 }
 
@@ -1006,6 +1098,7 @@ function answer(btn){
   const q=quiz.qs[quiz.i], ok=btn.dataset.o===q.ans;
   if(quiz.play){ // game: quick feedback, streak bonus, then straight on
     quiz.marks[quiz.i]=ok; const before=lvl(state.xp);
+    if(q.word) srs(q.word,ok);
     if(ok){ quiz.score++; quiz.streak++; const c=quiz.streak>=3?10:5; quiz.coins+=c; state.coins+=c; state.xp+=5; state.correct++; } else quiz.streak=0;
     document.querySelectorAll(".opt").forEach(b=>{b.disabled=true; if(b.dataset.o===q.ans)b.classList.add("ok"); else if(b===btn)b.classList.add("no");});
     if(lvl(state.xp)>before){ const r=ROOMS.find(r=>r.unlock===lvl(state.xp)); toast(`Level ${lvl(state.xp)}!${r?" The "+r.name.toLowerCase()+" is open.":""}`); }
@@ -1028,17 +1121,17 @@ function answer(btn){
 
 function renderResult(){
   if(quiz.play){
-    if(!quiz.counted){ quiz.counted=true; state.rounds++; state.types[quiz.kind]=(state.types[quiz.kind]||0)+1; const key="g_"+quiz.kind; quiz.best=state.vbest[key]||0; if(quiz.score>quiz.best) state.vbest[key]=quiz.score; if(quiz.score===quiz.qs.length&&quiz.qs.length===PLAY_N) state.perfect++; save(); checkMilestones(); }
+    if(!quiz.counted){ quiz.counted=true; state.rounds++; state.types[quiz.kind]=(state.types[quiz.kind]||0)+1; const key="g_"+quiz.kind; quiz.best=state.vbest[key]||0; if(quiz.score>quiz.best) state.vbest[key]=quiz.score; if(quiz.score===quiz.qs.length&&quiz.qs.length===PLAY_N) state.perfect++; save(); practiced(); checkMilestones(); }
     const kind=quiz.kind;
     $("view").innerHTML=`<div class="quiz result"><span class="eyebrow" style="color:var(--accent)">${LESSONS[kind].tag} game</span>
       <div class="big">${quiz.score} / ${quiz.qs.length}</div><p class="sub">${quiz.score>quiz.best?"New best score!":"Best score: "+Math.max(quiz.best,quiz.score)}</p>
       <div class="earn"><span>+${quiz.coins} coins</span><span>+${quiz.score*5} XP</span></div>
-      <div class="qfoot" style="justify-content:center"><button class="btn ghost" id="learnK">Learn mode</button><button class="btn ghost" id="toHouse">My house</button><button class="btn" id="again">Play again</button></div></div>`;
-    $("again").onclick=()=>startPlay(kind); $("learnK").onclick=()=>startQuiz(kind); $("toHouse").onclick=()=>{quiz=null;tab="house";render()};
+      <div class="qfoot" style="justify-content:center">${LESSONS[kind].group==="none"?"":`<button class="btn ghost" id="learnK">Learn mode</button>`}<button class="btn ghost" id="toHouse">My house</button><button class="btn" id="again">Play again</button></div></div>`;
+    $("again").onclick=()=>startPlay(kind); if($("learnK")) $("learnK").onclick=()=>startQuiz(kind); $("toHouse").onclick=()=>{quiz=null;tab="house";render()};
     return;
   }
   const perfect=quiz.score===quiz.qs.length; const bonus=perfect?20:0;
-  if(!quiz.counted){ quiz.counted=true; state.rounds++; state.types[quiz.kind]=(state.types[quiz.kind]||0)+1; if(perfect){state.perfect++;state.coins+=bonus;} checkMilestones(); }
+  if(!quiz.counted){ quiz.counted=true; state.rounds++; state.types[quiz.kind]=(state.types[quiz.kind]||0)+1; if(perfect){state.perfect++;state.coins+=bonus;} practiced(); checkMilestones(); }
   const kind=quiz.kind;
   $("view").innerHTML=`<div class="quiz result">
     <h2>${perfect?"Perfect round!":quiz.score>=3?"Nice work!":"Keep practising!"}</h2>
