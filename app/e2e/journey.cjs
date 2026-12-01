@@ -89,12 +89,24 @@ const ok = (c, m) => { if (!c) throw new Error('FAILED: ' + m); console.log('ok 
   await p.click('text=Start learning');
   await p.waitForSelector('.learnpage');
   ok(await p.locator('.tip').count() > 0, 'Why lines show as tip boxes');
-  ok(await p.locator('.rrow').count() === 0 || true, 'arrow rows render');
+  await p.click('button.btn:text-is("Next"), a.btn:text-is("Next")');
+  await p.waitForSelector('text=Page 2 of');
+  ok(await p.locator('.rrow').count() > 0, 'arrow rows render');
 
   // Fast-track: passing does not mark words learned.
   await p.goto(BASE + '#/learn/vocab/basic/challenge');
   await p.click('text=Start the test');
   ok(await p.isVisible('text=Test · pass mark 75%'), 'level fast-track uses 75%');
+
+  // Placement: find my level.
+  await p.goto(BASE + '#/learn/vocab/placement');
+  await p.click('button:has-text("Start")');
+  const n = Number((await p.textContent('.player-top span')).match(/of (\d+)/)[1]);
+  ok(n === 24, `placement has 4 questions for each of the 6 levels with words (${n})`);
+  for (let i = 0; i < n; i++) { await p.click('.option >> nth=0'); if (i < n - 1) await p.click('button.btn:text-is("Next")'); }
+  await p.click('button:has-text("Submit")');
+  await p.click('text=See result');
+  ok(await p.isVisible('text=/Start at/'), 'placement recommends a level');
 
   // Desktop layout.
   await p.setViewportSize({ width: 1280, height: 800 });

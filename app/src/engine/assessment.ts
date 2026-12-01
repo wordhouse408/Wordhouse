@@ -44,7 +44,7 @@ export function openLevels(p: LevelProgress, empty: LevelId[] = []): LevelId[] {
 export function recommendLevel(byLevel: Partial<Record<LevelId, { right: number; total: number }>>): LevelId {
   for (const id of LEVEL_IDS) {
     const r = byLevel[id];
-    if (!r || r.total === 0) return id;
+    if (!r || r.total === 0) continue; // a level with no words yet is not tested
     if (r.right / r.total < THRESHOLDS.level) return id;
   }
   return 'master';

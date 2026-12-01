@@ -103,4 +103,5 @@ export interface ContentFiles {
   'nuance.json': NuanceSet[];
   'lessons.json': LessonCourse[];
   'counts.json': ContentCounts;
+  'placement.json': [LevelId, string, string[], string][]; // level, word, options, right answer (hand-written)
 }

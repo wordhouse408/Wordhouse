@@ -23,6 +23,9 @@ describe('assessment', () => {
   });
   it('recommends the first level below the fast-track mark', () => {
     expect(recommendLevel({ starter: { right: 4, total: 4 }, basic: { right: 3, total: 4 }, intermediate: { right: 1, total: 4 } })).toBe('intermediate');
+    const all = { right: 4, total: 4 };
+    expect(recommendLevel({ starter: all, basic: all, intermediate: all, advanced: all, pro: { right: 2, total: 4 }, master: all })).toBe('pro');
+    expect(recommendLevel({ starter: all, basic: all, intermediate: all, advanced: all, pro: all, master: { right: 1, total: 4 } })).toBe('master');
   });
 });
 

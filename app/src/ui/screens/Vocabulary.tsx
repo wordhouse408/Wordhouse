@@ -1,4 +1,9 @@
 import { useState } from 'react';
+import { useContent } from '../../content/load';
+import { recommendLevel } from '../../engine/assessment';
+import { wordQuestion } from '../../engine/questions';
+import { startSession } from '../../engine/session';
+import { LEVEL_IDS } from '../../content/types';
 import type { District, LevelId, Word } from '../../content/types';
 import { passMark, scoreTest, type TestResult } from '../../engine/assessment';
 import { BRICK_LABEL, isProven, newRecord, type QuestionKind } from '../../engine/mastery';
@@ -20,6 +25,7 @@ export function Vocabulary({ index: ix, route }: { index: WordIndex; route: Rout
   const [, , L, D, a, b] = route.path;
   const level = ix.levels.find((l) => l.id === L);
   if (!L) return <Levels ix={ix} />;
+  if (L === 'placement') return <Placement ix={ix} route={route} />;
   if (!level) return <ErrorBox message="This level does not exist." />;
   if (D === 'challenge') return <Challenge ix={ix} route={route} kind="level" level={level.id} />;
   if (!D) return <LevelView ix={ix} level={level.id} />;
@@ -46,6 +52,9 @@ function Levels({ ix }: { ix: WordIndex }) {
       <Crumbs items={crumbsFor(ix)} />
       <h1>Vocabulary</h1>
       <p className="lead">Seven levels. Starter and Basic are open. Finish a level, or pass its fast-track test ({passMark('level')}), to open the next.</p>
+      <a className="btn ghost" href={href(['learn', 'vocab', 'placement'])}>
+        {p.levels.current ? 'Test where I am' : 'Find my level'}
+      </a>
       <div className="grid">
         {ix.levels.map((l) => {
           const words = ix.words.filter((w) => w.level === l.id);
@@ -406,5 +415,114 @@ function Result({ result: r, kind, again, back }: { result: TestResult; kind: 'm
         </button>
       </div>
     </div>
+  );
+}
+
+const PLACEMENT_REF = 'placement';
+
+/** Find my level: 4 questions per level (3 hand-written, 1 from the level's words). Levels below the result open as skipped by test. */
+function Placement({ ix, route }: { ix: WordIndex; route: Route }) {
+  const p = useLearner((s) => s.profile);
+  const items = useContent('placement.json');
+  const putSession = useLearner((s) => s.putSession);
+  const endSession = useLearner((s) => s.endSession);
+  const answerWord = useLearner((s) => s.answerWord);
+  const passLevel = useLearner((s) => s.passLevelChallenge);
+  const setLevel = useLearner((s) => s.setLevel);
+  const [result, setResult] = useState<{ level: LevelId; byLevel: Partial<Record<LevelId, { right: number; total: number }>> } | null>(null);
+  const session = Object.values(p.sessions).find((s) => s.ref === PLACEMENT_REF);
+  const crumbs = crumbsFor(ix, undefined, undefined, 'Find my level');
+  if (items.error) return <ErrorBox message={items.error} retry={items.retry} />;
+  if (!items.data) return <Empty>Loading the test…</Empty>;
+  const levelsWithWords = LEVEL_IDS.filter((l) => !ix.emptyLevels.includes(l));
+
+  if (result) {
+    const title = ix.levels.find((l) => l.id === result.level)!.title;
+    return (
+      <>
+        <Crumbs items={crumbs} />
+        <div className="card result ok" role="status">
+          <h1>Start at {title}</h1>
+          <ul className="placement-scores">
+            {levelsWithWords.map((l) => {
+              const r = result.byLevel[l];
+              return r ? (
+                <li key={l}>
+                  {ix.levels.find((x) => x.id === l)!.title}: {r.right} of {r.total}
+                </li>
+              ) : null;
+            })}
+          </ul>
+          <p>Levels before {title} are open as skipped by test. Their words are not counted as learned, so you can still study them.</p>
+          <div className="row">
+            <a className="btn" href={href(['learn', 'vocab', result.level])}>
+              Go to {title}
+            </a>
+          </div>
+        </div>
+      </>
+    );
+  }
+
+  if (!session) {
+    return (
+      <>
+        <Crumbs items={crumbs} />
+        <h1>Find my level</h1>
+        <p className="lead">
+          {levelsWithWords.length * 4} quick questions, 4 per level, from easy to hard. You start at the first level where you get fewer than 3 of 4 right ({passMark('level')}). Answers and explanations come after you submit.
+        </p>
+        <button
+          className="btn"
+          onClick={() => {
+            const id = `placement:${Date.now()}`;
+            const qs = levelsWithWords.flatMap((l) => {
+              const hand = items.data!.filter((x) => x[0] === l).map(([, word, options, answer], i) => {
+                const w = ix.words.find((x) => x.word.toLowerCase() === word.toLowerCase());
+                return { id: `${id}:${l}:h${i}`, kind: 'pick-meaning' as const, prompt: `What does "${word}" mean?`, options, answer, why: w ? `${w.word} means ${w.meaning}. Example: ${w.examples[0]}` : `${word} means ${answer}.`, sense: w?.sense };
+              });
+              const pool = ix.words.filter((w) => w.level === l && !hand.some((h) => h.sense === w.sense));
+              const extra = hand.length < 4 && pool.length ? [pool[Math.floor(pool.length / 2)]] : [];
+              return [...hand, ...extra.map((w) => wordQuestion(w, 'pick-meaning', ix.words, `${id}:${w.sense}`))];
+            });
+            putSession(startSession({ id, title: 'Find my level', mode: 'test', ref: PLACEMENT_REF, questions: qs }, new Date().toISOString()));
+          }}
+        >
+          Start
+        </button>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <Crumbs items={crumbs} />
+      <h1>Find my level</h1>
+      <QuestionPlayer
+        session={session}
+        passMark={passMark('level')}
+        onChange={putSession}
+        openWord={session.submitted ? (s) => (location.hash = withWord(route, s)) : undefined}
+        onDone={(s) => {
+          const byLevel: Partial<Record<LevelId, { right: number; total: number }>> = {};
+          s.questions.forEach((q, i) => {
+            const l = q.id.split(':')[2] as LevelId;
+            const lv = (q.sense && ix.bySense.get(q.sense)?.level) || l;
+            const r = (byLevel[lv] ??= { right: 0, total: 0 });
+            r.total++;
+            if (s.answers[i] === q.answer) r.right++;
+            if (q.sense) answerWord(q.sense, 'pick-meaning', s.answers[i] === q.answer, `${s.id}:${i}`);
+          });
+          const level = recommendLevel(byLevel);
+          for (const l of LEVEL_IDS.slice(0, LEVEL_IDS.indexOf(level))) {
+            if (l === 'starter' || ix.emptyLevels.includes(l)) continue;
+            passLevel(l, ix.words.filter((w) => w.level === l && !isProven((p.words[w.sense] ?? newRecord()).state)).map((w) => w.sense), `placement:${l}`);
+          }
+          setLevel(level);
+          endSession(s.id);
+          setResult({ level, byLevel });
+        }}
+      />
+    </>
   );
 }
