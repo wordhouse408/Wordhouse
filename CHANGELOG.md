@@ -4,6 +4,7 @@ Every change is saved as its own version (a "commit"). Nothing is ever overwritt
 
 | Version | Date | What changed |
 |---|---|---|
+| 19 | 2026-12-01 | Cleaner vocabulary levels: words shown with an odd, rare meaning are removed, and easy look-alike words (like sunlit or unlit) no longer count as Pro or Master |
 | 18 | 2026-12-01 | Simpler Home: a small streak and daily mix strip, then one big button per skill in learning order (Grammar, Vocabulary, Phrasal verbs, Sentence building, Common mistakes, Spelling, Punctuation and writing, Pronunciation, Accents, Speaking). Each opens its own levels and topics. Choose the right word moved into Vocabulary. Shields, milestones and Start over moved into a fold at the bottom. The Home games card was removed (Games is in the bottom bar) |
 | 17 | 2026-12-01 | Real people clips are short: each clip stops right after the line with the word. The button is now "Next example" |
 | 16 | 2026-12-01 | Home, Games and My estate in a bar at the bottom of every screen, plus a big Games card on Home. Vocabulary in 5 levels (Basic, Intermediate, Advanced, Pro, Master) set by how rare each word is, each with 20 stages of 20 words and endless words after. "Where am I in this level?" and "Jump to the next level" tests that mark earlier stages done and resume from there. Courses get a "Know it? Test out" button per level. Lessons now go one step at a time, with right/wrong examples in colour, highlighted key words and a quick question after each step |
