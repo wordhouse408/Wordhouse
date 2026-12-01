@@ -22,7 +22,8 @@ export const MASTERED_FROM_STEP = 4;
 export const MASTERED_QUESTION_KINDS = 3;
 
 /** Default and allowed mission sizes (words). */
-export const MISSION_SIZE = { default: 10, min: 5, max: 50 } as const;
+// Every mission has 20 words (Shaik, 1 Dec). Only a level's last mission can be shorter, with the words left over.
+export const MISSION_SIZE = { default: 20, min: 20, max: 20, leftoverJoin: 5 } as const;
 
 /** Rewards. Each is paid once per event id (see rewards.ts). */
 export const REWARDS = {

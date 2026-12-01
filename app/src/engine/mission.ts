@@ -23,8 +23,8 @@ export function missionsFor(d: District, words: Word[], size: number = MISSION_S
   for (let i = 0; i < list.length; i += s) {
     out.push({ id: `${d.id}/${out.length + 1}`, district: d.id, n: out.length + 1, senses: list.slice(i, i + s).map((w) => w.sense) });
   }
-  // A last mission smaller than the minimum joins the one before it.
-  if (out.length > 1 && out[out.length - 1].senses.length < MISSION_SIZE.min) {
+  // A tiny leftover (under 5 words) joins the mission before it; otherwise the last mission holds what is left.
+  if (out.length > 1 && out[out.length - 1].senses.length < MISSION_SIZE.leftoverJoin) {
     const last = out.pop()!;
     out[out.length - 1].senses.push(...last.senses);
   }

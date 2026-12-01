@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { ABILITIES, BRICK_LABEL, BRICK_STATES, newRecord, type Ability } from '../../engine/mastery';
 import { xpLevel } from '../../engine/rewards';
-import { MISSION_SIZE, XP_PER_LEVEL } from '../../engine/rules';
+import { XP_PER_LEVEL } from '../../engine/rules';
 import { useLearner } from '../../store/learner';
 import type { WordIndex } from '../useWords';
 
@@ -130,15 +130,6 @@ export function Progress({ index: ix }: { index: WordIndex }) {
             ))}
           </select>
         </label>
-        <label>
-          Words per mission{' '}
-          <select value={p.settings.missionSize} onChange={(e) => setSettings({ missionSize: Number(e.target.value) })}>
-            {[5, 10, 15, 20, 30, 50].filter((n) => n >= MISSION_SIZE.min && n <= MISSION_SIZE.max).map((n) => (
-              <option key={n}>{n}</option>
-            ))}
-          </select>
-        </label>
-        <p className="muted">Changing the mission size regroups the missions; words you have proven stay proven.</p>
       </div>
 
       <h2>Your data</h2>
