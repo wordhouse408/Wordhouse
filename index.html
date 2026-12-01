@@ -79,6 +79,9 @@ details.more{border:1px solid var(--line);border-radius:14px;padding:10px 14px;m
 details.more summary{cursor:pointer;font-weight:800}
 details.more[open] summary{margin-bottom:8px}
 details.more p{margin:0 0 8px}
+.ygctl{display:grid;gap:6px;margin:10px 0 4px}
+.ygctl .listen{margin:0}
+#ygnext:disabled{opacity:.5}
 .choice{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
 .pick{border:2px solid var(--line);background:var(--surface);border-radius:14px;padding:12px 14px;text-align:left;display:grid;gap:2px}
 .pick span{color:var(--muted);font-size:.85rem}
@@ -652,7 +655,9 @@ function renderVocab(){
       origin:`<p>${esc(W.origin)}</p><p class="from">📍 ${esc(W.from)}</p>`,
       syn:`<ul class="syn">${W.syn.map(([s,d])=>`<li><b>${esc(s)}</b><span>${esc(d)}</span></li>`).join("")}</ul><p class="from">Similar words are close, not identical. The note says when to use each one.</p>`,
       ex:`<ul class="exs">${ex.map(s=>`<li><span>${esc(s).replace(new RegExp("\\b("+W.w+")","i"),"<b>$1</b>")}</span><button class="icon" data-say="${esc(s)}" aria-label="Hear this sentence">🔊</button></li>`).join("")}</ul><p class="from">${accName} examples. Change your accent from the Vocabulary page.</p>`,
-      real:`<div id="ygbox" hidden><div id="ygw"></div><p class="from">Real clips from YouTube, found by YouGlish. Each video belongs to its owner and is protected by copyright.</p></div>
+      real:`<div id="ygbox" hidden><div id="ygw"></div>
+        <div class="ygctl"><span id="ygstatus" class="from">Finding people who say “${esc(W.w)}”…</span>
+        <div class="listen"><button id="ygreplay">🔁 Hear again</button><button id="ygslow">🐢 Slow (on)</button><button id="ygnext">▶ Next person</button></div></div><p class="from">Real clips from YouTube, found by YouGlish. Each video belongs to its owner and is protected by copyright.</p></div>
         <div id="scnbox"><div class="scn" id="scn" data-who="0"><span class="scn-place">📍 ${place}</span><div class="bubble" id="bubble">${mark(ex[0])}</div>
         <div class="cast">${avatar("a")}${avatar("b")}</div><button class="scn-play" id="replay" aria-label="Play again">▶ Play again</button></div>
         <p class="from">A short ${accName} scene using <b>${esc(W.w)}</b> in everyday speech. In the phone app, real video clips of real people will play here.</p></div>`,
@@ -678,8 +683,21 @@ function renderVocab(){
       const word=W.w, scnTimer=setTimeout(run,300);
       loadYG().then(ok=>{ const box=$("ygbox"); if(!ok||!box||vs.tab!=="real"||WORDS[vs.l][vs.si][vs.i]?.w!==word) return;
         try{ const wdt=Math.min(640,box.parentElement.clientWidth);
-          const wg=new YG.Widget("ygw",{width:wdt,events:{onFetchDone:e=>{ if(!e||e.totalResult===0){ box.hidden=true; $("scnbox").hidden=false; run(); } }}});
-          clearTimeout(scnTimer); stopScene(); $("scnbox").hidden=true; box.hidden=false; wg.fetch(word,"english",acc);
+          // One sentence per person, played slower, then pause until the learner asks for more
+          let total=0, track=1, heard=0, slow=true;
+          const setRate=()=>{ try{ wg.setSpeed(slow?0.75:1) }catch(e){} };
+          const status=t=>{ const s=$("ygstatus"); if(s) s.textContent=t; };
+          const nav=()=>{ const n=$("ygnext"); if(n){ n.disabled=track>=total; n.textContent=track>=total?"No more people":"▶ Next person"; } status(`Person ${track} of ${Math.min(total,99)||"?"}`); };
+          const wg=new YG.Widget("ygw",{width:wdt,autoStart:1,components:8,captionSize:20,restrictionMode:1,events:{
+            onFetchDone:e=>{ total=(e&&e.totalResult)||0; if(!total){ box.hidden=true; $("scnbox").hidden=false; run(); return; } nav(); },
+            onPlayerReady:()=>setRate(),
+            onVideoChange:e=>{ track=(e&&e.trackNumber)||track; heard=0; setRate(); nav(); },
+            onCaptionConsumed:()=>{ if(++heard>=1){ try{ wg.pause() }catch(e){} status(`Person ${track} of ${Math.min(total,99)} · finished`); } },
+          }});
+          $("ygreplay").onclick=()=>{ heard=0; setRate(); try{ wg.replay() }catch(e){} };
+          $("ygnext").onclick=()=>{ heard=0; try{ wg.next() }catch(e){} };
+          $("ygslow").onclick=()=>{ slow=!slow; $("ygslow").textContent=slow?"🐢 Slow (on)":"🐢 Slow (off)"; setRate(); };
+          clearTimeout(scnTimer); stopScene(); ygw=wg; $("scnbox").hidden=true; box.hidden=false; wg.fetch(word,"english",acc);
         }catch(e){} }); }
     return;
   }
@@ -695,7 +713,7 @@ function avatar(id){
   <ellipse class="mouth" cx="40" cy="47" rx="6" ry="2" fill="#7a2e2e"/></svg>`;
 }
 let sceneRun=0, sceneTimer=null;
-function stopScene(){ sceneRun++; clearInterval(sceneTimer); try{speechSynthesis.cancel()}catch(e){} const s=$("scn"); if(s) s.classList.remove("talking"); }
+function stopScene(){ if(ygw){ try{ygw.pause()}catch(e){} ygw=null; } sceneRun++; clearInterval(sceneTimer); try{speechSynthesis.cancel()}catch(e){} const s=$("scn"); if(s) s.classList.remove("talking"); }
 function playScene(lines,lang,mark){
   stopScene(); const run=sceneRun; const scn=$("scn"), bub=$("bubble"); if(!scn) return;
   const vs2=voices.filter(v=>norm(v.lang)===lang.toLowerCase());
@@ -720,7 +738,7 @@ function playScene(lines,lang,mark){
 }
 
 // ---------- YouGlish: real YouTube clips. Loads only where the page is allowed to reach youglish.com (not inside the Claude preview) ----------
-let ygPromise=null;
+let ygPromise=null, ygw=null;
 function loadYG(){ if(ygPromise) return ygPromise;
   ygPromise=new Promise(res=>{ if(window.YG&&YG.Widget) return res(true);
     window.onYouglishAPIReady=()=>res(true);
