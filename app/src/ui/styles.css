@@ -710,3 +710,9 @@ a.pill { display: block; text-decoration: none; color: var(--ink); margin: 14px 
 /* Videos: open more YouTube videos for the word */
 .yt-btn { display: block; margin: 12px 0 6px; text-align: center; background: #ff0033; color: #fff; border-radius: 12px; padding: 12px 14px; font-weight: 700; text-decoration: none; }
 .yt-btn:hover { filter: brightness(0.95); }
+
+/* Origin: the real root first, then path, breakdown, story, same root, tip */
+.origin .origin-root { font-weight: 600; font-size: 1.05rem; }
+.origin .era { color: var(--muted, #6b7280); }
+.origin .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.origin .tip { background: #f3f0ff; border-radius: 10px; padding: 8px 10px; }
