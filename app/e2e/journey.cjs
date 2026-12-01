@@ -67,6 +67,10 @@ const ok = (c, m) => { if (!c) throw new Error('FAILED: ' + m); console.log('ok 
   await p.click('.hero-btn');
   await p.waitForSelector('.tw-word');
   ok(!!(await prof()).flows.learnwords, 'Home Start opens Learn at your level (no missions)');
+  ok((await prof()).flows.learnwords.steps.every((st) => st.type === 'teach'), 'Learn is learning only: no questions');
+  await p.click('text=I know this word');
+  await p.waitForSelector('.tw-word');
+  ok(!(await p.isVisible('.answer')), 'I know this word goes straight to the next word');
   await p.click('.flow-top .icon');
   // The mission engine (still used by level paths) with its check.
   await p.goto(BASE + '#/learn/vocab/starter/starter-words/m/1');
@@ -126,7 +130,7 @@ const ok = (c, m) => { if (!c) throw new Error('FAILED: ' + m); console.log('ok 
   await p.click('.vh-card.play');
   await p.waitForSelector('.answer');
   const rec = (await prof()).flows.recall;
-  const learnedSenses = Object.entries((await prof()).words).filter(([, r]) => ['familiar', 'practiced', 'verified', 'retained', 'mastered'].includes(r.state)).map(([s]) => s);
+  const learnedSenses = Object.entries((await prof()).words).filter(([, r]) => ['discovered', 'familiar', 'practiced', 'verified', 'retained', 'mastered'].includes(r.state)).map(([s]) => s);
   ok(rec && rec.steps.every((st) => learnedSenses.includes(st.q.sense)), 'Play recalls only learned words');
   await p.click('.flow-top .icon');
 

@@ -6,7 +6,7 @@ import { LEVEL_IDS } from '../../content/types';
 import type { District, LevelId, Word } from '../../content/types';
 import { passMark, scoreTest, type TestResult } from '../../engine/assessment';
 import { BRICK_LABEL, isProven, newRecord, type QuestionKind } from '../../engine/mastery';
-import { challengeSteps, learnSteps, reviewCount, scoreCheck, startMission, toCheck, type MissionRun } from '../../engine/mission';
+import { challengeSteps, reviewCount, scoreCheck, startMission, toCheck, type MissionRun } from '../../engine/mission';
 import { firstTries, isDone, score, startFlow, type Flow } from '../../engine/flow';
 import { FlowPlayer } from '../components/FlowPlayer';
 import { Finish } from '../components/Finish';
@@ -628,7 +628,7 @@ const RECALL_REF = 'recall';
 const LEARN_REF = 'learnwords';
 const RECALL_MAX = 15;
 const LEARN_SIZE = 10;
-const LEARNED = ['familiar', 'practiced', 'verified', 'retained', 'mastered'];
+const LEARNED = ['discovered', 'familiar', 'practiced', 'verified', 'retained', 'mastered'];
 
 /** The learner's level: the one they chose or were placed at, else Starter. */
 export function myLevel(p: ReturnType<typeof useLearner.getState>['profile']): LevelId {
@@ -647,7 +647,9 @@ export function startLearning(ix: WordIndex) {
     const words = nextWords(p, ix, myLevel(p)).slice(0, LEARN_SIZE);
     if (!words.length) return go(['learn', 'vocab']);
     const now = new Date().toISOString();
-    putFlow(startFlow({ id: `learn:${now}`, title: 'Learn', ref: LEARN_REF, mode: 'learn', steps: learnSteps(words, ix.words, `learn:${now}`, ix.nuance) }, now, p.wallet.earned));
+    // Learn is learning only (Shaik, 1 Dec): one word card after another, no questions. Play tests them later.
+    const steps = words.map((w) => ({ type: 'teach' as const, teach: { kind: 'word' as const, sense: w.sense } }));
+    putFlow(startFlow({ id: `learn:${now}`, title: 'Learn', ref: LEARN_REF, mode: 'learn', steps }, now, p.wallet.earned));
   }
   go(['learn', 'vocab', 'learn']);
 }
@@ -755,17 +757,16 @@ function LearnWords({ ix, route }: { ix: WordIndex; route: Route }) {
   const p = useLearner((s) => s.profile);
   const putFlow = useLearner((s) => s.putFlow);
   const endFlow = useLearner((s) => s.endFlow);
-  const answerWord = useLearner((s) => s.answerWord);
-  const reward = useLearner((s) => s.reward);
+  const discover = useLearner((s) => s.discover);
   const [done, setDone] = useState<Flow | null>(null);
   const flow = p.flows[LEARN_REF];
   if (done) {
-    const sc = score(done);
+    const n = done.steps.filter((x) => x.type === 'teach').length;
     return (
       <Finish
         flow={done}
         title="Words learned!"
-        note={`${sc.right} of ${sc.total} right first time. These words are now in Play, and come back for review tomorrow.`}
+        note={`You met ${n} new words. Play will test them, mixed with the words you learned before.`}
         primary={{ label: 'Learn more', go: () => (setDone(null), startLearning(ix)) }}
         secondary={{ label: 'Vocabulary', go: () => (setDone(null), go(['learn', 'vocab'])) }}
       />
@@ -775,7 +776,13 @@ function LearnWords({ ix, route }: { ix: WordIndex; route: Route }) {
     go(['learn', 'vocab']);
     return null;
   }
+  // A word card you move past counts as met ("discovered"); only Play can make it known.
+  const met = (f: Flow) => {
+    const st = f.steps[f.index];
+    if (st?.type === 'teach' && st.teach.kind === 'word') discover(st.teach.sense);
+  };
   const finish = (f: Flow) => {
+    f.steps.forEach((st) => st.type === 'teach' && st.teach.kind === 'word' && discover(st.teach.sense));
     endFlow(LEARN_REF);
     setDone(f);
   };
@@ -784,10 +791,9 @@ function LearnWords({ ix, route }: { ix: WordIndex; route: Route }) {
     <FlowPlayer
       flow={flow}
       ix={ix}
-      onChange={putFlow}
-      onAnswer={(q, ok, firstTry, eventId) => {
-        if (firstTry && q.sense) answerWord(q.sense, q.kind as QuestionKind, ok, eventId);
-        if (ok && firstTry) reward(`${q.id}:right`, { coins: 5, xp: 5 });
+      onChange={(f) => {
+        met(flow);
+        putFlow(f);
       }}
       openWord={(s) => (location.hash = withWord(route, s))}
       onExit={() => go(['learn', 'vocab'])}
