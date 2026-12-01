@@ -19,9 +19,10 @@ export function useWords() {
   const index = useMemo<WordIndex | null>(() => {
     if (!w.data || !l.data || !d.data) return null;
     const ids = new Set(d.data.map((x) => x.level));
+    const live = w.data.filter((x) => x.review === 'published'); // drafts and retired words never reach learners
     return {
-      words: w.data,
-      bySense: new Map(w.data.map((x) => [x.sense, x])),
+      words: live,
+      bySense: new Map(live.map((x) => [x.sense, x])),
       levels: l.data,
       districts: d.data,
       districtById: new Map(d.data.map((x) => [x.id, x])),

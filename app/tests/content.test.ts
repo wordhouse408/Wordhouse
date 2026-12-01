@@ -48,3 +48,35 @@ describe('content', () => {
     }
   });
 });
+
+describe('content validation (B-55)', () => {
+  const placement = C('placement.json');
+  it('every word has a lifecycle status and provenance', () => {
+    for (const w of words) {
+      expect(['draft', 'reviewed', 'published', 'retired']).toContain(w.review);
+      expect(w.source, w.word).toBeTruthy();
+      expect(w.license, w.word).toBeTruthy();
+    }
+  });
+  it('lesson questions never list the right answer as a wrong option, and options are unique', () => {
+    for (const c of lessons) for (const t of c.topics) for (const q of t.qs) {
+      expect(q.w.includes(q.a), `${c.id}/${t.id}: ${q.q}`).toBe(false);
+      expect(new Set(q.w).size, `${c.id}/${t.id}: ${q.q}`).toBe(q.w.length);
+    }
+  });
+  it('placement items have unique options that include the answer, at a known level', () => {
+    const ids = levels.map((l: { id: string }) => l.id);
+    for (const [lv, word, opts, ans] of placement) {
+      expect(ids).toContain(lv);
+      expect(opts, word).toContain(ans);
+      expect(new Set(opts).size, word).toBe(opts.length);
+    }
+  });
+  it('every close-word entry has a when and an example; single-word tables do not grow', () => {
+    for (const n of nuance) for (const x of n.words) expect(x.when && x.example, `${n.id}/${x.word}`).toBeTruthy();
+    // 36 tables carried over from the current app hold one word only, so there is nothing to compare yet.
+    // They are logged in the Tracker for the R1 comparison work. New ones are refused.
+    const single = nuance.filter((n: { words: unknown[] }) => n.words.length < 2);
+    expect(single.length).toBeLessThanOrEqual(36);
+  });
+});

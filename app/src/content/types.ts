@@ -41,7 +41,7 @@ export interface Word {
   nuance: string; // id of a close-word table in nuance.json, or ""
   source: string;
   license: string;
-  review: 'draft' | 'reviewed' | 'published';
+  review: 'draft' | 'reviewed' | 'published' | 'retired'; // content lifecycle (B-36): only published reaches learners
 }
 
 export interface NuanceSet {
