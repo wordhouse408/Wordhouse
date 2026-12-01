@@ -58,7 +58,7 @@ const ok = (c, m) => { if (!c) throw new Error('FAILED: ' + m); console.log('ok 
   await p.waitForSelector('text=Brought over from the current app');
   ok(true, 'migration notes shown under Me');
 
-  await p.goto(BASE + '#/learn/vocab');
+  await p.goto(BASE + '#/learn/vocab/levels');
   await p.waitForSelector('h2:has-text("Expert")');
   ok((await p.locator('.card.level.locked').count()) === 5, 'Starter and Basic open, other 5 locked');
 
@@ -114,6 +114,16 @@ const ok = (c, m) => { if (!c) throw new Error('FAILED: ' + m); console.log('ok 
   await p.locator('.mission-actions button:has-text("Test")').nth(0).click();
   await p.waitForSelector('.answer');
   ok(Object.values((await prof()).runs).some((r) => r.phase === 'check'), 'Test goes straight to the check');
+  // Vocabulary home: two choices, Learn and Play, at your level. Play recalls only words you have learned.
+  await p.goto(BASE + '#/learn/vocab');
+  await p.waitForSelector('.vh-card.play');
+  ok(await p.isVisible('.vh-card.learn') && await p.isVisible('.level-chip'), 'Vocabulary: Learn and Play at your level');
+  await p.click('.vh-card.play');
+  await p.waitForSelector('.answer');
+  const rec = (await prof()).flows.recall;
+  const learnedSenses = Object.entries((await prof()).words).filter(([, r]) => ['familiar', 'practiced', 'verified', 'retained', 'mastered'].includes(r.state)).map(([s]) => s);
+  ok(rec && rec.steps.every((st) => learnedSenses.includes(st.q.sense)), 'Play recalls only learned words');
+  await p.click('.flow-top .icon');
 
   // A grammar lesson in the same player.
   await p.goto(BASE + '#/learn/lessons/grammar/present');

@@ -13,7 +13,9 @@ import { Finish } from '../components/Finish';
 import { useLearner } from '../../store/learner';
 import { Crumbs, type Crumb } from '../components/Crumbs';
 import { Empty, ErrorBox } from '../components/Status';
-import { districtChallengeId, districtDone, levelChallengeId, missionList, openLevelIds, provenCount } from '../progress';
+import { districtChallengeId, districtDone, levelChallengeId, missionList, nextMission, openLevelIds, provenCount } from '../progress';
+import { isDue } from '../../engine/mastery';
+import { today } from '../../engine/dates';
 import { go, href, withWord, type Route } from '../router';
 import type { WordIndex } from '../useWords';
 
@@ -24,7 +26,9 @@ const DISTRICT_CHALLENGE_SIZE = 15;
 export function Vocabulary({ index: ix, route }: { index: WordIndex; route: Route }) {
   const [, , L, D, a, b] = route.path;
   const level = ix.levels.find((l) => l.id === L);
-  if (!L) return <Levels ix={ix} />;
+  if (!L) return <VocabHome ix={ix} />;
+  if (L === 'levels') return <Levels ix={ix} />;
+  if (L === 'recall') return <Recall ix={ix} route={route} />;
   if (L === 'placement') return <Placement ix={ix} route={route} />;
   if (!level) return <ErrorBox message="This level does not exist." />;
   if (D === 'challenge') return <Challenge ix={ix} route={route} kind="level" level={level.id} />;
@@ -38,7 +42,7 @@ export function Vocabulary({ index: ix, route }: { index: WordIndex; route: Rout
 
 const crumbsFor = (ix: WordIndex, l?: LevelId, d?: District, last?: string): Crumb[] => {
   const c: Crumb[] = [{ label: 'Learn', path: ['learn'] }, { label: 'Vocabulary', path: ['learn', 'vocab'] }];
-  if (l) c.push({ label: ix.levels.find((x) => x.id === l)!.title, path: ['learn', 'vocab', l] });
+  if (l) c.push({ label: 'Levels', path: ['learn', 'vocab', 'levels'] }, { label: ix.levels.find((x) => x.id === l)!.title, path: ['learn', 'vocab', l] });
   if (d && d.title !== c[c.length - 1].label) c.push({ label: d.title, path: ['learn', 'vocab', d.level, d.id] });
   if (last) c.push({ label: last });
   return c;
@@ -49,8 +53,8 @@ function Levels({ ix }: { ix: WordIndex }) {
   const open = openLevelIds(p, ix);
   return (
     <>
-      <Crumbs items={crumbsFor(ix)} />
-      <h1>Vocabulary</h1>
+      <Crumbs items={[...crumbsFor(ix), { label: 'Levels' }]} />
+      <h1>Levels</h1>
       <p className="lead">Pick a level. Finish it, or pass its fast-track test ({passMark('level')}), to open the next.</p>
       <a className="btn ghost" href={href(['learn', 'vocab', 'placement'])}>
         {p.levels.current ? 'Test where I am' : 'Find my level'}
@@ -440,7 +444,7 @@ function Challenge({ ix, route, kind, level, district }: { ix: WordIndex; route:
   const name = kind === 'level' ? `${lt} fast-track test` : `${district!.title} level check`;
   const size = Math.min(kind === 'level' ? LEVEL_CHALLENGE_SIZE : DISTRICT_CHALLENGE_SIZE, words.length);
   const crumbs = crumbsFor(ix, level, district, kind === 'level' ? 'Fast-track test' : 'Challenge');
-  const back = kind === 'level' ? ['learn', 'vocab'] : ['learn', 'vocab', level];
+  const back = kind === 'level' ? ['learn', 'vocab', 'levels'] : ['learn', 'vocab', level];
   const flow = p.flows[id];
 
   if (done) {
@@ -611,6 +615,136 @@ function Placement({ ix, route }: { ix: WordIndex; route: Route }) {
       ix={ix}
       onChange={putFlow}
       onAnswer={(q, ok, firstTry, eventId) => firstTry && q.sense && answerWord(q.sense, 'pick-meaning', ok, eventId)}
+      openWord={(s) => (location.hash = withWord(route, s))}
+      onExit={() => go(['learn', 'vocab'])}
+      onFinish={finish}
+    />
+  );
+}
+
+const RECALL_REF = 'recall';
+const RECALL_MAX = 15;
+
+/** Vocabulary home: two big choices, set to your level. Learn = your next 20 new words. Play = recall the words you've learned. */
+function VocabHome({ ix }: { ix: WordIndex }) {
+  const p = useLearner((s) => s.profile);
+  const putRun = useLearner((s) => s.putRun);
+  const putFlow = useLearner((s) => s.putFlow);
+  const next = nextMission(p, ix);
+  const levelId = p.levels.current ?? next?.level ?? 'starter';
+  const lv = ix.levels.find((l) => l.id === levelId)!;
+  const learned = learnedWords(p, ix);
+  const due = learned.filter((w) => isDue(p.words[w.sense], today())).length;
+  const running = next ? p.runs[next.mission.id] : undefined;
+
+  const learn = () => {
+    if (!next) return go(['learn', 'vocab', 'levels']);
+    const m = next.mission;
+    const path = ['learn', 'vocab', next.level, next.district.id, 'm', String(m.n)];
+    if (!running) {
+      const now = new Date().toISOString();
+      const words = m.senses.map((s) => ix.bySense.get(s)!).filter(Boolean);
+      putRun(startMission(m, `${next.district.title} · Mission ${m.n}`, words, ix.words, now, p.wallet.earned, ix.nuance));
+    }
+    go(path);
+  };
+  const play = () => {
+    if (p.flows[RECALL_REF]) return go(['learn', 'vocab', 'recall']);
+    const now = new Date().toISOString();
+    const d = today();
+    // Like flashcard apps: words due today first, then the ones you know least.
+    const order = [...learned].sort((a, b) => {
+      const ra = p.words[a.sense], rb = p.words[b.sense];
+      return Number(isDue(rb, d)) - Number(isDue(ra, d)) || ra.step - rb.step;
+    });
+    const kinds: QuestionKind[] = ['fill-gap', 'best-word', 'pick-word', 'pick-meaning'];
+    const steps = order.slice(0, RECALL_MAX).map((w, i) => ({ type: 'ask' as const, q: wordQuestion(w, kinds[i % kinds.length], ix.words, `recall:${now}:${w.sense}`, ix.nuance) }));
+    putFlow(startFlow({ id: `recall:${now}`, title: 'Recall', ref: RECALL_REF, mode: 'learn', steps }, now, p.wallet.earned));
+    go(['learn', 'vocab', 'recall']);
+  };
+
+  return (
+    <>
+      <Crumbs items={[{ label: 'Learn', path: ['learn'] }, { label: 'Vocabulary' }]} />
+      <h1>Vocabulary</h1>
+      <a className={`level-chip lv-${levelId}`} href={href(['learn', 'vocab', 'levels'])}>
+        <span aria-hidden="true">{LEVEL_ICON[levelId]}</span> Your level: <b>{lv.title}</b> <span className="muted">· change</span>
+      </a>
+      <div className="vh-choices">
+        <button className="vh-card learn" onClick={learn}>
+          <span className="vh-icon" aria-hidden="true">
+            📖
+          </span>
+          <b>{running ? 'Continue learning' : 'Learn'}</b>
+          <span>{next ? `${next.mission.senses.length} new ${lv.title} words · Mission ${next.mission.n}` : 'Every open mission is done. Pick a new level.'}</span>
+          <span className="vh-how">Compare close words, hear them, use them</span>
+        </button>
+        <button className="vh-card play" onClick={play} disabled={learned.length < 4 && !p.flows[RECALL_REF]}>
+          <span className="vh-icon" aria-hidden="true">
+            🎮
+          </span>
+          <b>{p.flows[RECALL_REF] ? 'Continue playing' : 'Play'}</b>
+          <span>
+            {learned.length < 4
+              ? 'Learn a few words first. Then play with them here.'
+              : `Recall the ${learned.length} words you've learned${due ? ` · ${due} due today` : ''}`}
+          </span>
+          <span className="vh-how">Smart repeat: missed words come back sooner</span>
+        </button>
+      </div>
+      {!p.levels.current && (
+        <a className="pill" href={href(['learn', 'vocab', 'placement'])}>
+          🧭 Not sure of your level? Take the 5-minute level test
+        </a>
+      )}
+    </>
+  );
+}
+
+function learnedWords(p: ReturnType<typeof useLearner.getState>['profile'], ix: WordIndex): Word[] {
+  return Object.entries(p.words)
+    .filter(([s, r]) => ix.bySense.has(s) && ['familiar', 'practiced', 'verified', 'retained', 'mastered'].includes(r.state))
+    .map(([s]) => ix.bySense.get(s)!);
+}
+
+/** Play: recall the words you've learned, in the full-screen player. Answers move each word's next review (spaced repetition). */
+function Recall({ ix, route }: { ix: WordIndex; route: Route }) {
+  const p = useLearner((s) => s.profile);
+  const putFlow = useLearner((s) => s.putFlow);
+  const endFlow = useLearner((s) => s.endFlow);
+  const answerWord = useLearner((s) => s.answerWord);
+  const reward = useLearner((s) => s.reward);
+  const [done, setDone] = useState<Flow | null>(null);
+  const flow = p.flows[RECALL_REF];
+  if (done) {
+    const sc = score(done);
+    return (
+      <Finish
+        flow={done}
+        title={sc.right === sc.total ? 'Perfect recall!' : 'Nice work!'}
+        note={`${sc.right} of ${sc.total} right first time. Words you missed come back sooner; words you knew wait longer.`}
+        primary={{ label: 'Vocabulary', go: () => (setDone(null), go(['learn', 'vocab'])) }}
+      />
+    );
+  }
+  if (!flow) {
+    go(['learn', 'vocab']);
+    return null;
+  }
+  const finish = (f: Flow) => {
+    endFlow(RECALL_REF);
+    setDone(f);
+  };
+  if (isDone(flow)) return <Finish flow={flow} primary={{ label: 'Continue', go: () => finish(flow) }} />;
+  return (
+    <FlowPlayer
+      flow={flow}
+      ix={ix}
+      onChange={putFlow}
+      onAnswer={(q, ok, firstTry, eventId) => {
+        if (firstTry && q.sense) answerWord(q.sense, q.kind as QuestionKind, ok, eventId);
+        if (ok && firstTry) reward(`${q.id}:right`, { coins: 2 });
+      }}
       openWord={(s) => (location.hash = withWord(route, s))}
       onExit={() => go(['learn', 'vocab'])}
       onFinish={finish}

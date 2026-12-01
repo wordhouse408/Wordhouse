@@ -679,3 +679,16 @@ h1, h2, .tw-word, .lvl-text b { letter-spacing: -0.02em; }
 .tw-pos { font-style: normal; }
 .save-star { margin-left: auto; background: none; border: 0; font-size: 1.8rem; color: var(--sun); cursor: pointer; min-width: 44px; min-height: 44px; }
 .tw-head { width: 100%; }
+/* Vocabulary home: Learn and Play */
+.level-chip { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 99px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); text-decoration: none; margin: 4px 0 14px; }
+.level-chip b { color: var(--lv); }
+.vh-choices { display: grid; gap: 14px; }
+.vh-card { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; padding: 22px; border-radius: 24px; border: 0; color: #fff; font: inherit; cursor: pointer; min-height: 170px; }
+.vh-card.learn { background: linear-gradient(135deg, #6a4cf6, #9b6bff); box-shadow: 0 10px 24px rgba(106, 76, 246, 0.28); }
+.vh-card.play { background: linear-gradient(135deg, #ff7a45, #ffb020); box-shadow: 0 10px 24px rgba(255, 122, 69, 0.28); }
+.vh-card:disabled { background: var(--line); color: var(--muted); box-shadow: none; cursor: default; }
+.vh-card b { font-size: 1.6rem; }
+.vh-card > span { opacity: 0.95; }
+.vh-icon { font-size: 2.2rem; margin-bottom: 4px; }
+.vh-how { font-size: 0.85rem; font-weight: 700; background: rgba(255, 255, 255, 0.2); padding: 3px 10px; border-radius: 99px; margin-top: 6px; }
+.vh-card:disabled .vh-how { background: var(--surface); }
