@@ -321,7 +321,7 @@ nav.tabs{min-height:0}nav.tabs .back[hidden]{display:none}
 </div>
 <div class="toast" id="toast" hidden></div>
 
-<script src="words-pool-basic.js?v=35"></script><script src="words-pool-intermediate.js?v=35"></script><script src="words-pool-advanced.js?v=35"></script><script src="words-pool-pro.js?v=35"></script><script src="words-pool-master.js?v=35"></script><script src="words-levels.js?v=35"></script><script src="origins.js?v=35"></script><script src="word-origins.js?v=35"></script><script src="word-details.js?v=35"></script><script src="words-intermediate.js?v=35"></script><script src="words-advanced.js?v=35"></script><script src="nuance.js?v=35"></script><script src="topics-grammar.js?v=35"></script><script src="topics-grammar-2.js?v=35"></script><script src="topics-grammar-3.js?v=35"></script><script src="topics-more.js?v=35"></script><script src="topics-accents.js?v=35"></script><script src="topics-accents-us.js?v=35"></script><script src="topics-better.js?v=35"></script><script src="lessons-grammar-1.js?v=35"></script><script src="lessons-grammar-2.js?v=35"></script><script src="lessons-grammar-3.js?v=35"></script><script src="lessons-more.js?v=35"></script>
+<script src="words-pool-basic.js?v=36"></script><script src="words-pool-intermediate.js?v=36"></script><script src="words-pool-advanced.js?v=36"></script><script src="words-pool-pro.js?v=36"></script><script src="words-pool-master.js?v=36"></script><script src="words-levels.js?v=36"></script><script src="origins.js?v=36"></script><script src="word-origins.js?v=36"></script><script src="word-details.js?v=36"></script><script src="words-intermediate.js?v=36"></script><script src="words-advanced.js?v=36"></script><script src="nuance.js?v=36"></script><script src="topics-grammar.js?v=36"></script><script src="topics-grammar-2.js?v=36"></script><script src="topics-grammar-3.js?v=36"></script><script src="topics-more.js?v=36"></script><script src="topics-accents.js?v=36"></script><script src="topics-accents-us.js?v=36"></script><script src="topics-better.js?v=36"></script><script src="lessons-grammar-1.js?v=36"></script><script src="lessons-grammar-2.js?v=36"></script><script src="lessons-grammar-3.js?v=36"></script><script src="lessons-more.js?v=36"></script>
 <script>
 // ---------- content ----------
 const VOCAB = [
@@ -884,7 +884,7 @@ let vs=null; // vocabulary screen state
 const curList=()=>vs.list||stageOf(vs.l,vs.si);
 // Next n words you haven't met yet at level l (hand-written ones first, then the big pool)
 const newWords=(l,n)=>{ const out=[]; for(let k=Math.max(0,LEVELS.indexOf(l));k<LEVELS.length&&out.length<n;k++) out.push(...levelWords(LEVELS[k]).filter(W=>!state.ws[W.w]&&!state.vl[W.w]).slice(0,n-out.length)); return out; };
-(function(){ const go=()=>{ if(window.WORD_EXTRA) return; const sc=document.createElement("script"); sc.src="word-extra.js?v=35"; sc.onload=()=>{ try{ if(vs&&vs.screen==="card"&&vs.tab!=="real") render(); }catch(e){} }; document.body.appendChild(sc); };
+(function(){ const go=()=>{ if(window.WORD_EXTRA) return; const sc=document.createElement("script"); sc.src="word-extra.js?v=36"; sc.onload=()=>{ try{ if(vs&&vs.screen==="card"&&vs.tab!=="real") render(); }catch(e){} }; document.body.appendChild(sc); };
   if(document.readyState==="complete") setTimeout(go,300); else window.addEventListener("load",()=>setTimeout(go,300)); })();
 function openVocab(){ vs={screen: state.vlevel?"hub":"setup"}; quiz=null; render(); window.scrollTo(0,0); }
 
@@ -1008,7 +1008,7 @@ function renderVocab(){
   }
   if(vs.screen==="card"){
     const words=curList(); const W=words[vs.i];
-    if(!W){ v.innerHTML=`<div class="quiz result"><h2>${vs.list?`${words.length} new words done!`:`Stage ${vs.si+1} done!`}</h2><p class="sub">You went through all ${words.length} words. Now test yourself in the game.</p>
+    if(!W){ try{ window.courseHook&&courseHook("words") }catch(e){} v.innerHTML=`<div class="quiz result"><h2>${vs.list?`${words.length} new words done!`:`Stage ${vs.si+1} done!`}</h2><p class="sub">You went through all ${words.length} words. Now test yourself in the game.</p>
       <div class="qfoot" style="justify-content:center"><button class="btn ghost" id="hub">All stages</button><button class="btn" id="play">Play this stage</button></div></div>`;
       $("hub").onclick=()=>{vs={screen:"hub"};render()}; $("play").onclick=()=>startGame(vs.l,vs.si,null,vs.list); return; }
     const acc=pref(); const ex=W[acc]; const lang=acc==="uk"?"en-GB":"en-US"; const accName=acc==="uk"?"British":"American";
@@ -1171,7 +1171,7 @@ function startGame(l,si,from,list){
 }
 const gameLen=()=>Math.min(vs.targets.length,PLAY_N+vs.miss);
 function endGame(){
-  vs.over=true; const key=vs.si<0?"mix_"+vs.l:vs.l+vs.si; const best=state.vbest[key]||0; vs.newBest=vs.score>best; if(vs.newBest) state.vbest[key]=vs.score;
+  vs.over=true; try{ window.courseHook&&courseHook(vs.si<0&&!vs.list?"wmix":"wgame",undefined,vs.score/Math.max(1,vs.n)) }catch(e){} const key=vs.si<0?"mix_"+vs.l:vs.l+vs.si; const best=state.vbest[key]||0; vs.newBest=vs.score>best; if(vs.newBest) state.vbest[key]=vs.score;
   state.coins+=vs.coins; state.xp+=vs.score*5; state.games=(state.games||0)+1; state.types.vocab=(state.types.vocab||0)+1; save(); if(vs.n) practiced(); checkMilestones(); renderGame();
 }
 function renderGame(){
@@ -1214,7 +1214,7 @@ function renderGame(){
 }
 
 // ---------- navigation: a Back button on every screen + the phone's back gesture ----------
-const atHome=()=>tab==="learn"&&!vs&&!quiz&&!ts&&!menu;
+const atHome=()=>tab==="learn"&&!vs&&!quiz&&!ts&&!menu&&!window.cs;
 // Topic hub state: {sec, screen:"list"|"learn", id}
 let ts=null;
 Object.entries(SECS()).forEach(([sec,S])=>S.topics.forEach(t=>{ LESSONS["t_"+sec+"_"+t.id]={group:"topic",tag:t.title,title:t.title,desc:t.intro,icon:t.icon,topic:{sec,id:t.id},build:n=>buildTopic(sec,[t.id],n)}; }));
@@ -1288,6 +1288,7 @@ function renderTopics(){
     if($("tplay")) $("tplay").onclick=()=>startPlay(k); };
   const head=`<span class="eyebrow" style="color:var(--accent)">${esc(S.title)} · ${t.level}</span><h2>${t.icon} ${esc(t.title)}</h2>`;
   if(st>=n){ // summary
+    try{ window.courseHook&&courseHook("lesson","t_"+ts.sec+"_"+t.id) }catch(e){}
     v.innerHTML=`<div class="quiz">${head}<div class="lsum"><b>🎉 You learned ${n} thing${n>1?"s":""}:</b><ol>${t.learn.map(([h,p])=>`<li><b>${esc(h)}</b><span>${esc(p.split("\n")[0])}</span></li>`).join("")}</ol></div>
       <p class="sub">Now lock it in with a game. Score 70% or more in any game to complete this step.</p><h3 style="margin:10px 0 0">🎮 Games for this topic</h3>${window.topicGameTiles?topicGameTiles(t):""}${tail}</div>`; wire(); if(window.mountTopicGames) mountTopicGames(t,k); return; }
   const [h,p,ex]=t.learn[st];
@@ -1320,6 +1321,8 @@ function goBack(){
   stopScene(); clearInterval(gameTimer); try{ if(dict&&dict.active()) dict.stop(); }catch(e){}
   if(tab==="house"){ if(room) room=null; else tab="learn"; }
   else if(quiz) quiz=null;
+  else if(window.cs&&window.CTASK&&(ts||vs)){ ts=null; vs=null; }
+  else if(window.cs&&!vs&&!ts){ if(window.cs.screen==="day"||window.cs.screen==="test") window.cs={ci:window.cs.ci,screen:"overview"}; else window.cs=null; window.CTASK=null; }
   else if(menu&&!vs&&!ts) menu=null;
   else if(ts){ ts=(ts.screen==="learn"||ts.screen==="place"||ts.screen==="tgame")?{sec:ts.sec,screen:"list"}:null; if(ts&&!state.tplace[ts.sec]) state.tplace[ts.sec]="zero"; }
   else if(vs){ if(vs.screen==="hub"||vs.screen==="setup") vs=null; else if(vs.screen==="placement") vs={screen:"setup"}; else if(vs.from==="home") vs=null; else vs={screen:state.vlevel?"hub":"setup"}; }
@@ -1334,7 +1337,7 @@ function render(){
   $("tabLearn").setAttribute("aria-selected",tab==="learn");
   $("tabHouse").setAttribute("aria-selected",tab==="house");
   renderBar();
-  if(tab==="learn") vs?renderVocab():quiz?renderQuiz():ts?renderTopics():menu?renderMenu():renderLearn(); else renderHouse();
+  if(tab==="learn") vs?renderVocab():quiz?renderQuiz():ts?renderTopics():window.cs?renderCourse():menu?renderMenu():renderLearn(); else renderHouse();
 }
 
 // Home = one big button per skill, in learning order. Each opens its own levels and topics.
@@ -1392,6 +1395,7 @@ function renderLearn(){
   $("view").innerHTML=`
     <div class="hstrip"><span class="flame ${sp.done?"":"cold"}">🔥</span><b>${n}-day streak</b><span class="hs-sp"></span><button class="chip" id="dmix">☀️ Daily mix</button>${due?`<button class="chip" id="drev">🔁 ${due} to refresh</button>`:""}</div>
     <h2 class="hq">What do you want to learn?</h2>
+    ${window.courseBanner?courseBanner():""}
     <div class="agrid">${tiles}</div>
     <details class="hmore"><summary>Streak shields, milestones and settings</summary>
       <div class="t-safety"><span>🌙 Free rest day: ${restUsed?"used this week":"ready this week"}</span><span>🛡️ Shields: ${d.shields}/${SHIELD_MAX}</span>
@@ -1540,7 +1544,7 @@ function answer(btn){
 
 function renderResult(){
   if(quiz.play){
-    if(!quiz.counted){ quiz.counted=true; state.rounds++; state.types[quiz.kind]=(state.types[quiz.kind]||0)+1; if(quiz.kind.startsWith("t_")&&quiz.score/quiz.qs.length>=0.7){ state.tdone=state.tdone||{}; if(!state.tdone[quiz.kind]){ state.tdone[quiz.kind]=1; setTimeout(()=>toast("Step complete! The next one is open."),600);} } const key="g_"+quiz.kind; quiz.best=state.vbest[key]||0; if(quiz.score>quiz.best) state.vbest[key]=quiz.score; if(quiz.score===quiz.qs.length&&quiz.qs.length===PLAY_N) state.perfect++; save(); practiced(); checkMilestones(); }
+    if(!quiz.counted){ quiz.counted=true; try{ window.courseHook&&courseHook("quiz",quiz.kind,quiz.score/Math.max(1,quiz.qs.length)) }catch(e){} state.rounds++; state.types[quiz.kind]=(state.types[quiz.kind]||0)+1; if(quiz.kind.startsWith("t_")&&quiz.score/quiz.qs.length>=0.7){ state.tdone=state.tdone||{}; if(!state.tdone[quiz.kind]){ state.tdone[quiz.kind]=1; setTimeout(()=>toast("Step complete! The next one is open."),600);} } const key="g_"+quiz.kind; quiz.best=state.vbest[key]||0; if(quiz.score>quiz.best) state.vbest[key]=quiz.score; if(quiz.score===quiz.qs.length&&quiz.qs.length===PLAY_N) state.perfect++; save(); practiced(); checkMilestones(); }
     const kind=quiz.kind;
     $("view").innerHTML=`<div class="quiz result"><span class="eyebrow" style="color:var(--accent)">${LESSONS[kind].tag} game</span>
       <div class="big">${quiz.score} / ${quiz.qs.length}</div><p class="sub">${quiz.score>quiz.best?"New best score!":"Best score: "+Math.max(quiz.best,quiz.score)}</p>
@@ -1550,7 +1554,7 @@ function renderResult(){
     return;
   }
   const perfect=quiz.score===quiz.qs.length; const bonus=perfect?20:0;
-  if(!quiz.counted){ quiz.counted=true; state.rounds++; state.types[quiz.kind]=(state.types[quiz.kind]||0)+1; if(quiz.kind.startsWith("t_")&&quiz.score/quiz.qs.length>=0.7){ state.tdone=state.tdone||{}; if(!state.tdone[quiz.kind]){ state.tdone[quiz.kind]=1; setTimeout(()=>toast("Step complete! The next one is open."),600);} } if(perfect){state.perfect++;state.coins+=bonus;} practiced(); checkMilestones(); }
+  if(!quiz.counted){ quiz.counted=true; try{ window.courseHook&&courseHook("quiz",quiz.kind,quiz.score/Math.max(1,quiz.qs.length)) }catch(e){} state.rounds++; state.types[quiz.kind]=(state.types[quiz.kind]||0)+1; if(quiz.kind.startsWith("t_")&&quiz.score/quiz.qs.length>=0.7){ state.tdone=state.tdone||{}; if(!state.tdone[quiz.kind]){ state.tdone[quiz.kind]=1; setTimeout(()=>toast("Step complete! The next one is open."),600);} } if(perfect){state.perfect++;state.coins+=bonus;} practiced(); checkMilestones(); }
   const kind=quiz.kind;
   $("view").innerHTML=`<div class="quiz result">
     <h2>${perfect?"Perfect round!":quiz.score>=3?"Nice work!":"Keep practising!"}</h2>
@@ -1679,9 +1683,9 @@ function renderHouse(){
 setTimeout(()=>{ try{ loadYG() }catch(e){} },2500); // warm up the real-clips player in the background
 let awaitingPop=false;
 $("backBtn").onclick=()=>{ if(navPushed){ try{ awaitingPop=true; history.back(); setTimeout(()=>{ if(awaitingPop){ awaitingPop=false; navPushed=false; goBack(); } },400); return; }catch(e){} } goBack(); };
-$("tabLearn").onclick=()=>{ stopScene(); clearInterval(gameTimer); try{ if(dict&&dict.active()) dict.stop(); }catch(e){} quiz=null; vs=null; ts=null; menu=null; room=null; tab="learn"; render(); window.scrollTo(0,0); };
+$("tabLearn").onclick=()=>{ stopScene(); clearInterval(gameTimer); try{ if(dict&&dict.active()) dict.stop(); }catch(e){} quiz=null; vs=null; ts=null; menu=null; room=null; window.cs=null; window.CTASK=null; tab="learn"; render(); window.scrollTo(0,0); };
 $("tabHouse").onclick=()=>{stopScene();if(tab==="house")room=null;tab="house";render();window.scrollTo(0,0)};
 render();
 </script>
-<script src="games.js?v=35"></script><script src="topic-games.js?v=35"></script>
+<script src="games.js?v=36"></script><script src="topic-games.js?v=36"></script><script src="courses.js?v=36"></script>
 </body></html>

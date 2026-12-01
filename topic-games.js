@@ -3,7 +3,7 @@
 (function(){
 const TG_N=12, RACE_S=60;
 const sentenceQs=t=>t.qs.filter(q=>!q.p&&q.a.split(" ").length>=3&&q.a.split(" ").length<=12);
-const pass=(k,score,total)=>{ if(total&&score/total>=.7){ state.tdone=state.tdone||{}; if(!state.tdone[k]){ state.tdone[k]=1; toast("Step complete ✓"); } } };
+const pass=(k,score,total,gid)=>{ try{ window.courseHook&&courseHook("tgame",k+"_"+gid,total?score/total:0) }catch(e){} if(total&&score/total>=.7){ state.tdone=state.tdone||{}; if(!state.tdone[k]){ state.tdone[k]=1; toast("Step complete ✓"); } } };
 const reward=(kind)=>{ state.coins+=5; state.xp+=5; state.correct=(state.correct||0)+1; try{ gain(kind,true) }catch(e){} try{ window.beep&&beep(true) }catch(e){} renderBar(); };
 const miss=()=>{ try{ window.beep&&beep(false) }catch(e){} };
 
@@ -13,6 +13,7 @@ window.topicGameTiles=(t)=>{ const g=[["choose","🎯","Choose","Pick the right 
   return `<div class="tgtiles">${g.map(([id,ic,n,d])=>`<button class="tgtile" data-tg="${id}"><span>${ic}</span><b>${n}</b><em>${d}</em></button>`).join("")}</div>`; };
 window.mountTopicGames=(t,k)=>{ document.querySelectorAll("[data-tg]").forEach(b=>b.onclick=()=>{ const id=b.dataset.tg; if(id==="choose") return startPlay(k); startTopicGame(id,t,k); }); };
 
+window.startTopicGame=(id,t,k)=>startTopicGame(id,t,k);
 function startTopicGame(id,t,k){ const sec=ts.sec; let g={id,k,sec,tid:t.id,i:0,score:0,done:false};
   if(id==="rw") g.items=take(t.qs,TG_N).map(q=>{ const ok=Math.random()<.5; return {q,shown:ok?q.a:q.w[Math.floor(Math.random()*q.w.length)],ok}; });
   if(id==="build") g.items=take(sentenceQs(t),Math.min(8,sentenceQs(t).length*2)).map(q=>({q,words:shuffle(q.a.split(" ").map((w,i)=>({w,i}))),pick:[]}));
@@ -25,7 +26,7 @@ window.renderTopicGame=()=>{ const v=$("view"), g=ts.g, S=SECS()[g.sec], t=S.top
   const name={rw:"Right or wrong?",build:"Build it",race:"Speed race"}[g.id];
   const head=`<div class="ghud"><span>${t.icon} ${esc(typeof tShort==="function"?tShort(t):t.title)} · ${name}</span><span>Score <b>${g.score}</b></span>${g.id==="race"?`<span id="tgleft">${g.left}s</span>`:`<span>${Math.min(g.i+1,g.items.length)}/${g.items.length}</span>`}</div>
     <div class="pbar"><i id="tgbar" style="width:${g.id==="race"?g.left/RACE_S*100:g.i/g.items.length*100}%"></i></div>`;
-  if(g.done||(g.id!=="race"&&g.i>=g.items.length)){ const total=g.id==="race"?g.score+g.wrong:g.items.length; pass(g.k,g.score,total); state.vbest["g_"+g.k+"_"+g.id]=Math.max(state.vbest["g_"+g.k+"_"+g.id]||0,g.score); save();
+  if(g.done||(g.id!=="race"&&g.i>=g.items.length)){ const total=g.id==="race"?g.score+g.wrong:g.items.length; pass(g.k,g.score,total,g.id); state.vbest["g_"+g.k+"_"+g.id]=Math.max(state.vbest["g_"+g.k+"_"+g.id]||0,g.score); save();
     v.innerHTML=`<div class="quiz result"><span class="eyebrow" style="color:var(--accent)">${name}</span><div class="big">${g.score}${g.id==="race"?"":" / "+total}</div>
       <p class="sub">${g.id==="race"?`right answers in ${RACE_S} seconds (${g.wrong} wrong). Best: ${state.vbest["g_"+g.k+"_"+g.id]}`:g.score/total>=.7?"Great work! This step counts as done.":"Keep practising. 70% completes the step."}</p>
       <div class="qfoot" style="justify-content:center"><button class="btn ghost" id="tgback">Lesson</button><button class="btn" id="tgagain">Play again</button></div>${window.topicGameTiles(t)}</div>`;
