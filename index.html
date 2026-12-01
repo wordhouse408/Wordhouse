@@ -321,7 +321,7 @@ nav.tabs{min-height:0}nav.tabs .back[hidden]{display:none}
 </div>
 <div class="toast" id="toast" hidden></div>
 
-<script src="words-pool-basic.js?v=37"></script><script src="words-pool-intermediate.js?v=37"></script><script src="words-pool-advanced.js?v=37"></script><script src="words-pool-pro.js?v=37"></script><script src="words-pool-master.js?v=37"></script><script src="words-levels.js?v=37"></script><script src="origins.js?v=37"></script><script src="word-origins.js?v=37"></script><script src="word-details.js?v=37"></script><script src="words-intermediate.js?v=37"></script><script src="words-advanced.js?v=37"></script><script src="nuance.js?v=37"></script><script src="topics-grammar.js?v=37"></script><script src="topics-grammar-2.js?v=37"></script><script src="topics-grammar-3.js?v=37"></script><script src="topics-more.js?v=37"></script><script src="topics-accents.js?v=37"></script><script src="topics-accents-us.js?v=37"></script><script src="topics-better.js?v=37"></script><script src="lessons-grammar-1.js?v=37"></script><script src="lessons-grammar-2.js?v=37"></script><script src="lessons-grammar-3.js?v=37"></script><script src="lessons-more.js?v=37"></script>
+<script src="words-pool-intermediate.js?v=38"></script><script src="words-pool-advanced.js?v=38"></script><script src="words-pool-pro.js?v=38"></script><script src="words-pool-master.js?v=38"></script><script src="words-levels.js?v=38"></script><script src="origins.js?v=38"></script><script src="word-origins.js?v=38"></script><script src="words-core.js?v=38"></script><script src="core-origins.js?v=38"></script><script src="word-details.js?v=38"></script><script src="words-intermediate.js?v=38"></script><script src="words-advanced.js?v=38"></script><script src="nuance.js?v=38"></script><script src="topics-grammar.js?v=38"></script><script src="topics-grammar-2.js?v=38"></script><script src="topics-grammar-3.js?v=38"></script><script src="topics-more.js?v=38"></script><script src="topics-accents.js?v=38"></script><script src="topics-accents-us.js?v=38"></script><script src="topics-better.js?v=38"></script><script src="lessons-grammar-1.js?v=38"></script><script src="lessons-grammar-2.js?v=38"></script><script src="lessons-grammar-3.js?v=38"></script><script src="lessons-more.js?v=38"></script>
 <script>
 // ---------- content ----------
 const VOCAB = [
@@ -839,9 +839,9 @@ advanced:[
   {w:"sabotage",pos:"noun",mean:"damaging something on purpose to stop it working",origin:"From French saboter, to bang with wooden shoes (sabots) or to do work badly. A popular story says angry workers threw their sabots into machines, but that story is probably a legend.",from:"France, around 1900",syn:[["damage","General; can be an accident."],["undermine","Weaken slowly or secretly."]],us:["The fire was an act of sabotage.","They tried to sabotage the deal."],uk:["The fire was an act of sabotage.","They tried to sabotage the deal."]},
  ]],
 };
-const LEVELS=["basic","intermediate","advanced","pro","master"];
-const LEVEL_NAME={basic:"Basic",intermediate:"Intermediate",advanced:"Advanced",pro:"Pro",master:"Master"};
-const LEVEL_DESC={basic:"Useful words for school, work and the news. No baby words.",intermediate:"Words for clear, confident conversations and reading.",advanced:"Words that make you sound educated and precise.",pro:"Words that impress in essays, debates, interviews and exams.",master:"Rare, rich words that many native speakers don't know."};
+const LEVELS=["starter","basic","intermediate","advanced","pro","master"];
+const LEVEL_NAME={starter:"Starter",basic:"Basic",intermediate:"Intermediate",advanced:"Advanced",pro:"Pro",master:"Master"};
+const LEVEL_DESC={starter:"Level 0 (optional): the words almost everyone knows, like family, breakfast and home. Skip it if these are easy.",basic:"The next everyday words: plans, money, work, health, opinions and more.",intermediate:"Words for clear, confident conversations and reading.",advanced:"Words that make you sound educated and precise.",pro:"Words that impress in essays, debates, interviews and exams.",master:"Rare, rich words that many native speakers don't know."};
 const STAGE_N=20, STAGES_PER_LEVEL=20;
 if(state.vlevel&&!LEVELS.includes(state.vlevel)) state.vlevel=state.vlevel==="beginner"?"basic":"intermediate";
 // Hand-written words (with full stories) go to the level that fits how common they are (words-levels.js). Very easy ones are dropped.
@@ -849,9 +849,11 @@ const HAVE=new Set();
 (function(){ const WL=window.WORD_LEVEL||{}, M0=window.MORE_WORDS||{};
   const feat=[...WORDS.intermediate.flat(),...WORDS.advanced.flat(),...[M0.intermediate,M0.advanced].flatMap(M=>(M||[]).map(a=>({w:a[0],pos:a[1],mean:a[2],origin:a[3],from:a[4],syn:a[5],us:[a[6],a[8]],uk:[a[7],a[8]]})))];
   LEVELS.forEach(l=>WORDS[l]=[]);
-  feat.forEach(x=>{ if(HAVE.has(x.w)) return; const l=WL[x.w]||"advanced"; if(l==="drop"||!WORDS[l]) return; HAVE.add(x.w); WORDS[l].push(x); }); })();
+  // Starter and Basic: hand-checked everyday words (words-core.js), in topic order
+  ["starter","basic"].forEach(l=>{ WORDS[l]=((window.CORE_WORDS||{})[l]||[]).filter(r=>!HAVE.has(r[0])&&HAVE.add(r[0])).map(r=>({w:r[0],pos:r[1],mean:r[2],us:r[3],uk:r[3],syn:r[4],topic:r[5],cur:1})); });
+  feat.forEach(x=>{ if(HAVE.has(x.w)) return; let l=WL[x.w]||"advanced"; if(l==="basic"||l==="starter") l="intermediate"; if(l==="drop"||!WORDS[l]) return; HAVE.add(x.w); WORDS[l].push(x); }); })();
 // The big pool: thousands of words from WordNet, sorted easier first inside each level.
-const BIG={}; LEVELS.forEach(l=>{ BIG[l]=((window.BIG_WORDS||{})[l]||[]).filter(a=>!HAVE.has(a[0])&&HAVE.add(a[0])).map(a=>({w:a[0],pos:a[1],mean:a[2],syn:a[3],us:a[4],uk:a[4],big:1,origin:(window.ORIGINS||{})[a[0]]?.[0],from:(window.ORIGINS||{})[a[0]]?.[1]})); });
+const BIG={}; LEVELS.forEach(l=>{ BIG[l]=(l==="starter"||l==="basic"?[]:(window.BIG_WORDS||{})[l]||[]).filter(a=>!HAVE.has(a[0])&&HAVE.add(a[0])).map(a=>({w:a[0],pos:a[1],mean:a[2],syn:a[3],us:a[4],uk:a[4],big:1,origin:(window.ORIGINS||{})[a[0]]?.[0],from:(window.ORIGINS||{})[a[0]]?.[1]})); });
 // A level = story words mixed into the pool (one story word, then 3 pool words), cut into stages of 20.
 const LWCACHE={};
 const levelWords=l=>LWCACHE[l]||(LWCACHE[l]=(()=>{ const f=WORDS[l].slice(), b=BIG[l].slice(), out=[]; while(f.length||b.length){ if(f.length) out.push(f.shift()); out.push(...b.splice(0,3)); } return out; })());
@@ -859,9 +861,12 @@ const stageOf=(l,si)=>levelWords(l).slice(si*STAGE_N,si*STAGE_N+STAGE_N);
 const stageCount=l=>Math.ceil(levelWords(l).length/STAGE_N);
 // Placement test: 3 words per level, different from the taught words
 const PLACEMENT=[
-  ["basic","reluctant",["not wanting to do something","very excited","completely sure","very rich"],"not wanting to do something"],
-  ["basic","postpone",["move to a later time","cancel forever","arrive early","pay for"],"move to a later time"],
-  ["basic","burden",["a heavy load or worry","a small gift","a kind of bread","a fast car"],"a heavy load or worry"],
+  ["starter","hungry",["wanting food","very tall","full of water","feeling cold"],"wanting food"],
+  ["starter","yesterday",["the day before today","the day after today","every day","at night"],"the day before today"],
+  ["starter","expensive",["costing a lot of money","very cheap","very small","easy to find"],"costing a lot of money"],
+  ["basic","borrow",["take something and give it back later","give something as a present","buy something","throw something away"],"take something and give it back later"],
+  ["basic","advice",["an idea about what someone should do","a kind of fruit","a loud noise","a long trip"],"an idea about what someone should do"],
+  ["basic","avoid",["stay away from something","go toward something","pay for something","build something"],"stay away from something"],
   ["intermediate","sinister",["seeming evil or dangerous","very funny","bright and clean","quite small"],"seeming evil or dangerous"],
   ["intermediate","procure",["get, often with effort","throw away","hide carefully","talk about"],"get, often with effort"],
   ["intermediate","heed",["pay attention to advice","forget quickly","laugh at","paint over"],"pay attention to advice"],
@@ -884,7 +889,7 @@ let vs=null; // vocabulary screen state
 const curList=()=>vs.list||stageOf(vs.l,vs.si);
 // Next n words you haven't met yet at level l (hand-written ones first, then the big pool)
 const newWords=(l,n)=>{ const out=[]; for(let k=Math.max(0,LEVELS.indexOf(l));k<LEVELS.length&&out.length<n;k++) out.push(...levelWords(LEVELS[k]).filter(W=>!state.ws[W.w]&&!state.vl[W.w]).slice(0,n-out.length)); return out; };
-(function(){ const go=()=>{ if(window.WORD_EXTRA) return; const sc=document.createElement("script"); sc.src="word-extra.js?v=37"; sc.onload=()=>{ try{ if(vs&&vs.screen==="card"&&vs.tab!=="real") render(); }catch(e){} }; document.body.appendChild(sc); };
+(function(){ const go=()=>{ if(window.WORD_EXTRA) return; const sc=document.createElement("script"); sc.src="word-extra.js?v=38"; sc.onload=()=>{ try{ if(vs&&vs.screen==="card"&&vs.tab!=="real") render(); }catch(e){} }; document.body.appendChild(sc); };
   if(document.readyState==="complete") setTimeout(go,300); else window.addEventListener("load",()=>setTimeout(go,300)); })();
 function openVocab(){ vs={screen: state.vlevel?"hub":"setup"}; quiz=null; render(); window.scrollTo(0,0); }
 
@@ -1017,7 +1022,7 @@ function renderVocab(){
     const mark=s=>esc(s).split(" ").map((t,k)=>`<span data-k="${k}" class="${new RegExp("^\\W*"+W.w,"i").test(t)?"kw":""}">${t}</span>`).join(" ");
     const tabs=[["meaning","Meaning"],["origin","Origin"],["syn","Synonyms"],["ex","Examples"],["real","🎬 Real people"]]
     // Extra word data: hand-written details first, then the full-pool files
-    const WD=(window.WORD_DETAILS||{})[W.w]||{}, AO=(window.AUTO_ORIGINS||{})[W.w], WX=(window.WORD_EXTRA||{})[W.w]||{};
+    const WD=(window.WORD_DETAILS||{})[W.w]||{}, AO=(window.CORE_ORIGINS||{})[W.w]||(window.AUTO_ORIGINS||{})[W.w], WX=W.cur?{}:(window.WORD_EXTRA||{})[W.w]||{};
     const oStory=W.origin?esc(W.origin):AO?AO[0]:"", oFrom=W.origin?W.from:AO?AO[1]:"", parts=WD.parts||(AO&&AO[2])||null;
     const seenW=new Set([W.w]); const uniq=(arr)=>arr.filter(x=>{ const k=String(x[0]).toLowerCase(); if(seenW.has(k)) return false; seenW.add(k); return true; });
     const synAll=uniq([...W.syn.map(([a,d])=>[a,d,""]),...(WD.syn||[]),...(WX.s||[]).map(([a,d])=>[a,d,""])]), altAll=uniq((WX.a||[]).map(([a,d])=>[a,d,""]));
@@ -1687,5 +1692,5 @@ $("tabLearn").onclick=()=>{ stopScene(); clearInterval(gameTimer); try{ if(dict&
 $("tabHouse").onclick=()=>{stopScene();if(tab==="house")room=null;tab="house";render();window.scrollTo(0,0)};
 render();
 </script>
-<script src="games.js?v=37"></script><script src="topic-games.js?v=37"></script><script src="courses.js?v=37"></script>
+<script src="games.js?v=38"></script><script src="topic-games.js?v=38"></script><script src="courses.js?v=38"></script>
 </body></html>

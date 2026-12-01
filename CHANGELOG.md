@@ -4,6 +4,7 @@ Every change is saved as its own version (a "commit"). Nothing is ever overwritt
 
 | Version | Date | What changed |
 |---|---|---|
+| 38 | 2026-12-01 | New optional Level 0 "Starter" (326 words everyone knows, like family and breakfast). Basic rebuilt with 253 hand-checked everyday words. Every Starter and Basic word has a hand-written origin. |
 | 37 | 2026-12-01 | 📅 Course button in the bottom bar (Home · Course · Games · My estate). Course tabs show Basic, Intermediate, Advanced, Pro, Master, and each course opens with "By the end you can…". |
 | 36 | 2026-12-01 | 100-day courses: English Basics, Everyday, Confident, Pro and Master English. Each day has must-do lessons and games plus optional extras; review day and week check-up every week, checkpoint every 10 days, mid test on Day 50, final test on Day 100. Days lock until the one before is done, with a test to skip ahead. Banner on Home to continue. |
 | 35 | 2026-12-01 | Accents: full American connected-speech course in 6 units and 18 lessons (Sounds; Dropped sounds: T/D, -ing → -in', silent H; T sounds: flap, stopped T; Joining: linking, joined sounds, gonna/wanna; Stress & melody; Real talk: cheat sheet, work phrases, US vs UK, 30-day plan with a 20-minute daily routine). Each lesson: rule, many examples, mouth position, memory trick, exceptions, daily and work sentences, practice checklist, games. |

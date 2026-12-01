@@ -2,7 +2,7 @@
 // Weekly rhythm: 5 learning days, a review-games day, a check-up test. Checkpoints every 10 days, mid test on Day 50, final on Day 100.
 (function(){
 const COURSES=[
- {id:"basics",title:"English Basics",lv:"basic",icon:"🌱",desc:"Everyday grammar, your first 500 words and clear sounds."},
+ {id:"basics",title:"English Basics",lv:"basic",icon:"🌱",desc:"Everyday grammar, everyday words and clear sounds."},
  {id:"everyday",title:"Everyday English",lv:"intermediate",icon:"☕",desc:"Talk about your life, work and plans with ease."},
  {id:"confident",title:"Confident English",lv:"advanced",icon:"💪",desc:"Longer sentences, richer words, natural rhythm."},
  {id:"pro",title:"Pro English",lv:"pro",icon:"🚀",desc:"Expert grammar and precise words for work and study."},
@@ -65,11 +65,12 @@ function plan(ci){ if(PLANS[ci]) return PLANS[ci]; const C=COURSES[ci], words=le
 
 const dayDone=(cid,d,ci)=>{ const P=plan(ci)[d], R=rec(cid); if(R.skip>=d) return true; const dn=R.done[d]||{}; return P.must.every((_,i)=>dn[i]); };
 const curDay=(cid,ci)=>{ for(let d=1;d<=DAYS;d++) if(!dayDone(cid,d,ci)) return d; return DAYS+1; };
-const courseOpen=ci=>ci<=Math.max(0,LEVELS.indexOf(state.vlevel))||(ci>0&&curDay(COURSES[ci-1].id,ci-1)>DAYS);
+const lvCi=()=>Math.max(0,COURSES.findIndex(C=>C.lv===state.vlevel));
+const courseOpen=ci=>ci<=lvCi()||(ci>0&&curDay(COURSES[ci-1].id,ci-1)>DAYS);
 window.COURSES=COURSES;
 
 // Home banner
-window.courseBanner=()=>{ const ci=Math.max(0,LEVELS.indexOf(state.vlevel)), C=COURSES[ci], d=Math.min(DAYS,curDay(C.id,ci)), done=curDay(C.id,ci)>DAYS;
+window.courseBanner=()=>{ const ci=lvCi(), C=COURSES[ci], d=Math.min(DAYS,curDay(C.id,ci)), done=curDay(C.id,ci)>DAYS;
   return `<button class="cbanner" data-course="${ci}"><span class="cb-ico">${C.icon}</span><span class="cb-t"><b>${C.title} · 100-day course</b><span>${done?"Course complete! 🏆":`Day ${d} of ${DAYS} · ${KIND[plan(ci)[d].k][1]}`}</span><i class="cb-bar"><i style="width:${(Math.min(DAYS,curDay(C.id,ci)-1))/DAYS*100}%"></i></i></span><span class="cb-go">${done?"View":"Continue ▶"}</span></button>`; };
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-course]"); if(!b) return; openCourse(+b.dataset.course, b.classList.contains("cbanner")); });
 window.openCourse=(ci,toDay)=>{ quiz=null; vs=null; ts=null; menu=null; const C=COURSES[ci]; window.CTASK=null;
@@ -117,7 +118,7 @@ window.renderCourse=()=>{ const v=$("view"), c=window.cs, C=COURSES[c.ci], R=rec
         <h2>${fin?"🏆 Course complete!":ok?(c.t.skipTo?`Day ${c.t.skipTo} is open! 🔓`:"Passed ✓"):"Not yet"}</h2>
         <p class="sub">${fin?`You finished all 100 days of ${C.title}. ${COURSES[c.ci+1]?COURSES[c.ci+1].title+" is now open.":"You are a Wordhouse master!"}`:ok?"Great work.":`You need ${Math.ceil(c.qs.length*.7)} right. Look back at the lessons and try again.`}</p>
         <div class="qfoot" style="justify-content:center"><button class="btn ghost" id="cagain">Try again</button><button class="btn" id="cback">Back to the course</button></div></div>`;
-      if(fin&&COURSES[c.ci+1]&&LEVELS.indexOf(state.vlevel)<c.ci+1){ state.vlevel=COURSES[c.ci+1].lv; save(); }
+      if(fin&&COURSES[c.ci+1]&&LEVELS.indexOf(state.vlevel)<LEVELS.indexOf(COURSES[c.ci+1].lv)){ state.vlevel=COURSES[c.ci+1].lv; save(); }
       $("cagain").onclick=()=>c.t.skipTo?startSkip(c.ci,c.t.skipTo):startTest(c.ci,c.d,c.i,c.t);
       $("cback").onclick=()=>{ window.CTASK=null; window.cs={ci:c.ci,screen:c.t.skipTo&&ok?"day":(ok?"day":"day"),d:c.t.skipTo&&ok?c.t.skipTo:c.d}; render(); };
       return; }
@@ -180,7 +181,7 @@ const css=document.createElement("style"); css.textContent=`
 
 // Bottom bar: Home · Course · Games · My estate
 (function(){ const nav=$("tabLearn"); if(!nav||$("tabCourse")) return; const b=document.createElement("button"); b.id="tabCourse"; b.setAttribute("role","tab"); b.setAttribute("aria-selected","false"); b.innerHTML=`<span class="bi" aria-hidden="true">📅</span>Course`; nav.after(b);
-  b.onclick=()=>{ $("tabLearn").onclick(); openCourse(Math.max(0,LEVELS.indexOf(state.vlevel))); };
+  b.onclick=()=>{ $("tabLearn").onclick(); openCourse(lvCi()); };
   const _r=render; render=function(){ _r(); const on=tab==="learn"&&!!window.cs; b.setAttribute("aria-selected",on); if(on) $("tabLearn").setAttribute("aria-selected",false); };
 })();
 })();
