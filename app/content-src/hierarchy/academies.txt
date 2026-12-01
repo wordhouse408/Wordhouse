@@ -1,0 +1,106 @@
+# Master Academy Hierarchy (Shaik, 1 Dec 2026), with the agreed cleanups: one home per skill, cross-links elsewhere.
+# A line: "@ id|n|Title|icon|#color|tier|line"; subject: "n|Title|icon|has(comma)|topics(comma)|note"; deeper: "> SubjectTitle|Topic|icon|subtopics(comma)"; link: "~ n|Title|academyId/subjectN|why"
+@ vocabulary|01|Vocabulary|book-open|#568AC4|foundation|Know, recall and use precise words.
+1.1|Words|library-big|vocab|Core, Themes, Meanings, Senses, Levels, Frequency, Descriptions, Emotions, Personality, Relationships, Actions, Professional, Academic, Expressive, Specialized|
+1.2|Contrast|scale|compare|Synonyms, Antonyms, Nuances, Intensity, Confusables, Connotations, Alternatives, Progression, Context, Precision|Example: Nuances → Attention to detail → careful, thorough, meticulous, rigorous, diligent, fastidious.
+1.3|Expressions|message-square-quote|phrasal,idioms,collocations|Idioms, Phrasal verbs, Collocations, Proverbs, Sayings, Slang, Colloquialisms, Everyday expressions, Professional expressions, Discourse markers, Transitions|
+1.4|Formation|git-branch|spelling|Roots, Prefixes, Suffixes, Families, Compounds, Inflections, Derivations, Etymology|
+1.5|Style|feather|better|Formality, Register, Precision, Elegance, Conciseness, Politeness, Diplomacy, Descriptions, Paraphrasing, Regional usage|
+1.6|Figuratives|sparkles||Metaphors, Similes, Analogies, Symbolism, Personification, Hyperbole, Euphemisms, Allusions|
+1.7|Recall|brain||Recognition, Retrieval, Association, Memory, Application, Active vocabulary, Passive vocabulary, Contextual recall, Spontaneous usage|Your daily word review lives here.
+@ grammar|02|Grammar|spell-check|#659D91|foundation|Construct accurate, natural language.
+2.1|Foundations|blocks||Nouns, Pronouns, Verbs, Adjectives, Adverbs, Prepositions, Conjunctions, Interjections, Articles, Determiners, Quantifiers, Agreement, Singular, Plural, Possessives|
+2.2|Tenses|clock|grammar|Present, Past, Future, Simple, Continuous, Perfect, Perfect continuous, Regular verbs, Irregular verbs, Auxiliaries|
+2.3|Structure|puzzle|sentences|Subjects, Verbs, Objects, Complements, Phrases, Clauses, Sentences, Word order, Questions, Negatives, Simple, Compound, Complex, Compound-complex, Declarative, Interrogative, Imperative, Exclamatory|
+2.4|Patterns|git-merge||Modals, Conditionals, Passives, Reported speech, Relative clauses, Infinitives, Gerunds, Participles, Comparatives, Superlatives, Wishes, Hypotheticals|
+2.5|Advanced|graduation-cap||Inversion, Subjunctives, Ellipsis, Clefts, Parallelism, Substitution, Emphasis, Advanced clauses, Complex modifications|
+2.6|Accuracy|check-check|mistakes|Errors, Corrections, Spelling, Punctuation, Capitalization, Transformations, Cohesion, Coherence, Clarity, Conciseness, Naturalness, Editing, Proofreading|
+~ 2.7|Writing|influence/8.6|Emails, reports and essays are taught in Influence → Professional.
+@ comprehension|03|Comprehension|headphones|#628FAE|foundation|Understand information, meaning and intentions.
+3.1|Listening|ear|listening|Sounds, Words, Sentences, Conversations, Lectures, Presentations, Interviews, Accents, Speed, Connected speech, Instructions, Announcements|
+3.2|Reading|book-open-text|reading|Recognition, Scanning, Skimming, Fluency, Details, Articles, Literature, Reports, Analysis, Interpretation|Reading and listening practice use real-world themes: science, history, culture, psychology, technology, business, current affairs.
+3.3|Interpretation|search||Context, Implications, Intentions, Inference, Ambiguity, Sarcasm, Irony, Humor, Tone, Emotion, Assumptions|
+3.4|Processing|list-filter||Main ideas, Details, Sequencing, Notes, Summaries, Synthesis, Relevance, Information organization|
+3.5|Evaluation|shield-check||Facts, Opinions, Bias, Credibility, Evidence, Arguments, Reliability, Inconsistencies, Misinformation|
+3.6|Retention|database||Information retention, Listening memory, Reading recall, Association, Understanding|
+@ clarity|04|Clarity|lightbulb|#A383C8|foundation|Generate, organize and express intelligent ideas.
+4.1|Cognition|lightbulb|thinking|Association, Translation, Visualization, Internal dialogue, Thinking in English, Concept formation, Automatic expression|
+4.2|Organization|network||Sequencing, Grouping, Prioritization, Mapping, Structure, Categorization, Main ideas, Supporting ideas, Summarization|
+4.3|Reasoning|workflow||Deduction, Induction, Abduction, Causality, Logic, Patterns, Relationships, Systems, First principles|
+4.4|Analysis|scan-search|critical|Evidence, Assumptions, Biases, Fallacies, Perspectives, Comparisons, Evaluation, Interpretation, Critical thinking|
+4.5|Creativity|palette||Imagination, Brainstorming, Reframing, Innovation, Connections, Divergent thinking, Lateral thinking, Creative problem-solving|
+4.6|Decisions|signpost||Options, Risks, Trade-offs, Consequences, Judgment, Strategy, Uncertainty, Probability, Opportunity cost, Second-order thinking|
+4.7|Frameworks|boxes||PREP, STAR, Inversion, First principles, Systems thinking, Pyramid Principle, Five Whys, What–Why–How, Problem–Cause–Solution, Past–Present–Future, Claim–Evidence–Reasoning, What–So What–Now What, Compare and contrast|
+4.8|Metacognition|brain-circuit||Awareness, Reflection, Self-correction, Curiosity, Learning, Intellectual humility, Knowledge gaps, Belief revision|
+~ 4.9|Spontaneity|connection/7.2|Thinking fast and impromptu answers are taught in Connection → Fluency.
+@ voice|05|Voice|mic|#B27DB5|foundation|Develop clear, expressive and engaging speech.
+5.1|Foundations|wind||Breathing, Airflow, Relaxation, Vocal care, Tongue, Lips, Jaw, Breath coordination|Simple tips for a comfortable voice, not medical advice.
+5.2|Pronunciation|audio-lines|pron|Vowels, Consonants, Diphthongs, Phonetics, IPA, Articulation, Enunciation, Minimal pairs, Sound combinations, Voicing, Difficult sounds|
+5.3|Rhythm|activity||Syllables, Stress, Timing, Emphasis, Intonation, Word stress, Sentence stress, Contrastive stress, Strong syllables, Weak syllables, Thought groups|
+5.4|Connections|link||Linking, Elision, Assimilation, Reductions, Schwa, Contractions, Weak forms, Connected speech|
+5.5|Accents|globe|accent-us,accent-uk|American, British, Australian, Regional, International, Accent comparisons|Accent change is optional; being easy to understand comes first.
+5.6|Modulation|sliders-horizontal|voice|Pitch, Pace, Volume, Tonality, Pauses, Variety|
+5.7|Quality|waves||Resonance, Projection, Clarity, Range, Endurance, Fullness, Vocal comfort, Vocal tension|
+5.8|Expression|drama||Warmth, Authority, Enthusiasm, Suspense, Curiosity, Reassurance, Empathy, Confidence, Excitement, Concern, Emotional range, Character voices|
+5.9|Habits|repeat||Fillers, Rushing, Mumbling, Monotony, Repetition, Excessive hesitation, Unnecessary tension, Distracting speech patterns|
+5.10|Practice|mic-vocal||Shadowing, Imitation, Recording, Feedback, Playback, Comparison, Repetition, Microphone technique, Self-assessment|
+> Modulation|Pitch|audio-lines|High, Low, Range, Variation, Movement, Emphasis, Contrast
+> Modulation|Pace|gauge|Slow, Moderate, Fast, Acceleration, Deceleration, Rhythm, Adaptation
+> Modulation|Volume|volume-2|Softness, Loudness, Projection, Contrast, Emphasis, Control
+> Modulation|Tonality|mic|Friendly, Assertive, Authoritative, Curious, Serious, Reassuring, Enthusiastic, Concerned, Playful, Persuasive
+> Modulation|Pauses|circle-pause|Thinking, Dramatic, Emphasis, Reflective, Transitional, Suspense, Silence
+> Modulation|Variety|activity|Vocal contrast, Dynamic delivery, Emotional transitions, Audience adaptation, Expressive versatility
+> Accents|American|globe|Flap T, American R, Schwa, Reductions, Vowel patterns, Consonant patterns, Stress, Rhythm, Linking, Elision, Intonation
+> Accents|British|globe|Vowel patterns, Consonant patterns, Rhotic accents, Non-rhotic accents, Linking R, Glottal T, Stress, Rhythm, Intonation, Regional variations
+@ body|06|Body|person-standing|#C18F68|foundation|Communicate through physical expression and presence.
+6.1|Posture|person-standing|body|Standing, Sitting, Alignment, Balance, Relaxation, Stance, Composure|
+6.2|Face|smile||Expressions, Smiling, Emotions, Congruence, Warmth, Enthusiasm, Concern, Surprise|
+6.3|Gaze|eye||Contact, Scanning, Direction, Attention, Camera gaze, Cultural differences|
+6.4|Gestures|hand||Hands, Arms, Head, Emphasis, Illustration, Description, Counting, Contrasting, Resting positions|
+6.5|Movement|footprints||Walking, Positioning, Transitions, Stillness, Entrances, Exits, Purposeful movement|
+6.6|Space|scan||Distance, Boundaries, Orientation, Proximity, Spatial awareness|
+6.7|Signals|users||Mirroring, Listening, Engagement, Discomfort, Context, Social cues, Group dynamics, Congruence|Body signals depend on context. They are not mind-reading or lie detection.
+6.8|Appearance|shirt||Context, Professionalism, Attire, Grooming|Short and neutral: dressing for the situation, not judging looks.
+6.9|Presence|camera||Camera, Stage, Meetings, Interviews, Composure, Confidence, Physical expression|
+@ connection|07|Connection|messages-square|#629E8C|combine|Converse, connect and communicate memorably.
+7.1|Conversation|message-circle|conversation|Greetings, Introductions, Small talk, Questions, Follow-ups, Transitions, Turn-taking, Topics, Endings, Conversation repair|
+7.2|Fluency|zap|impromptu|Spontaneity, Retrieval, Responses, Flow, Recovery, Natural expression, Impromptu speaking, Thinking under pressure, Automatic language production|
+7.3|Emotions|heart|emotional|Awareness, Empathy, Compassion, Regulation, Resilience, Confidence, Anxiety, Impulse control, Emotional expression, Emotional boundaries, Feedback, Rejection|
+7.4|Social|users|social|Rapport, Etiquette, Culture, Trust, Networking, Dynamics, Social cues, Perspective-taking, Social calibration, Inclusion, Group communication, Reading the room|
+7.5|Charisma|sparkles|charisma|Warmth, Authenticity, Curiosity, Confidence, Attentiveness, Memorability, Expressiveness, First impressions, Personal connection|
+7.6|Storytelling|book-open|storytelling|Hooks, Structure, Characters, Conflict, Emotion, Pacing, Climax, Dialogue, Endings, Imagery, Sensory details, Anecdotes, Personal stories, Business stories, Data storytelling, Spontaneous stories, Audience adaptation|
+7.7|Humor|laugh|humor|Observation, Wordplay, Timing, Irony, Satire, Callbacks, Wit, Puns, Playfulness, Setup, Punchlines, Exaggeration, Rule of three, Repartee, Appropriate humor|
+7.8|Improvisation|drama||Association, Adaptation, Creativity, Recovery, Yes-and exercises, Unexpected responses, Quick thinking, Spontaneous storytelling|
+7.9|Relationships|handshake||Boundaries, Assertiveness, Feedback, Apologies, Appreciation, Diplomacy, Requests, Politeness, Active listening, Clarification, Relationship maintenance|
+7.10|Conflict|shield||Disagreement, De-escalation, Criticism, Rejection, Resolution, Difficult conversations, Sensitive topics, Interruptions, Misunderstandings, Composure|
+> Storytelling|Hooks|anchor|Questions, Mystery, Surprise, Curiosity, Statements, Intrigue
+> Storytelling|Structure|network|Beginning, Middle, Ending, Three-act structure, Story arc, Transformation, Hero's journey
+> Storytelling|Characters|users|Personality, Motivation, Perspective, Development, Relationships
+> Storytelling|Conflict|swords|Problems, Obstacles, Stakes, Tension, Resolution
+> Storytelling|Emotion|heart|Empathy, Vulnerability, Joy, Struggle, Connection, Inspiration
+> Storytelling|Pacing|timer|Timing, Speed, Pauses, Transitions, Detail management
+> Storytelling|Climax|mountain|Suspense, Anticipation, Revelation, Turning points
+> Storytelling|Dialogue|message-square|Characters, Quotations, Perspectives, Reenactment, Natural speech
+> Storytelling|Endings|flag|Resolution, Reflection, Callbacks, Takeaways, Memorable conclusions
+@ influence|08|Influence|presentation|#B29450|combine|Persuade, present, negotiate and lead effectively.
+8.1|Persuasion|target|persuasion|Credibility, Motivation, Framing, Benefits, Evidence, Objections, Trust, Emotional connection, Audience needs, Calls to action|
+8.2|Rhetoric|scale||Ethos, Pathos, Logos, Arguments, Repetition, Contrast, Parallelism, Anaphora, Antithesis, Rhetorical questions, Counterarguments, Logical persuasion|
+8.3|Negotiation|handshake|negotiation|Interests, Positions, BATNA, ZOPA, Concessions, Agreements, Anchoring, Bargaining, Alternatives, Preparation, Reservation points, Collaborative negotiation, Conflict resolution|
+8.4|Speaking|mic-vocal|public|Preparation, Structure, Openings, Transitions, Delivery, Closings, Audience engagement, Stage fright, Questions and answers, Informative, Persuasive, Inspirational, Demonstrative, Ceremonial, Motivational|
+8.5|Presentation|presentation||Slides, Visuals, Demonstrations, Data, Audience, Rehearsal, Technical presentations, Business presentations, Product demonstrations, Virtual presentations, Performance recovery|
+8.6|Professional|briefcase-business|business,writing|Meetings, Interviews, Emails, Messages, Reports, Proposals, Summaries, Essays, Professional writing, Creative writing, Stakeholders, Business English, Sales, Networking, Technical communication, Professional etiquette|Writing lives here: emails, reports, proposals and essays.
+8.7|Leadership|users|leadership|Vision, Delegation, Coaching, Feedback, Motivation, Alignment, Mentoring, Change communication, Crisis communication, Decision communication, Team communication|
+8.8|Executive|gem|executive|Gravitas, Composure, Authority, Judgment, Credibility, Conciseness, Strategic expression, Boardroom communication, Executive summaries, Personal branding|
+8.9|Media|video||Interviews, Panels, Podcasts, Webinars, Hosting, Moderation, Camera performance, Public appearances, Audience questions|
+8.10|Ethics|shield-check||Honesty, Autonomy, Transparency, Responsibility, Integrity, Informed choice, Manipulation awareness, Ethical influence, Respectful persuasion|
+> Persuasion|Framing|target|Positive, Negative, Comparative, Emotional, Benefit-oriented
+@ showmanship|09|Showmanship|crown|#C19A41|perform|Integrate all skills into memorable performances.
+9.1|Identity|fingerprint||Authenticity, Style, Personality, Signature, Branding, Strengths, Originality, Communication identity|
+9.2|Stagecraft|lamp||Entrances, Exits, Stage movement, Positioning, Transitions, Microphones|
+9.3|Attention|eye||Hooks, Curiosity, Novelty, Surprise, Contrast, Engagement, Variation, Attention management|
+9.4|Emotion|heart||Tension, Anticipation, Release, Inspiration, Emotional journeys, Emotional transitions|Builds on Connection → Emotions; here you use emotion on stage.
+9.5|Theatrics|drama|show|Expression, Character, Drama, Timing, Rhythm, Physical expression, Dramatic delivery, Vocal and physical integration|
+9.6|Audience|users||Participation, Adaptation, Feedback, Interaction, Recovery, Engagement, Audience awareness, Unexpected situations|
+9.7|Integration|layers||Voice, Movement, Storytelling, Humor, Persuasion, Emotional intelligence, Social intelligence, Improvisation, Leadership, Presence|Brings skills from every academy together.
+9.8|Performance|trophy||Speeches, Pitches, Hosting, Demonstrations, Live shows, Interviews, Keynotes, Presentations, Storytelling performances, Inspirational performances, Educational performances, Digital performances|
+9.9|Refinement|chart-line||Recording, Evaluation, Rehearsal, Coaching, Improvement, Audience feedback, Self-assessment, Performance analysis, Continuous development|
