@@ -1,0 +1,944 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
+<title>Wordhouse</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* Layout: sticky status bar (level, XP, coins) over two tabs, Learn and My House; house is an illustrated room with a shop list below */
+:root{
+  --bg:#eef4f6; --surface:#ffffff; --surface-2:#e2ecef; --fg:#17323b; --muted:#56717a;
+  --accent:#0f7c8c; --accent-fg:#ffffff; --sun:#f4b23a; --sun-ink:#5a3a00;
+  --good:#1d8a4e; --good-bg:#dff3e7; --bad:#c2413a; --bad-bg:#fbe3e1; --line:#c9d9de;
+  --display:"Fredoka","Trebuchet MS",system-ui,sans-serif;
+  --body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1d22; --surface:#172a31; --surface-2:#1f3740; --fg:#e3f0f3; --muted:#93b0b8;
+  --accent:#3cb6c6; --accent-fg:#06262b; --sun:#f4b23a; --sun-ink:#3a2500;
+  --good:#5fd394; --good-bg:#173a29; --bad:#f08a83; --bad-bg:#3d1f1d; --line:#2c4750; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1d22; --surface:#172a31; --surface-2:#1f3740; --fg:#e3f0f3; --muted:#93b0b8;
+  --accent:#3cb6c6; --accent-fg:#06262b; --sun:#f4b23a; --sun-ink:#3a2500;
+  --good:#5fd394; --good-bg:#173a29; --bad:#f08a83; --bad-bg:#3d1f1d; --line:#2c4750; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+h1,h2,h3{font-family:var(--display);font-weight:600;text-wrap:balance;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:880px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-block:10px}
+.logo{font-family:var(--display);font-weight:700;font-size:1.45rem;color:var(--accent);display:flex;align-items:center;gap:6px}
+.stats{display:flex;align-items:center;gap:14px;margin-left:auto;flex-wrap:wrap}
+.lvl{display:flex;align-items:center;gap:8px;font-weight:800;font-size:.9rem}
+.xpbar{width:110px;height:10px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.xpbar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .5s}
+.coins{display:flex;align-items:center;gap:6px;background:var(--sun);color:var(--sun-ink);font-weight:800;padding:4px 12px 4px 6px;border-radius:99px;font-variant-numeric:tabular-nums}
+.coin{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe7a3,#e59a12);border:2px solid #b8780a}
+nav.tabs{display:flex;gap:6px;padding-block:14px 4px}
+nav.tabs button{border:0;background:transparent;padding:8px 16px;border-radius:99px;font-weight:800;color:var(--muted)}
+nav.tabs button[aria-selected="true"]{background:var(--accent);color:var(--accent-fg)}
+main{padding-block:12px 48px}
+.sec-title{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:18px 0 10px;flex-wrap:wrap}
+.sec-title p{margin:0;color:var(--muted);font-size:.92rem}
+.lessons{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.lesson{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:8px;text-align:left}
+.path{background:var(--accent);color:var(--accent-fg);border-radius:20px;padding:20px 22px;margin-top:6px;display:grid;gap:6px}
+.path h2{font-size:1.6rem;line-height:1.2}
+.path p{margin:0;opacity:.9;font-size:.95rem}
+.eyebrow{font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;font-weight:800;opacity:.85}
+.group{margin-top:22px}
+.ghead{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:baseline;margin-bottom:10px}
+.ghead .step{background:var(--sun);color:var(--sun-ink);font-weight:800;font-size:.75rem;padding:2px 10px;border-radius:99px;text-transform:uppercase;letter-spacing:.06em}
+.ghead h3{font-size:1.25rem}
+.ghead p{grid-column:1/3;margin:2px 0 0;color:var(--muted);font-size:.92rem}
+.scene-tag{display:inline-block;background:var(--surface-2);border-radius:99px;padding:2px 10px;font-size:.8rem;font-weight:800;margin-top:10px}
+.target{font-size:1.15rem;line-height:1.6}
+.target .hit{color:var(--good);font-weight:800}.target .miss{color:var(--bad);text-decoration:underline wavy}
+.heard{color:var(--muted);font-style:italic;min-height:1.5em;margin:8px 0}
+.mic{border:0;background:var(--bad);color:#fff;font-weight:800;padding:12px 20px;border-radius:99px;display:inline-flex;gap:8px;align-items:center}
+.mic.on{animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(194,65,58,.2)}}
+.scn{position:relative;border-radius:18px;background:linear-gradient(180deg,#bfe3f7 0 62%,#c79a6b 62%);padding:12px 12px 0;margin:6px 0 12px;overflow:hidden;min-height:210px;display:flex;flex-direction:column}
+.scn-place{align-self:flex-start;background:rgba(255,255,255,.85);color:#17323b;font-size:.75rem;font-weight:800;padding:2px 10px;border-radius:99px}
+.bubble{background:#fff;color:#17323b;border-radius:16px;padding:10px 14px;margin:10px 0 6px;font-weight:700;font-size:1.05rem;line-height:1.45;position:relative;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.bubble::after{content:"";position:absolute;bottom:-9px;left:22%;border:10px solid transparent;border-top-color:#fff;border-bottom:0;transition:left .3s}
+.scn[data-who="1"] .bubble::after{left:72%}
+.bubble span{border-radius:6px;padding:0 2px;transition:background .12s}
+.bubble span.kw{color:#0f7c8c;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.bubble span.on{background:#f4b23a;color:#3a2500}
+.cast{display:flex;justify-content:space-around;align-items:flex-end;margin-top:auto}
+.av{width:78px;height:auto;display:block;transition:transform .25s}
+.scn.talking[data-who="0"] .av-a,.scn.talking[data-who="1"] .av-b{transform:translateY(-6px) scale(1.06)}
+.scn.talking[data-who="0"] .av-a .mouth,.scn.talking[data-who="1"] .av-b .mouth{animation:talk .22s infinite alternate}
+@keyframes talk{to{ry:5}}
+.scn-play{position:absolute;right:10px;top:10px;border:0;background:rgba(23,50,59,.8);color:#fff;font-weight:800;font-size:.8rem;padding:4px 10px;border-radius:99px}
+details.more{border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:8px;background:var(--surface)}
+details.more summary{cursor:pointer;font-weight:800}
+details.more[open] summary{margin-bottom:8px}
+details.more p{margin:0 0 8px}
+.choice{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.pick{border:2px solid var(--line);background:var(--surface);border-radius:14px;padding:12px 14px;text-align:left;display:grid;gap:2px}
+.pick span{color:var(--muted);font-size:.85rem}
+.pick.on{border-color:var(--accent);background:var(--surface-2)}
+.pick.small{text-align:center}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:4px 12px;font-weight:700;font-size:.85rem;color:var(--muted)}
+.stage{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:8px}
+.st-info{flex:1;min-width:0;display:grid;gap:2px}
+.st-info span{color:var(--muted);font-size:.88rem}
+.st-info .st-prog{font-size:.78rem;font-weight:700;color:var(--accent)}
+.st-btns{display:flex;gap:8px}
+.btn.small{padding:7px 14px;font-size:.9rem}
+.btn.play{background:var(--sun);color:var(--sun-ink)}
+.group.dim .stage{opacity:.75}
+.word-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:12px 0 10px}
+.word{font-size:2.3rem;color:var(--accent);line-height:1.1}
+.pos{font-style:italic;color:var(--muted)}
+.icon{border:0;background:var(--surface-2);border-radius:99px;width:36px;height:36px;flex:none;display:grid;place-items:center}
+.icon.big{width:42px;height:42px;font-size:1.1rem;align-self:center}
+.ctabs{display:flex;gap:6px;flex-wrap:wrap}
+.ctabs button{flex:none;border:2px solid var(--line);background:var(--surface);border-radius:99px;padding:6px 12px;font-weight:800;font-size:.85rem;color:var(--muted)}
+.ctabs button[aria-selected="true"]{border-color:var(--accent);color:var(--accent);background:var(--surface-2)}
+.cbody{padding:14px 2px 2px;min-height:150px}
+.cbody p{margin:0 0 10px}
+.big-def{font-family:var(--display);font-size:1.35rem;line-height:1.35}
+.from{color:var(--muted);font-size:.85rem}
+.syn,.exs{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:8px}
+.syn li{display:grid;gap:2px;background:var(--surface-2);border-radius:12px;padding:10px 12px}
+.syn li span{color:var(--muted);font-size:.92rem}
+.exs li{display:flex;gap:10px;align-items:center;background:var(--surface-2);border-radius:12px;padding:10px 12px}
+.exs li span{flex:1;min-width:0}
+.exs b{color:var(--accent)}
+a.btn{display:inline-block;text-decoration:none;margin:4px 0 8px}
+.ghud{display:flex;justify-content:space-between;gap:10px;font-weight:800;font-variant-numeric:tabular-nums}
+.timer b{color:var(--bad);font-size:1.2rem}
+.streak.hot{color:var(--sun)}
+.lesson .ico{font-family:var(--display);font-weight:700;font-size:1.5rem;color:var(--accent);line-height:1}
+.lesson .tag{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;font-weight:800;color:var(--accent)}
+.lesson p{margin:0;color:var(--muted);font-size:.93rem;flex:1}
+.lesson .go{align-self:flex-start;margin-top:6px;border:0;background:var(--accent);color:var(--accent-fg);font-weight:800;padding:8px 16px;border-radius:12px}
+.lesson .done{font-size:.8rem;color:var(--muted)}
+.miles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px}
+.miles li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--surface-2);font-size:.92rem}
+.miles li .chk{width:24px;height:24px;flex:none;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:900;font-size:.8rem}
+.miles li.got .chk{background:var(--good);border-color:var(--good);color:var(--surface)}
+.miles li .rw{margin-left:auto;font-weight:800;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.miles li.got .rw{color:var(--good)}
+/* quiz */
+.quiz{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:22px;max-width:640px;margin:8px auto 0}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--muted);font-weight:800;font-size:.85rem}
+.dots{display:flex;gap:5px}.dots i{width:10px;height:10px;border-radius:50%;background:var(--surface-2)}
+.dots i.ok{background:var(--good)}.dots i.no{background:var(--bad)}.dots i.now{background:var(--accent)}
+.prompt{font-family:var(--display);font-size:1.45rem;margin:16px 0 4px;line-height:1.3}
+.prompt b{color:var(--accent)}
+.sub{color:var(--muted);margin:0 0 14px}
+.listen{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.listen button{border:2px solid var(--accent);background:transparent;color:var(--accent);font-weight:800;padding:10px 18px;border-radius:14px;display:flex;align-items:center;gap:8px}
+.opts{display:grid;gap:10px}
+.opt{border:2px solid var(--line);background:var(--surface);text-align:left;padding:12px 16px;border-radius:14px;font-weight:700}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.ok{border-color:var(--good);background:var(--good-bg)}
+.opt.no{border-color:var(--bad);background:var(--bad-bg)}
+.opt:disabled{cursor:default}
+.fb{margin-top:14px;padding:12px 14px;border-radius:12px;font-size:.95rem}
+.fb.ok{background:var(--good-bg)}.fb.no{background:var(--bad-bg)}
+.fb strong{display:block}
+.qfoot{display:flex;justify-content:space-between;gap:10px;margin-top:16px;flex-wrap:wrap}
+.btn{border:0;background:var(--accent);color:var(--accent-fg);font-weight:800;padding:10px 20px;border-radius:12px}
+.btn.ghost{background:transparent;color:var(--muted);border:2px solid var(--line)}
+.result{text-align:center}
+.result .big{font-family:var(--display);font-size:3rem;color:var(--accent);margin:6px 0}
+.earn{display:inline-flex;gap:16px;font-weight:800;margin:6px 0 16px;flex-wrap:wrap;justify-content:center}
+.earn span{background:var(--surface-2);padding:6px 14px;border-radius:99px}
+/* house */
+.rooms{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.rooms button{border:2px solid var(--line);background:var(--surface);padding:6px 14px;border-radius:99px;font-weight:800;font-size:.9rem}
+.rooms button[aria-selected="true"]{border-color:var(--accent);color:var(--accent)}
+.rooms button.locked{opacity:.55}
+.scene{position:relative;width:100%;max-width:100%;aspect-ratio:16/10;border-radius:20px;overflow:hidden;border:1px solid var(--line)}
+.scene .wall{position:absolute;inset:0 0 32% 0}
+.scene .floor{position:absolute;inset:68% 0 0 0}
+.scene .item{position:absolute;transform:translate(-50%,-100%);animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+.scene .item svg{width:100%;height:auto;display:block}
+.scene .empty{position:absolute;inset:auto 0 40% 0;text-align:center;font-weight:800;color:#33505a;opacity:.7;padding:0 16px}
+.scene .lockmsg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:rgba(15,29,34,.55);color:#fff;font-weight:800;padding:16px}
+@keyframes pop{from{transform:translate(-50%,-100%) scale(.4);opacity:0}}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:14px}
+.ware{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.ware .pic{width:72px;height:56px;display:grid;place-items:center}
+.ware .pic svg{max-width:100%;max-height:100%}
+.ware .nm{font-weight:800;font-size:.92rem}
+.ware button{width:100%;border:0;border-radius:10px;padding:6px;font-weight:800;background:var(--sun);color:var(--sun-ink);display:flex;justify-content:center;align-items:center;gap:6px}
+.ware button:disabled{background:var(--surface-2);color:var(--muted);cursor:default}
+.ware.own button{background:var(--good-bg);color:var(--good)}
+.note{font-size:.85rem;color:var(--muted);margin-top:18px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:800;z-index:20;max-width:calc(100% - 32px);text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.warn{background:var(--surface-2);border-radius:12px;padding:10px 12px;font-size:.88rem;color:var(--muted);margin-bottom:12px}
+.reset{background:none;border:0;color:var(--muted);text-decoration:underline;font-size:.85rem;padding:0}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:520px){.lessons{gap:10px}.lesson{display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:12px;row-gap:2px;padding:14px}.lesson .ico{grid-row:1/3;width:56px;text-align:center;font-size:1.3rem}.lesson p,.lesson .done{display:none}.lesson h3{grid-column:2;font-size:1.05rem}.lesson .go{grid-column:3;grid-row:1/3;margin:0;padding:8px 14px}.lesson .go .n{display:none}.xpbar{width:70px}.prompt{font-size:1.25rem}.quiz{padding:16px}}
+</style>
+
+<header class="bar"><div class="wrap">
+  <div class="logo"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M3 13 14 4l11 9v11H3z" fill="currentColor"/><rect x="11" y="16" width="6" height="8" rx="1" fill="var(--sun)"/></svg>Wordhouse</div>
+  <div class="stats">
+    <div class="lvl"><span id="lvlText">Level 1</span><div class="xpbar" title="XP to next level"><i id="xpFill" style="width:0%"></i></div></div>
+    <div class="coins" title="Coins"><span class="coin"></span><span id="coinText">0</span></div>
+  </div>
+</div></header>
+
+<div class="wrap">
+  <nav class="tabs" role="tablist">
+    <button id="tabLearn" role="tab" aria-selected="true">Learn</button>
+    <button id="tabHouse" role="tab" aria-selected="false">My house</button>
+  </nav>
+  <main id="view"></main>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+// ---------- content ----------
+const VOCAB = [
+  ["reluctant","not wanting to do something",["very excited","not wanting to do something","completely sure","very tired"]],
+  ["generous","happy to give more than is expected",["happy to give more than is expected","careful with money","quick to get angry","hard to understand"]],
+  ["ancient","very old",["very old","very large","very quiet","very new"]],
+  ["exhausted","extremely tired",["extremely tired","extremely hungry","a little bored","full of energy"]],
+  ["fragile","easily broken",["easily broken","very heavy","bright in colour","full of air"]],
+  ["curious","wanting to know or learn things",["wanting to know or learn things","afraid of new things","not caring at all","feeling sick"]],
+  ["postpone","move an event to a later time",["cancel forever","move an event to a later time","arrive early","plan carefully"]],
+  ["enormous","extremely big",["extremely big","extremely small","very loud","very fast"]],
+  ["brave","ready to face danger or pain",["ready to face danger or pain","easily scared","very clever","always late"]],
+  ["borrow","take something you will give back",["give something away","take something you will give back","buy something cheap","lose something"]],
+  ["hesitate","pause before you act or speak",["pause before you act or speak","speak very loudly","run away quickly","agree at once"]],
+  ["delighted","very pleased",["very pleased","very worried","slightly annoyed","confused"]],
+  ["frequent","happening often",["happening often","happening once","never happening","happening late"]],
+  ["nearby","not far away",["not far away","very far away","under the ground","high in the sky"]],
+  ["improve","make or become better",["make or become better","make smaller","stop completely","repeat again"]],
+  ["polite","showing good manners",["showing good manners","talking too much","feeling lonely","being rude"]],
+];
+const GRAMMAR = [
+  ["She ___ to school every day.",["go","goes","going","gone"],"goes","With he, she or it in the present simple, add -s: she goes."],
+  ["I have lived here ___ 2019.",["for","since","from","during"],"since","Use since with a starting point (2019). Use for with a length of time (for 5 years)."],
+  ["They ___ watching TV when I called.",["was","were","are","be"],"were","Past continuous: they + were + -ing."],
+  ["This is ___ best pizza in town.",["a","an","the","—"],"the","Superlatives (best, biggest) take the."],
+  ["If it rains, we ___ stay inside.",["will","would","are","did"],"will","First conditional: if + present, will + verb."],
+  ["He is ___ than his brother.",["tall","taller","tallest","more tall"],"taller","Short adjectives add -er to compare two things."],
+  ["I'm looking forward ___ you.",["to see","to seeing","seeing","see"],"to seeing","After look forward to, use the -ing form."],
+  ["There isn't ___ milk left.",["some","any","many","a"],"any","Use any in negatives and questions with uncountable nouns."],
+  ["She has ___ finished her homework.",["yet","already","still","ever"],"already","Already goes before the main verb in positive sentences. Yet goes at the end of negatives and questions."],
+  ["We ___ to Paris last summer.",["go","have gone","went","going"],"went","Last summer is a finished time, so use the past simple."],
+  ["Can you give me ___ advice?",["an","a","some","many"],"some","Advice is uncountable, so you can't say an advice."],
+  ["The book ___ by millions of people.",["has read","has been read","is reading","reads"],"has been read","Passive voice: the book receives the action, so use has been + past participle."],
+];
+// Accent listening: words where US and UK pronunciation clearly differ
+const ACCENT_WORDS = [
+  ["water","US often has a soft 'd' sound in the middle (wah-der). UK keeps a clear 't' and drops the final r (waw-tuh)."],
+  ["tomato","US says to-MAY-to. UK says to-MAH-to."],
+  ["schedule","US starts with 'sk' (SKED-jool). UK often starts with 'sh' (SHED-yool)."],
+  ["bath","US uses a short 'a' like cat. UK uses a long 'ah' like father."],
+  ["car","US pronounces the final r. UK drops it (cah)."],
+  ["dance","US: short 'a' as in can. UK: long 'ah' (dahnce)."],
+  ["garage","US stresses the end (guh-RAHZH). UK stresses the start (GA-rij)."],
+  ["vitamin","US says VY-ta-min. UK says VIT-a-min."],
+  ["better","US softens the double t (bed-er). UK keeps it crisp (bet-tuh)."],
+  ["either","Both are heard, but EE-ther is more common in the US and EYE-ther in the UK."],
+  ["can't","US rhymes with ant. UK sounds like 'cahnt'."],
+  ["leisure","US says LEE-zhur. UK says LEZH-uh."],
+];
+// Single-accent listening: [word, look-alike choices, tip]
+const US_LISTEN = [
+  ["water",["waiter","winter","wander"],"Americans often turn the t into a quick soft d: wah-der."],
+  ["butter",["better","bother","buffer"],"The double t sounds like a soft d: buh-der."],
+  ["car",["core","care","cart"],"American English says the r at the end of a word clearly."],
+  ["party",["pretty","potty","parting"],"The r is said, and the t is soft: par-dee."],
+  ["dance",["dense","dunes","dash"],"The a is short and flat, like in cat."],
+  ["schedule",["scandal","shuttle","settle"],"It starts with a sk sound: sked-jool."],
+  ["hot",["hat","hut","heat"],"The o sounds open, close to ah: haht."],
+  ["little",["lit","label","later"],"The t becomes a quick d: lid-dle."],
+  ["tomato",["potato","tornado","tomb"],"Americans say to-MAY-to."],
+  ["can't",["can","cant","cent"],"Rhymes with ant. Listen for the t at the end."],
+];
+const UK_LISTEN = [
+  ["water",["waiter","winter","wander"],"British speakers keep a clear t and drop the final r: waw-tuh."],
+  ["bath",["both","bat","bass"],"The a is long, like in father: bahth."],
+  ["car",["core","care","cart"],"Standard British English drops the r at the end: cah."],
+  ["better",["butter","bitter","batter"],"The tt is crisp and the end has no r: bet-tuh."],
+  ["dance",["dense","dunes","dash"],"The a is long: dahnce."],
+  ["schedule",["scandal","shuttle","settle"],"Many British speakers start with sh: shed-yool."],
+  ["hot",["hat","hut","heat"],"The o is short and rounded, with the lips a little round."],
+  ["garage",["garbage","carriage","mirage"],"Stress the first part: GA-rij."],
+  ["tomato",["potato","tornado","tomb"],"British speakers say to-MAH-to."],
+  ["leisure",["ledger","lesser","pleasure"],"It starts like 'let': LEZH-uh."],
+];
+// Text fallback when the device has no voice for that accent
+const US_TEXT = [
+  ["In American English, the t in 'water' usually sounds like...",["a soft d","a hard t","a th","nothing at all"],"a soft d","Wah-der: the t becomes a quick soft d between vowels."],
+  ["Does an American say the r at the end of 'car'?",["Yes","No"],"Yes","American English pronounces r after vowels."],
+  ["How do most Americans say 'tomato'?",["to-MAY-to","to-MAH-to"],"to-MAY-to","to-MAY-to is the American way."],
+  ["'Schedule' in American English starts with...",["sk","sh","s","ch"],"sk","SKED-jool."],
+  ["In American English, 'dance' has the vowel sound of...",["cat","father","day","dog"],"cat","A short, flat a."],
+];
+const UK_TEXT = [
+  ["In British English, the r at the end of 'car' is usually...",["silent","rolled","very strong","said like w"],"silent","Standard British English drops r after a vowel: cah."],
+  ["How do most British people say 'tomato'?",["to-MAY-to","to-MAH-to"],"to-MAH-to","to-MAH-to is the British way."],
+  ["In British English, 'bath' has the vowel sound of...",["father","cat","bed","bite"],"father","A long ah: bahth."],
+  ["The t in British 'water' is usually...",["a clear t","a soft d","silent","a th"],"a clear t","Waw-tuh: a crisp t and no r at the end."],
+  ["Where is the stress in British 'garage'?",["GA-rage","ga-RAGE"],"GA-rage","GA-rij, stress on the first part."],
+];
+// Small talk: [situation, best reply, other replies, why]
+const SMALLTALK = [
+  ["A neighbour says: \"Lovely weather today, isn't it?\"","Yes, it's beautiful! Perfect for a walk.",["Weather is a word.","No.","Why are you asking me?"],"Agree and add a little detail. That keeps the chat going."],
+  ["You meet someone at a party. They say: \"So, what do you do?\"","I'm a nurse. I work at the city hospital. How about you?",["Nothing.","I do many things.","Why do you want to know?"],"Answer, add one detail, then ask the question back."],
+  ["A coworker asks: \"How was your weekend?\"","It was great, thanks! I visited my family. How was yours?",["Weekend was.","Fine.","I don't remember."],"A short story plus \"How was yours?\" is friendly and natural."],
+  ["You didn't hear what someone said.","Sorry, could you say that again, please?",["What?!","Repeat.","You speak badly."],"\"Sorry, could you say that again?\" is polite everywhere."],
+  ["Someone thanks you for helping them.","You're welcome! Happy to help.",["Yes.","Of course you thank me.","OK, bye."],"\"You're welcome\", \"No problem\" and \"Happy to help\" all work."],
+  ["You need to end a conversation politely.","It was really nice talking to you. I have to go now, but see you soon!",["Bye, I'm bored.","Stop talking.","I go."],"Say something kind before you leave."],
+  ["Someone introduces themselves: \"Hi, I'm Priya.\"","Nice to meet you, Priya. I'm Sam.",["OK.","Priya is a name.","Hello, what do you want?"],"Repeating their name helps you remember it and sounds warm."],
+  ["You want to join a conversation at work.","Sorry to interrupt, are you talking about the new project?",["Hey! Talk to me now.","I am here.","You are wrong."],"\"Sorry to interrupt\" opens the door politely."],
+  ["A friend tells you they got a new job.","That's fantastic news! Congratulations!",["Good for you, I guess.","Why?","Jobs are hard."],"Show real excitement for good news."],
+  ["A friend says they are feeling sick today.","Oh no, I'm sorry to hear that. I hope you feel better soon.",["That's your problem.","Me too, maybe.","OK."],"\"I'm sorry to hear that\" shows you care."],
+  ["You don't understand a word someone used.","Sorry, what does \"deadline\" mean?",["I don't know English.","Use easy words!","Say it in my language."],"Asking what a word means is normal and shows you are listening."],
+  ["Someone asks: \"Do you mind if I sit here?\" and you are happy for them to sit.","No, not at all. Go ahead.",["Yes, I mind.","Yes, sit.","Maybe."],"Careful: \"Do you mind?\" means \"Is it a problem?\" So \"No, not at all\" means yes, sit down."],
+];
+// Role-plays: each turn is [other person's line, best reply, other replies, tip]
+const ROLEPLAYS = {
+  "At a café":[
+    ["Hi there! What can I get for you?","Hi! Could I have a cappuccino, please?",["Give me coffee.","Cappuccino now.","I want."],"\"Could I have... please?\" is the most natural way to order."],
+    ["Sure. What size would you like?","A medium, please.",["Medium is size.","Big. No, small. I don't know.","Whatever."],"Short answers are fine when you add \"please\"."],
+    ["Is that for here or to go?","To go, please.",["Here is a place.","I go now.","Yes."],"\"For here\" means you drink it in the café. \"To go\" means you take it away. In the UK you'll also hear \"takeaway\"."],
+    ["Anything else?","No, that's everything, thanks.",["No more.","Nothing else exists.","Stop asking."],"\"That's everything, thanks\" closes the order politely."],
+    ["That's four fifty, please.","Here you go. Can I pay by card?",["Too expensive!","Take money.","Four fifty what?"],"\"Here you go\" is what people say when they hand something over."],
+  ],
+  "Job interview":[
+    ["Thanks for coming in. Can you tell me a little about yourself?","Of course. I'm a designer with three years of experience, and I love solving problems for users.",["I was born in 1998 and I like pizza.","What do you want to know?","I am me."],"Keep it short and about work: who you are, your experience, what you enjoy."],
+    ["Why do you want to work here?","I really admire your products, and I'd like to grow in a team that cares about quality.",["I need money.","My friend told me to.","I don't know really."],"Talk about the company and how you will grow there."],
+    ["What is your biggest strength?","I'm a good listener. That helps me understand what clients really need.",["I'm perfect.","I have no weaknesses.","Strength? I go to the gym."],"Name one strength and give an example."],
+    ["Can you tell me about a challenge you faced?","Last year a project was late, so I made a new plan with the team and we finished on time.",["I never have problems.","My boss was bad.","Everything is a challenge."],"Say what the problem was, what you did and what happened."],
+    ["Do you have any questions for us?","Yes. What does a normal day look like in this role?",["No.","How much holiday do I get?","When can I leave?"],"Always ask one good question. It shows interest."],
+  ],
+  "At the airport":[
+    ["Good morning. Can I see your passport, please?","Good morning. Here you go.",["Why?","Passport is in my bag somewhere.","No."],"Greet them back and hand it over."],
+    ["Are you checking any bags today?","Yes, just this one suitcase.",["Bags are heavy.","Maybe yes, maybe no.","What is checking?"],"\"Checking a bag\" means it goes under the plane."],
+    ["Would you like a window or an aisle seat?","A window seat, please, if there's one available.",["Seat.","I don't care at all.","Give me the best one."],"\"If there's one available\" sounds polite and flexible."],
+    ["Your flight leaves from gate 12. Boarding starts at 9:40.","Great, thank you. Is gate 12 far from here?",["OK.","9:40 is early.","Gate what?"],"Repeat the key information and ask a helpful question."],
+    ["Have a nice flight!","Thank you, have a good day!",["You too have flight.","OK.","Bye."],"Return the good wish: \"Thanks, you too\" or \"Have a good day\"."],
+  ],
+  "Phone call":[
+    ["Hello, Green Clinic, how can I help?","Hi, I'd like to make an appointment with Dr. Lee, please.",["Doctor now.","Hello, who are you?","I am sick, help."],"\"I'd like to...\" is clear and polite on the phone."],
+    ["Can I take your name, please?","Yes, it's Maria Lopez. That's L-O-P-E-Z.",["Maria.","Why?","My name is long."],"Spelling your name saves time on the phone."],
+    ["We have Tuesday at 3 pm. Does that work for you?","Tuesday at 3 works perfectly, thank you.",["Work? I don't work Tuesday.","Maybe.","No, bad."],"\"Does that work for you?\" means \"Is that time OK for you?\""],
+    ["Could you hold for a moment, please?","Sure, no problem.",["Hold what?","No, I'm busy.","Hurry up."],"\"Hold\" means wait on the line."],
+    ["All done. Is there anything else I can help with?","No, that's all. Thanks so much for your help. Bye!",["No. Bye.","That's enough.","You're done?"],"Thank them before you say goodbye."],
+  ],
+};
+// Speaking practice sentences
+const SPEAK_LINES = [
+  "Nice to meet you. Where are you from?",
+  "Could I have a glass of water, please?",
+  "Sorry, could you say that again more slowly?",
+  "I'm looking forward to working with you.",
+  "What do you like to do in your free time?",
+  "Excuse me, how do I get to the train station?",
+  "I'd like to book a table for two at seven.",
+  "Thank you so much for your help today.",
+  "I'm not sure I understand. Could you explain?",
+  "It was really nice talking to you.",
+  "Can I ask you a quick question?",
+  "I have three years of experience in sales.",
+  "The weather is lovely today, isn't it?",
+  "Let me think about that for a moment.",
+];
+// Word differences (works without voices)
+const WORD_DIFF = [
+  ["apartment","flat",["flat","house","room","lodge"]],
+  ["elevator","lift",["lift","raise","climber","stair"]],
+  ["cookie","biscuit",["biscuit","cake","scone","bun"]],
+  ["truck","lorry",["lorry","van","wagon","coach"]],
+  ["sidewalk","pavement",["pavement","path","street","kerb"]],
+  ["vacation","holiday",["holiday","leave","weekend","break-day"]],
+  ["fall (the season)","autumn",["autumn","winter","harvest","drop"]],
+  ["french fries","chips",["chips","crisps","wedges","fries"]],
+  ["trash can","bin",["bin","box","bag","bucket"]],
+  ["subway (train)","underground",["underground","tram","railway","tunnel"]],
+];
+const SPELL = [["color","colour"],["center","centre"],["organize","organise"],["traveled","travelled"],["theater","theatre"],["gray","grey"]];
+
+// ---------- house items (simple SVG drawings) ----------
+const ROOMS = [
+  {id:"living",name:"Living room",unlock:1,wall:"#cfe6ea",floor:"#c79a6b"},
+  {id:"kitchen",name:"Kitchen",unlock:2,wall:"#f5e6b8",floor:"#b9c4c8"},
+  {id:"bedroom",name:"Bedroom",unlock:3,wall:"#dcd3f0",floor:"#a87d58"},
+  {id:"garden",name:"Garden",unlock:4,wall:"#bfe3f7",floor:"#7cbf62"},
+];
+const S = (vb,body)=>`<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${body}</svg>`;
+const ITEMS = [
+  // living
+  {id:"rug",room:"living",name:"Round rug",price:30,x:50,y:96,w:42,svg:S("0 0 100 24",'<ellipse cx="50" cy="12" rx="49" ry="11" fill="#d8624f"/><ellipse cx="50" cy="12" rx="36" ry="7" fill="#f2b04a"/><ellipse cx="50" cy="12" rx="20" ry="3.5" fill="#d8624f"/>')},
+  {id:"sofa",room:"living",name:"Sofa",price:60,x:50,y:86,w:36,svg:S("0 0 100 56",'<rect x="6" y="6" width="88" height="30" rx="10" fill="#2f7f8f"/><rect x="0" y="22" width="16" height="28" rx="6" fill="#286c79"/><rect x="84" y="22" width="16" height="28" rx="6" fill="#286c79"/><rect x="12" y="26" width="76" height="20" rx="6" fill="#3a95a6"/><rect x="10" y="46" width="6" height="10" fill="#5b3b22"/><rect x="84" y="46" width="6" height="10" fill="#5b3b22"/>')},
+  {id:"lamp",room:"living",name:"Floor lamp",price:40,x:15,y:86,w:9,svg:S("0 0 30 100",'<path d="M4 2h22l-5 22H9z" fill="#f4b23a"/><rect x="14" y="24" width="2.5" height="68" fill="#444"/><rect x="6" y="92" width="18" height="6" rx="3" fill="#444"/>')},
+  {id:"plant",room:"living",name:"Potted plant",price:25,x:86,y:86,w:10,svg:S("0 0 40 70",'<path d="M20 40C8 34 4 20 8 8c8 6 12 18 12 32zm0 0c12-6 16-20 12-32-8 6-12 18-12 32zm0 0c-4-14 0-28 0-36 4 8 4 22 0 36z" fill="#3f9b55"/><path d="M8 40h24l-4 30H12z" fill="#c4683e"/>')},
+  {id:"painting",room:"living",name:"Painting",price:50,x:50,y:34,w:20,svg:S("0 0 80 56",'<rect width="80" height="56" rx="3" fill="#7a5532"/><rect x="5" y="5" width="70" height="46" fill="#bfe3f7"/><path d="M5 51 28 24l14 16 10-10 23 21z" fill="#3f9b55"/><circle cx="60" cy="16" r="6" fill="#f4b23a"/>')},
+  {id:"shelf",room:"living",name:"Bookshelf",price:80,x:80,y:72,w:13,svg:S("0 0 50 90",'<rect width="50" height="90" rx="2" fill="#8a5a33"/><rect x="4" y="4" width="42" height="24" fill="#5b3b22"/><rect x="4" y="32" width="42" height="24" fill="#5b3b22"/><rect x="4" y="60" width="42" height="26" fill="#5b3b22"/><rect x="7" y="8" width="5" height="20" fill="#d8624f"/><rect x="13" y="11" width="5" height="17" fill="#2f7f8f"/><rect x="19" y="7" width="6" height="21" fill="#f4b23a"/><rect x="8" y="36" width="6" height="20" fill="#3f9b55"/><rect x="15" y="38" width="5" height="18" fill="#dcd3f0"/><rect x="30" y="64" width="6" height="22" fill="#d8624f"/><rect x="37" y="66" width="5" height="20" fill="#bfe3f7"/>')},
+  {id:"tv",room:"living",name:"TV",price:120,x:22,y:62,w:20,svg:S("0 0 80 56",'<rect width="80" height="46" rx="4" fill="#222"/><rect x="4" y="4" width="72" height="38" fill="#3cb6c6"/><path d="M4 42 30 20l14 12 12-8 20 18z" fill="#2a8a99"/><rect x="36" y="46" width="8" height="6" fill="#222"/><rect x="26" y="52" width="28" height="4" rx="2" fill="#222"/>')},
+  // kitchen
+  {id:"table",room:"kitchen",name:"Dining table",price:60,x:50,y:90,w:30,svg:S("0 0 100 50",'<rect x="0" y="6" width="100" height="8" rx="3" fill="#a0683c"/><rect x="8" y="14" width="6" height="36" fill="#7a4f2d"/><rect x="86" y="14" width="6" height="36" fill="#7a4f2d"/>')},
+  {id:"bowl",room:"kitchen",name:"Fruit bowl",price:20,x:50,y:81,w:9,svg:S("0 0 40 26",'<circle cx="12" cy="10" r="7" fill="#d8624f"/><circle cx="26" cy="9" r="7" fill="#f4b23a"/><circle cx="19" cy="6" r="6" fill="#3f9b55"/><path d="M2 12h36c0 8-8 14-18 14S2 20 2 12z" fill="#2f7f8f"/>')},
+  {id:"fridge",room:"kitchen",name:"Fridge",price:100,x:12,y:88,w:14,svg:S("0 0 50 110",'<rect width="50" height="110" rx="6" fill="#e9eef0" stroke="#9fb0b6" stroke-width="2"/><line x1="0" y1="40" x2="50" y2="40" stroke="#9fb0b6" stroke-width="2"/><rect x="40" y="14" width="4" height="16" rx="2" fill="#9fb0b6"/><rect x="40" y="50" width="4" height="22" rx="2" fill="#9fb0b6"/>')},
+  {id:"stove",room:"kitchen",name:"Stove",price:90,x:86,y:88,w:16,svg:S("0 0 60 66",'<rect y="6" width="60" height="60" rx="3" fill="#3a3f44"/><rect x="0" y="0" width="60" height="8" rx="2" fill="#555b61"/><rect x="8" y="22" width="44" height="34" rx="3" fill="#1d2023"/><circle cx="14" cy="14" r="3" fill="#f4b23a"/><circle cx="30" cy="14" r="3" fill="#f4b23a"/><circle cx="46" cy="14" r="3" fill="#f4b23a"/>')},
+  {id:"clock",room:"kitchen",name:"Wall clock",price:35,x:50,y:30,w:10,svg:S("0 0 40 40",'<circle cx="20" cy="20" r="19" fill="#fff" stroke="#2f7f8f" stroke-width="3"/><line x1="20" y1="20" x2="20" y2="8" stroke="#222" stroke-width="2.5"/><line x1="20" y1="20" x2="29" y2="22" stroke="#222" stroke-width="2"/>')},
+  // bedroom
+  {id:"bed",room:"bedroom",name:"Bed",price:120,x:45,y:92,w:38,svg:S("0 0 120 60",'<rect x="0" y="0" width="12" height="60" rx="3" fill="#7a4f2d"/><rect x="12" y="22" width="106" height="24" rx="4" fill="#f4f4f4"/><rect x="16" y="14" width="26" height="12" rx="5" fill="#fff" stroke="#ddd"/><rect x="40" y="20" width="78" height="26" rx="4" fill="#8a6fd1"/><rect x="12" y="44" width="108" height="8" fill="#7a4f2d"/><rect x="112" y="30" width="8" height="30" fill="#7a4f2d"/>')},
+  {id:"wardrobe",room:"bedroom",name:"Wardrobe",price:90,x:88,y:90,w:15,svg:S("0 0 50 100",'<rect width="50" height="100" rx="3" fill="#a0683c"/><line x1="25" y1="4" x2="25" y2="96" stroke="#7a4f2d" stroke-width="2"/><circle cx="21" cy="50" r="2" fill="#f4b23a"/><circle cx="29" cy="50" r="2" fill="#f4b23a"/>')},
+  {id:"nightlamp",room:"bedroom",name:"Bedside lamp",price:30,x:10,y:90,w:8,svg:S("0 0 30 50",'<path d="M6 4h18l4 16H2z" fill="#f4b23a"/><rect x="13" y="20" width="4" height="16" fill="#555"/><rect x="2" y="36" width="26" height="14" rx="2" fill="#7a4f2d"/>')},
+  {id:"window",room:"bedroom",name:"Window with moon",price:55,x:50,y:44,w:20,svg:S("0 0 70 60",'<rect width="70" height="60" rx="3" fill="#f4f4f4"/><rect x="5" y="5" width="60" height="50" fill="#243b6b"/><circle cx="45" cy="20" r="8" fill="#f8e7a1"/><circle cx="20" cy="15" r="1.5" fill="#fff"/><circle cx="28" cy="35" r="1.2" fill="#fff"/><line x1="35" y1="5" x2="35" y2="55" stroke="#f4f4f4" stroke-width="3"/>')},
+  // garden
+  {id:"tree",room:"garden",name:"Apple tree",price:60,x:18,y:80,w:24,svg:S("0 0 80 100",'<rect x="34" y="55" width="12" height="45" fill="#7a4f2d"/><circle cx="40" cy="38" r="34" fill="#3f9b55"/><circle cx="28" cy="30" r="4" fill="#d8624f"/><circle cx="52" cy="44" r="4" fill="#d8624f"/><circle cx="44" cy="22" r="4" fill="#d8624f"/>')},
+  {id:"flowers",room:"garden",name:"Flower bed",price:25,x:50,y:95,w:26,svg:S("0 0 100 30",'<rect y="18" width="100" height="12" rx="4" fill="#7a4f2d"/><g fill="#d8624f"><circle cx="12" cy="12" r="6"/><circle cx="52" cy="10" r="6"/></g><g fill="#f4b23a"><circle cx="32" cy="12" r="6"/><circle cx="72" cy="11" r="6"/></g><circle cx="90" cy="12" r="6" fill="#8a6fd1"/>')},
+  {id:"bench",room:"garden",name:"Bench",price:50,x:76,y:86,w:24,svg:S("0 0 90 44",'<rect y="0" width="90" height="8" rx="2" fill="#a0683c"/><rect y="12" width="90" height="8" rx="2" fill="#a0683c"/><rect y="22" width="90" height="6" fill="#7a4f2d"/><rect x="8" y="28" width="5" height="16" fill="#444"/><rect x="77" y="28" width="5" height="16" fill="#444"/>')},
+  {id:"pond",room:"garden",name:"Little pond",price:110,x:50,y:84,w:22,svg:S("0 0 90 30",'<ellipse cx="45" cy="15" rx="44" ry="14" fill="#2f7f8f"/><ellipse cx="45" cy="13" rx="36" ry="9" fill="#3cb6c6"/><path d="M30 12q4-4 8 0q-4 4-8 0z" fill="#f4b23a"/>')},
+  {id:"sun",room:"garden",name:"Sunshine",price:15,x:84,y:30,w:12,svg:S("0 0 40 40",'<circle cx="20" cy="20" r="10" fill="#f4b23a"/><g stroke="#f4b23a" stroke-width="3" stroke-linecap="round"><line x1="20" y1="2" x2="20" y2="6"/><line x1="20" y1="34" x2="20" y2="38"/><line x1="2" y1="20" x2="6" y2="20"/><line x1="34" y1="20" x2="38" y2="20"/><line x1="7" y1="7" x2="10" y2="10"/><line x1="30" y1="30" x2="33" y2="33"/><line x1="33" y1="7" x2="30" y2="10"/><line x1="10" y1="30" x2="7" y2="33"/></g>')},
+];
+
+const MILESTONES = [
+  {id:"first",label:"Finish your first lesson",reward:20,test:s=>s.rounds>=1},
+  {id:"c10",label:"Get 10 answers right",reward:25,test:s=>s.correct>=10},
+  {id:"perfect",label:"Score 5 out of 5 in a lesson",reward:30,test:s=>s.perfect>=1},
+  {id:"all8",label:"Try all eight lessons",reward:60,test:s=>Object.keys(LESSONS).every(k=>s.types[k])},
+  {id:"speak5",label:"Finish 3 role-plays",reward:40,test:s=>(s.types.role||0)>=3},
+  {id:"words10",label:"Learn or check off 10 words",reward:40,test:s=>Object.keys(s.vl||{}).length>=10},
+  {id:"rush10",label:"Score 10 in Word Rush",reward:50,test:s=>Object.values(s.vbest||{}).some(x=>x>=10)},
+  {id:"buy1",label:"Buy your first item",reward:15,test:s=>s.owned.length>=1},
+  {id:"lvl2",label:"Reach level 2 (opens the kitchen)",reward:40,test:s=>lvl(s.xp)>=2},
+  {id:"c50",label:"Get 50 answers right",reward:60,test:s=>s.correct>=50},
+  {id:"room",label:"Fill the living room (7 items)",reward:80,test:s=>ITEMS.filter(i=>i.room==="living").every(i=>s.owned.includes(i.id))},
+  {id:"lvl4",label:"Reach level 4 (opens the garden)",reward:100,test:s=>lvl(s.xp)>=4},
+];
+
+// ---------- state ----------
+const XP_PER_LEVEL = 100;
+const lvl = xp => Math.floor(xp/XP_PER_LEVEL)+1;
+const fresh = () => ({coins:30,xp:0,correct:0,rounds:0,perfect:0,owned:[],got:[],types:{},accent:null,vlevel:null,vl:{},vbest:{},games:0});
+let state = fresh();
+try{ const raw=localStorage.getItem("wordhouse-v1"); if(raw) state=Object.assign(fresh(),JSON.parse(raw)); }catch(e){}
+const save=()=>{try{localStorage.setItem("wordhouse-v1",JSON.stringify(state))}catch(e){}};
+
+let tab="learn", room="living", quiz=null;
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function toast(msg){const t=$("toast");t.textContent=msg;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,2800)}
+
+function renderBar(){
+  $("coinText").textContent=state.coins;
+  $("lvlText").textContent="Level "+lvl(state.xp);
+  $("xpFill").style.width=(state.xp%XP_PER_LEVEL)+"%";
+}
+function checkMilestones(){
+  const before=lvl(state.xp);
+  MILESTONES.forEach(m=>{ if(!state.got.includes(m.id)&&m.test(state)){ state.got.push(m.id); state.coins+=m.reward; setTimeout(()=>toast(`Milestone: ${m.label}! +${m.reward} coins`),300);} });
+  save(); renderBar();
+}
+
+// ---------- speech ----------
+let voices=[];
+function loadVoices(){ try{ voices=speechSynthesis.getVoices()||[] }catch(e){ voices=[] } }
+if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+const norm=l=>(l||"").replace("_","-").toLowerCase();
+const voiceFor=lang=>voices.find(v=>norm(v.lang)===lang.toLowerCase()&&/natural|google|daniel|samantha|serena|kate/i.test(v.name))||voices.find(v=>norm(v.lang)===lang.toLowerCase());
+const hasAccents=()=>!!(voiceFor("en-US")&&voiceFor("en-GB"));
+function speak(text,lang,rate=.85){
+  if(!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text); u.lang=lang; u.rate=rate;
+  const v=voiceFor(lang); if(v) u.voice=v;
+  speechSynthesis.speak(u);
+}
+
+// ---------- question builders ----------
+function buildVocab(){
+  return shuffle(VOCAB).slice(0,5).map(([w,ans,opts])=>({
+    prompt:`What does <b>${esc(w)}</b> mean?`, say:w, opts:shuffle(opts), ans,
+    why:`<b>${esc(w)}</b> means ${esc(ans)}.`}));
+}
+function buildGrammar(){
+  return shuffle(GRAMMAR).slice(0,5).map(([s,opts,ans,why])=>({
+    prompt:esc(s).replace("___","<b>_____</b>"), sub:"Choose the word that fits.", opts:shuffle(opts), ans, why:esc(why)}));
+}
+function buildAccent(){
+  const qs=[]; const listen=hasAccents();
+  if(listen){
+    shuffle(ACCENT_WORDS).slice(0,3).forEach(([w,why])=>{
+      const lang=Math.random()<.5?"en-US":"en-GB";
+      qs.push({prompt:`Listen to <b>${esc(w)}</b>. Which accent is it?`,listen:{w,lang},opts:["American","British"],ans:lang==="en-US"?"American":"British",why:esc(why),compare:w});
+    });
+  }
+  const diffs=shuffle(WORD_DIFF).slice(0,listen?1:3).map(([us,uk,opts])=>({prompt:`An American says <b>${esc(us)}</b>. What does a British person usually say?`,opts:shuffle(opts),ans:uk,why:`US <b>${esc(us)}</b> = UK <b>${esc(uk)}</b>.`,say:null}));
+  const sp=shuffle(SPELL).slice(0,listen?1:2).map(([us,uk])=>({prompt:`Which is the <b>British</b> spelling?`,opts:shuffle([us,uk]),ans:uk,why:`US spelling: ${esc(us)}. UK spelling: ${esc(uk)}.`}));
+  return shuffle(qs.concat(diffs,sp)).slice(0,5);
+}
+
+function buildOneAccent(lang){
+  const name=lang==="en-US"?"American":"British";
+  if(voiceFor(lang)){
+    return shuffle(lang==="en-US"?US_LISTEN:UK_LISTEN).slice(0,5).map(([w,others,tip])=>({
+      prompt:`Listen to the ${name} voice. Which word did you hear?`,listen:{w,lang},autoplay:true,
+      opts:shuffle([w,...others]),ans:w,why:`<b>${esc(w)}</b>. ${esc(tip)}`,repeat:{w,lang}}));
+  }
+  return shuffle(lang==="en-US"?US_TEXT:UK_TEXT).map(([p,opts,ans,why])=>({prompt:esc(p),opts,ans,why:esc(why),noVoice:name}));
+}
+
+function buildSmallTalk(){
+  return shuffle(SMALLTALK).slice(0,5).map(([sit,ans,others,why])=>({prompt:esc(sit),sub:"What is the best thing to say?",opts:shuffle([ans,...others]),ans,why:esc(why)}));
+}
+function buildRoleplay(){
+  const names=Object.keys(ROLEPLAYS); const name=names[Math.floor(Math.random()*names.length)];
+  return ROLEPLAYS[name].map(([line,ans,others,why])=>({scene:name,prompt:`“${esc(line)}”`,sub:"Choose your reply.",say:line,opts:shuffle([ans,...others]),ans,why:esc(why)}));
+}
+function buildSpeak(){
+  return shuffle(SPEAK_LINES).slice(0,5).map(t=>({speak:t,prompt:`“${esc(t)}”`,sub:"Listen, then say it out loud.",say:t,opts:[],ans:null}));
+}
+
+const GROUPS=[
+  {id:"found",step:"Step 1",title:"Foundations",desc:"The building blocks: correct sentences and the right words."},
+  {id:"sound",step:"Step 2",title:"Sound natural",desc:"Understand and use American and British pronunciation."},
+  {id:"conf",step:"Step 3",title:"Speak with confidence",desc:"Real conversations, so you're ready to talk anywhere."},
+];
+const LESSONS={
+  talk:{group:"conf",tag:"Everyday phrases",title:"Small talk",desc:"What to say when you meet people, say thanks, ask again or end a chat.",build:buildSmallTalk,icon:"💬"},
+  role:{group:"conf",tag:"Role-play",title:"Real-life situations",desc:"Practise a full conversation: café, job interview, airport or phone call.",build:buildRoleplay,icon:"🎭"},
+  speak:{group:"conf",tag:"Speaking practice",title:"Say it out loud",desc:"Hear a useful sentence, say it into the microphone and see how close you were.",build:buildSpeak,icon:"🎤"},
+  grammar:{group:"found",tag:"English grammar",title:"Fill the gap",desc:"Choose the word that makes the sentence correct, with a short rule after each answer.",build:buildGrammar,icon:"Aa"},
+  vocab:{group:"found",tag:"Vocabulary",title:"Learn & play words",desc:"A level test, then word stories, synonyms, examples and real speech, plus the Word Rush game.",build:buildVocab,icon:"📖"},
+  us:{group:"sound",tag:"American accent",title:"Listen like an American",desc:"Hear words in an American voice, pick what you heard and learn how Americans say it.",build:()=>buildOneAccent("en-US"),icon:"🇺🇸"},
+  uk:{group:"sound",tag:"British accent",title:"Listen like a Brit",desc:"Hear words in a British voice, pick what you heard and learn how British people say it.",build:()=>buildOneAccent("en-GB"),icon:"🇬🇧"},
+  accent:{group:"sound",tag:"American vs British",title:"Learn both, side by side",desc:"Guess which accent you heard, compare both voices, and learn US and UK words and spellings.",build:buildAccent,icon:"🇺🇸🇬🇧"},
+};
+
+// ---------- vocabulary world ----------
+// Each word: w, pos, mean, origin, from (where/when), syn [[word, how it differs]], us/uk example sentences (first one contains the word exactly)
+const WORDS = {
+beginner:[
+ [ // Stage 1
+  {w:"breakfast",pos:"noun",mean:"the first meal of the day",origin:"It is two words joined: break + fast. To fast means to go without food. Overnight you fast, and your first meal breaks the fast.",from:"English, around the 1400s",syn:[["morning meal","Plain description; breakfast is the normal word."],["brunch","A late meal that mixes breakfast and lunch."]],us:["I had pancakes for breakfast.","Let's grab breakfast at the diner."],uk:["I had toast and tea for breakfast.","Shall we get a full English breakfast?"]},
+  {w:"goodbye",pos:"exclamation",mean:"what you say when you leave someone",origin:"It started as \"God be with ye\" (God be with you). People said it so fast that it shrank to \"godbwye\", and later \"good\" replaced \"God\", probably because of \"good day\" and \"good night\".",from:"England, late 1500s",syn:[["bye","Short and casual."],["see you","Friendly; suggests you'll meet again."],["farewell","Formal or old-fashioned; often for a long time apart."]],us:["She said goodbye and got in the car.","Say goodbye to Grandma!"],uk:["He said goodbye at the station.","Say goodbye to your nan!"]},
+  {w:"window",pos:"noun",mean:"an opening in a wall, usually with glass, to let in light and air",origin:"From Old Norse vindauga: vindr (wind) + auga (eye). Early houses had a hole in the roof or wall, a \"wind eye\", before glass was common.",from:"Old Norse, brought to England by Vikings, around 1200",syn:[["pane","Just the piece of glass in a window."],["opening","Any gap; not always with glass."]],us:["Can you open the window? It's hot.","Our apartment window faces the park."],uk:["Could you open the window? It's warm.","Our flat's window looks onto the garden."]},
+  {w:"happy",pos:"adjective",mean:"feeling pleased and good",origin:"From \"hap\", an old word for luck or chance (it is also in \"happen\" and \"perhaps\"). At first happy meant lucky. Later it came to mean feeling good.",from:"English, from Old Norse happ (luck), 1300s",syn:[["glad","Pleased about one particular thing: \"I'm glad you came.\""],["cheerful","Shows happiness to others; bright and positive."],["content","Quietly satisfied; not excited."]],us:["I'm so happy for you!","She looks happy at her new job."],uk:["I'm ever so happy for you!","He seems happy at his new school."]},
+  {w:"friend",pos:"noun",mean:"a person you know well and like",origin:"From Old English frēond, which comes from a verb meaning \"to love\". A friend was literally \"someone who loves\".",from:"Old English, before 900",syn:[["buddy","Informal, mainly American."],["mate","Informal, mainly British and Australian."],["pal","Informal and a bit old-fashioned."]],us:["My friend from college is visiting.","He's my best friend and my buddy."],uk:["My friend from uni is visiting.","He's my best friend and a good mate."]},
+ ],
+ [ // Stage 2
+  {w:"money",pos:"noun",mean:"coins and notes used to buy things",origin:"Ancient Romans made coins in the temple of the goddess Juno Moneta. Her name, Moneta, became Old French monnaie and then English money.",from:"Latin, through French, 1200s",syn:[["cash","Physical money: notes and coins, not cards."],["funds","Money for a purpose: \"school funds\"."]],us:["I need to save money for a car.","Do you have any money? I only have a dollar."],uk:["I need to save money for a car.","Have you got any money? I've only got a pound."]},
+  {w:"school",pos:"noun",mean:"a place where children go to learn",origin:"From Greek scholē, which meant free time or leisure. Free time was spent talking and learning, so the word moved from \"leisure\" to \"place of learning\".",from:"Greek, through Latin schola, into Old English",syn:[["academy","A special or private school."],["college","In the US often means university; in the UK it can mean a school for ages 16 to 18."]],us:["My son starts school in the fall.","She teaches at a high school."],uk:["My son starts school in the autumn.","She teaches at a secondary school."]},
+  {w:"sky",pos:"noun",mean:"the space above the earth where you see clouds, the sun and stars",origin:"From Old Norse ský, which meant cloud. English used \"heaven\" for the sky before the Vikings brought this word.",from:"Old Norse, 1200s",syn:[["heavens","Poetic or religious."],["air","The space around us, not only above."]],us:["The sky is clear tonight.","Look at the sky! It's going to rain."],uk:["The sky is grey today.","Look at the sky, it's going to pour."]},
+  {w:"husband",pos:"noun",mean:"the man someone is married to",origin:"From Old Norse húsbóndi: hús (house) + bóndi (someone who lives there and farms). It first meant the master of a house.",from:"Old Norse, into Old English, around 1000",syn:[["spouse","Formal; for a husband or wife."],["partner","Someone you live with or are married to; neutral."]],us:["Her husband works downtown.","This is my husband, Mike."],uk:["Her husband works in the city centre.","This is my husband, Tom."]},
+  {w:"egg",pos:"noun",mean:"the round thing birds lay, often eaten as food",origin:"Old English had \"ey\". Vikings said \"egg\". For a long time both were used, and in the end the Viking word won.",from:"Old Norse, 1300s to 1400s",syn:[["yolk","Only the yellow middle part."],["ovum","Scientific word for an egg cell."]],us:["I'll have two eggs, sunny side up.","Can you buy a dozen eggs at the store?"],uk:["I'll have a boiled egg with soldiers.","Can you pick up some eggs from the shop?"]},
+ ]],
+intermediate:[
+ [
+  {w:"deadline",pos:"noun",mean:"the latest time by which something must be done",origin:"In American Civil War prison camps, a \"dead line\" was a line prisoners must not cross or they would be shot. Later printers used \"deadline\" for the time a newspaper must be finished.",from:"United States, 1860s",syn:[["due date","Neutral; often for bills or schoolwork."],["time limit","How long you have, not the exact end time."]],us:["The deadline for the report is Friday.","We can't miss this deadline."],uk:["The deadline for the essay is Friday.","We mustn't miss this deadline."]},
+  {w:"nice",pos:"adjective",mean:"pleasant or kind",origin:"From Latin nescius, meaning ignorant or not knowing. In the 1300s nice meant foolish. Over hundreds of years it changed to shy, then careful, then pleasant.",from:"Latin, through Old French, 1300s",syn:[["kind","Caring about others; stronger than nice."],["pleasant","Enjoyable; often for things like weather."],["lovely","Very nice; used much more in British English."]],us:["It was nice to meet you.","That's a nice jacket."],uk:["It was nice to meet you.","What a nice jumper!"]},
+  {w:"disaster",pos:"noun",mean:"something very bad that causes great damage or trouble",origin:"From Italian disastro: dis- (bad) + astro (star). People believed bad luck came from the stars being in a bad position.",from:"Italian, through French, late 1500s",syn:[["catastrophe","Even bigger and more serious."],["mess","Informal; a bad situation, often not serious."],["tragedy","A very sad event, often with deaths."]],us:["The party was a total disaster.","The flood was a natural disaster."],uk:["The party was a complete disaster.","The storm was a natural disaster."]},
+  {w:"clue",pos:"noun",mean:"a piece of information that helps you solve a problem or mystery",origin:"From \"clew\", a ball of thread. In a Greek myth, Theseus used a ball of thread to find his way out of a maze. So a clew became something that guides you to the answer.",from:"Old English cliwen, meaning changed in the 1600s",syn:[["hint","A small piece of help, often given on purpose."],["evidence","Facts that prove something, used in law and science."]],us:["The detective found a clue.","I have no clue where my keys are."],uk:["The detective found a clue.","I haven't got a clue where my keys are."]},
+  {w:"budget",pos:"noun",mean:"a plan for how much money you will spend",origin:"From Old French bougette, a little leather bag. In Britain, the finance minister \"opened the budget\" (the bag of papers) to show the spending plan.",from:"French, 1400s; money meaning from the 1700s",syn:[["allowance","Money given to you regularly."],["estimate","A guess of cost, not a full plan."]],us:["We're on a tight budget this month.","The project went over budget by $500."],uk:["We're on a tight budget this month.","The project went over budget by £500."]},
+ ],
+ [
+  {w:"quarantine",pos:"noun",mean:"a time when people or animals are kept apart to stop a disease spreading",origin:"From Italian quaranta giorni, forty days. In Venice, ships from places with plague had to wait forty days before people could come ashore.",from:"Venice, Italy, 1300s to 1400s",syn:[["isolation","Being kept alone; used for sick people too."],["lockdown","A rule keeping everyone at home or in one place."]],us:["The dog had to stay in quarantine.","They were in quarantine for two weeks."],uk:["The dog had to go into quarantine.","They were in quarantine for a fortnight."]},
+  {w:"panic",pos:"noun",mean:"a sudden strong fear that stops you thinking clearly",origin:"From Pan, a Greek god of the wild. People said his strange shouts in the forest filled travellers with sudden fear.",from:"Greek, through French, 1600s",syn:[["fear","General word; can be calm or long-lasting."],["alarm","Sudden worry that something bad will happen."]],us:["Don't panic, we have time.","There was panic when the lights went out."],uk:["Don't panic, we've got time.","There was panic when the power went off."]},
+  {w:"muscle",pos:"noun",mean:"the parts of the body that tighten to make you move",origin:"From Latin musculus, little mouse. Romans thought a moving muscle under the skin looked like a little mouse running.",from:"Latin, through French, 1500s",syn:[["strength","How strong you are, not the body part."],["brawn","Physical strength, often in contrast to brains."]],us:["I pulled a muscle at the gym.","Running builds leg muscle."],uk:["I pulled a muscle at the gym.","Running builds leg muscle."]},
+  {w:"curfew",pos:"noun",mean:"a time when people must be at home",origin:"From Old French cuevrefeu, cover fire. In medieval towns a bell rang at night to tell people to cover their fires so the wooden houses would not burn.",from:"French, into English 1200s",syn:[["deadline","Any latest time, not only for being home."],["lockdown","A stronger rule that keeps people inside all day."]],us:["My parents gave me a 10 p.m. curfew.","The city set a curfew after the storm."],uk:["My parents gave me a curfew of 10.","The town set a curfew after the riots."]},
+  {w:"salary",pos:"noun",mean:"money you are paid for your job, usually every month",origin:"From Latin salarium, linked to sal (salt). Many say Roman soldiers were paid in salt, but historians are not sure. It may have been money to buy salt.",from:"Latin, through French, 1300s",syn:[["wage","Usually paid by the hour or week."],["income","All the money you get, from any source."],["pay","Informal general word."]],us:["She earns a good salary.","The job pays a salary of $50,000."],uk:["She earns a good salary.","The job pays a salary of £40,000."]},
+ ]],
+advanced:[
+ [
+  {w:"serendipity",pos:"noun",mean:"finding something good by luck, without looking for it",origin:"Made up by the writer Horace Walpole in a letter in 1754. He based it on a story, The Three Princes of Serendip, who kept discovering things by chance. Serendip is an old name for Sri Lanka.",from:"England, 1754",syn:[["luck","General word; can be good or bad."],["coincidence","Two things happening together by chance, not always good."],["fluke","Informal; lucky success that probably won't happen again."]],us:["Meeting her was pure serendipity.","Many discoveries happen through serendipity."],uk:["Meeting her was pure serendipity.","Much of science owes a lot to serendipity."]},
+  {w:"meticulous",pos:"adjective",mean:"very careful about every small detail",origin:"From Latin meticulosus, meaning fearful, from metus (fear). At first it meant timid. Later it meant so careful you seem afraid of mistakes.",from:"Latin, 1500s; modern meaning 1800s",syn:[["careful","General; not as extreme."],["thorough","Complete; nothing is missed."],["picky","Informal and often negative; hard to please."]],us:["She keeps meticulous records.","He is meticulous about his work."],uk:["She keeps meticulous records.","He's meticulous about his work."]},
+  {w:"nostalgia",pos:"noun",mean:"a happy but sad feeling when you think about the past",origin:"Made by Swiss doctor Johannes Hofer in 1688 from Greek nostos (going home) + algos (pain). It was first a medical name for terrible homesickness in soldiers.",from:"Switzerland, 1688",syn:[["homesickness","Missing your home right now."],["longing","Strong wish for something; not only the past."]],us:["Old songs fill me with nostalgia.","The movie is full of '90s nostalgia."],uk:["Old songs fill me with nostalgia.","The film is full of '90s nostalgia."]},
+  {w:"procrastinate",pos:"verb",mean:"to keep delaying something you should do",origin:"From Latin pro- (forward) + crastinus (belonging to tomorrow). You push things forward to tomorrow.",from:"Latin, 1500s",syn:[["delay","Neutral; can be for a good reason."],["put off","Informal phrasal verb; very common."],["stall","Delay on purpose to gain time."]],us:["I always procrastinate on my taxes.","Stop procrastinating and start your homework!"],uk:["I always procrastinate on my tax return.","Stop procrastinating and start your revision!"]},
+  {w:"candid",pos:"adjective",mean:"honest and direct, even if it is not comfortable",origin:"From Latin candidus, white or bright. Roman politicians wore bright white togas to look honest, which also gave us \"candidate\".",from:"Latin, 1600s",syn:[["honest","General; always tells the truth."],["frank","Direct and maybe a bit too open."],["blunt","Direct in a way that can seem rude."]],us:["Thanks for being candid with me.","She gave a candid interview."],uk:["Thanks for being candid with me.","She gave a candid interview to the BBC."]},
+ ],
+ [
+  {w:"ambiguous",pos:"adjective",mean:"having more than one possible meaning",origin:"From Latin ambiguus: ambi- (both ways) + agere (to drive). Something that can go in two directions.",from:"Latin, 1500s",syn:[["unclear","General; hard to understand."],["vague","Not detailed enough."],["double-edged","Has both good and bad sides."]],us:["His answer was ambiguous.","The rules are ambiguous, so ask your manager."],uk:["His answer was ambiguous.","The rules are a bit ambiguous, so ask your manager."]},
+  {w:"ubiquitous",pos:"adjective",mean:"seeming to be everywhere",origin:"From Latin ubique, everywhere. Christian writers first used it to say God is everywhere.",from:"Latin, 1800s in common use",syn:[["common","Found often, not necessarily everywhere."],["widespread","Spread over a large area."]],us:["Smartphones are ubiquitous now.","Coffee shops are ubiquitous in Seattle."],uk:["Smartphones are ubiquitous now.","Coffee shops are ubiquitous in London."]},
+  {w:"eccentric",pos:"adjective",mean:"strange or unusual in an interesting way",origin:"From Greek ek kentron, out of the centre. It was first used in astronomy for circles that did not share the same centre, and later for people who are \"off centre\".",from:"Greek, through Latin, 1600s",syn:[["weird","Informal; can be negative."],["quirky","Unusual in a charming way."],["odd","Strange; neutral or slightly negative."]],us:["Her eccentric uncle collects old clocks.","He wears eccentric hats."],uk:["Her eccentric uncle collects old clocks.","He's rather eccentric but very kind."]},
+  {w:"sinister",pos:"adjective",mean:"seeming evil or dangerous",origin:"In Latin sinister simply meant left. Romans thought signs seen on the left side were unlucky, so the word came to mean evil.",from:"Latin, 1400s",syn:[["evil","Very bad on purpose; stronger."],["creepy","Informal; makes you feel uneasy."],["menacing","Looks like it will hurt you."]],us:["There was something sinister about him.","The music sounds sinister."],uk:["There was something sinister about him.","The music sounds rather sinister."]},
+  {w:"sabotage",pos:"noun",mean:"damaging something on purpose to stop it working",origin:"From French saboter, to bang with wooden shoes (sabots) or to do work badly. A popular story says angry workers threw their sabots into machines, but that story is probably a legend.",from:"France, around 1900",syn:[["damage","General; can be an accident."],["undermine","Weaken slowly or secretly."]],us:["The fire was an act of sabotage.","They tried to sabotage the deal."],uk:["The fire was an act of sabotage.","They tried to sabotage the deal."]},
+ ]],
+};
+const LEVELS=["beginner","intermediate","advanced"];
+const LEVEL_NAME={beginner:"Beginner",intermediate:"Intermediate",advanced:"Advanced"};
+// Placement test: 3 words per level, different from the taught words
+const PLACEMENT=[
+  ["beginner","big",["large","small","hot","quiet"],"large"],
+  ["beginner","quickly",["fast","slowly","loudly","late"],"fast"],
+  ["beginner","tired",["needing rest","very hungry","angry","excited"],"needing rest"],
+  ["intermediate","reluctant",["not wanting to do something","very excited","completely sure","very rich"],"not wanting to do something"],
+  ["intermediate","postpone",["move to a later time","cancel forever","arrive early","pay for"],"move to a later time"],
+  ["intermediate","frequent",["happening often","happening once","never happening","very loud"],"happening often"],
+  ["advanced","pragmatic",["practical and realistic","dreamy and romantic","angry and loud","shy and quiet"],"practical and realistic"],
+  ["advanced","scrutinize",["examine very carefully","throw away","make bigger","forget quickly"],"examine very carefully"],
+  ["advanced","ephemeral",["lasting a very short time","lasting forever","very heavy","very expensive"],"lasting a very short time"],
+];
+const allWordsUpTo=lv=>LEVELS.slice(0,LEVELS.indexOf(lv)+1).flatMap(l=>WORDS[l].flat());
+const pref=()=>state.accent||"us";
+const ytLink=w=>`https://youglish.com/pronounce/${encodeURIComponent(w)}/english/${pref()}`;
+
+let vs=null; // vocabulary screen state
+function openVocab(){ vs={screen: state.vlevel?"hub":"setup"}; quiz=null; render(); window.scrollTo(0,0); }
+
+function renderVocab(){
+  const v=$("view");
+  if(vs.screen==="setup"){
+    v.innerHTML=`<div class="quiz"><span class="eyebrow" style="color:var(--accent)">Vocabulary · Getting started</span>
+      <h2 style="margin:6px 0 4px">Which English do you want to learn?</h2><p class="sub">Your examples, voices and real-speech videos will use this accent. You can change it any time.</p>
+      <div class="choice"><button class="pick ${state.accent==="us"?"on":""}" data-acc="us"><b>🇺🇸 American</b><span>apartment, color, vacation</span></button>
+      <button class="pick ${state.accent==="uk"?"on":""}" data-acc="uk"><b>🇬🇧 British</b><span>flat, colour, holiday</span></button></div>
+      <h2 style="margin:22px 0 4px">What's your level?</h2><p class="sub">Take a 9-question test and we'll choose for you, or pick a level yourself.</p>
+      <div class="qfoot" style="justify-content:flex-start"><button class="btn" id="takeTest">Take the level test</button></div>
+      <div class="choice" style="margin-top:12px">${LEVELS.map(l=>`<button class="pick small" data-lv="${l}"><b>${LEVEL_NAME[l]}</b></button>`).join("")}</div>
+      <div class="qfoot"><button class="btn ghost" id="back">Back</button></div></div>`;
+    document.querySelectorAll("[data-acc]").forEach(b=>b.onclick=()=>{state.accent=b.dataset.acc;save();renderVocab()});
+    document.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>{ if(!state.accent){state.accent="us"} state.vlevel=b.dataset.lv;save();vs={screen:"hub"};render()});
+    $("takeTest").onclick=()=>{ if(!state.accent) state.accent="us"; save(); vs={screen:"placement",qs:shuffle(PLACEMENT.slice(0,3)).concat(shuffle(PLACEMENT.slice(3,6)),shuffle(PLACEMENT.slice(6))),i:0,right:{beginner:0,intermediate:0,advanced:0}}; render(); };
+    $("back").onclick=()=>{vs=null;render()};
+    return;
+  }
+  if(vs.screen==="placement"){
+    const q=vs.qs[vs.i];
+    if(!q){ const r=vs.right; const lv=r.advanced>=2&&r.intermediate>=2?"advanced":r.intermediate>=2&&r.beginner>=2?"intermediate":"beginner";
+      state.vlevel=lv; save();
+      v.innerHTML=`<div class="quiz result"><span class="eyebrow" style="color:var(--accent)">Your result</span><div class="big">${LEVEL_NAME[lv]}</div>
+        <p class="sub">You got ${r.beginner+r.intermediate+r.advanced} of 9 right. We'll start you at the ${LEVEL_NAME[lv].toLowerCase()} level, and the easier stages stay open too.</p>
+        <div class="qfoot" style="justify-content:center"><button class="btn" id="go">Go to my words</button></div></div>`;
+      $("go").onclick=()=>{vs={screen:"hub"};render()}; return; }
+    v.innerHTML=`<div class="quiz"><div class="qhead"><span>Level test · ${vs.i+1} of ${vs.qs.length}</span></div>
+      <div class="prompt">What does <b>${esc(q[1])}</b> mean?</div><p class="sub">Not sure? Choose "I don't know". That's useful too.</p>
+      <div class="opts">${shuffle(q[2]).map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join("")}<button class="opt" data-o="">I don't know</button></div></div>`;
+    document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{ if(b.dataset.o===q[3]) vs.right[q[0]]++; vs.i++; renderVocab(); });
+    return;
+  }
+  if(vs.screen==="hub"){
+    const lvIdx=LEVELS.indexOf(state.vlevel);
+    const stageRow=(l,si,words)=>{ const key=l+si; const learned=words.filter(w=>state.vl[w.w]).length; const best=state.vbest[key]||0;
+      return `<div class="stage"><div class="st-info"><b>Stage ${si+1}</b><span>${words.map(w=>esc(w.w)).join(" · ")}</span>
+        <span class="st-prog">${learned}/5 learned${best?` · best game score ${best}`:""}</span></div>
+        <div class="st-btns"><button class="btn small" data-learn="${l}|${si}">Learn</button><button class="btn small play" data-play="${l}|${si}">Play</button></div></div>`; };
+    v.innerHTML=`<div class="sec-title"><div><span class="eyebrow" style="color:var(--accent)">Foundations</span><h2>Vocabulary</h2></div>
+      <p><button class="chip" id="chg">${state.accent==="uk"?"🇬🇧 British":"🇺🇸 American"} · ${LEVEL_NAME[state.vlevel]} · change</button></p></div>
+      <p class="sub">Learn a stage word by word, or skip straight to Play if you already know the words.</p>
+      ${LEVELS.map((l,i)=>`<section class="group ${i>lvIdx?"dim":""}"><div class="ghead"><span class="step">${LEVEL_NAME[l]}</span><h3>${i<lvIdx?"Review":i===lvIdx?"Your level":"Challenge"}</h3></div>
+        ${WORDS[l].map((ws,si)=>stageRow(l,si,ws)).join("")}</section>`).join("")}
+      <div class="qfoot"><button class="btn ghost" id="back">Back to all skills</button></div>`;
+    document.querySelectorAll("[data-learn]").forEach(b=>b.onclick=()=>{const [l,si]=b.dataset.learn.split("|");vs={screen:"card",l,si:+si,i:0,tab:"meaning"};render();window.scrollTo(0,0)});
+    document.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>{const [l,si]=b.dataset.play.split("|");startGame(l,+si)});
+    $("chg").onclick=()=>{vs={screen:"setup"};render()};
+    $("back").onclick=()=>{vs=null;render()};
+    return;
+  }
+  if(vs.screen==="card"){
+    const words=WORDS[vs.l][vs.si]; const W=words[vs.i];
+    if(!W){ v.innerHTML=`<div class="quiz result"><h2>Stage ${vs.si+1} done!</h2><p class="sub">You went through all 5 words. Now test yourself in the game.</p>
+      <div class="qfoot" style="justify-content:center"><button class="btn ghost" id="hub">All stages</button><button class="btn" id="play">Play this stage</button></div></div>`;
+      $("hub").onclick=()=>{vs={screen:"hub"};render()}; $("play").onclick=()=>startGame(vs.l,vs.si); return; }
+    const acc=pref(); const ex=W[acc]; const lang=acc==="uk"?"en-GB":"en-US"; const accName=acc==="uk"?"British":"American";
+    const places=acc==="uk"?["a London café","an office in Manchester","a park in Edinburgh","a train to Brighton"]:["a New York diner","an office in Chicago","a park in Seattle","a road trip in Texas"];
+    const place=places[(W.w.length+vs.i)%places.length];
+    const mark=s=>esc(s).split(" ").map((t,k)=>`<span data-k="${k}" class="${new RegExp("^\\W*"+W.w,"i").test(t)?"kw":""}">${t}</span>`).join(" ");
+    const tabs=[["meaning","Meaning"],["origin","Where it came from"],["syn","Synonyms"],["ex","Examples"],["real","🎬 Real people"]];
+    if(!vs.tab) vs.tab="meaning";
+    const body={
+      meaning:`<p class="big-def">${esc(W.mean)}</p>`,
+      origin:`<p>${esc(W.origin)}</p><p class="from">📍 ${esc(W.from)}</p>`,
+      syn:`<ul class="syn">${W.syn.map(([s,d])=>`<li><b>${esc(s)}</b><span>${esc(d)}</span></li>`).join("")}</ul><p class="from">Similar words are close, not identical. The note says when to use each one.</p>`,
+      ex:`<ul class="exs">${ex.map(s=>`<li><span>${esc(s).replace(new RegExp("\\b("+W.w+")","i"),"<b>$1</b>")}</span><button class="icon" data-say="${esc(s)}" aria-label="Hear this sentence">🔊</button></li>`).join("")}</ul><p class="from">${accName} examples. Change your accent from the Vocabulary page.</p>`,
+      real:`<div id="ygbox" hidden><div id="ygw"></div><p class="from">Real clips from YouTube, found by YouGlish. Each video belongs to its owner and is protected by copyright.</p></div>
+        <div id="scnbox"><div class="scn" id="scn" data-who="0"><span class="scn-place">📍 ${place}</span><div class="bubble" id="bubble">${mark(ex[0])}</div>
+        <div class="cast">${avatar("a")}${avatar("b")}</div><button class="scn-play" id="replay" aria-label="Play again">▶ Play again</button></div>
+        <p class="from">A short ${accName} scene using <b>${esc(W.w)}</b> in everyday speech. In the phone app, real video clips of real people will play here.</p></div>`,
+    }[vs.tab];
+    const last=vs.tab==="real";
+    v.innerHTML=`<div class="quiz card">
+      <div class="qhead"><span>${LEVEL_NAME[vs.l]} · Stage ${vs.si+1} · Word ${vs.i+1} of 5</span><span class="dots">${words.map((_,i)=>`<i class="${i<vs.i?"ok":i===vs.i?"now":""}"></i>`).join("")}</span></div>
+      <div class="word-head"><h2 class="word">${esc(W.w)}</h2><span class="pos">${W.pos}</span><button class="icon big" id="hear" aria-label="Hear the word">🔊</button></div>
+      <div class="ctabs" role="tablist">${tabs.map(([k,n])=>`<button role="tab" data-tab="${k}" aria-selected="${vs.tab===k}">${n}</button>`).join("")}</div>
+      <div class="cbody">${body}</div>
+      <div class="qfoot"><button class="btn ghost" id="know">I know this word, skip</button><button class="btn" id="next">${last?"Next word →":"Next"}</button></div>
+      <div class="qfoot" style="margin-top:6px"><button class="reset" id="hub">All stages</button></div></div>`;
+    $("hear").onclick=()=>{stopScene();speak(W.w,lang)};
+    document.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>{stopScene();speak(b.dataset.say,lang,.9)});
+    document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{stopScene();vs.tab=b.dataset.tab;renderVocab()});
+    const order=tabs.map(t=>t[0]);
+    const nextWord=(known)=>{ stopScene(); state.types.vocab=(state.types.vocab||0)+(vs.i===4?1:0); if(!state.vl[W.w]){ state.vl[W.w]=known?"known":"learned"; const c=known?3:5; state.coins+=c; state.xp+=c; toast(`${known?"Already known":"Learned"}: ${W.w} +${c} coins`); save(); checkMilestones(); }
+      vs.i++; vs.tab="meaning"; render(); window.scrollTo(0,0); };
+    $("know").onclick=()=>nextWord(true);
+    $("next").onclick=()=>{ stopScene(); const k=order.indexOf(vs.tab); if(k<order.length-1){vs.tab=order[k+1];renderVocab()} else nextWord(false); };
+    $("hub").onclick=()=>{stopScene();vs={screen:"hub"};render()};
+    if(last){ const run=()=>playScene(ex,lang,mark); $("replay").onclick=run;
+      const word=W.w, scnTimer=setTimeout(run,300);
+      loadYG().then(ok=>{ const box=$("ygbox"); if(!ok||!box||vs.tab!=="real"||WORDS[vs.l][vs.si][vs.i]?.w!==word) return;
+        try{ const wdt=Math.min(640,box.parentElement.clientWidth);
+          const wg=new YG.Widget("ygw",{width:wdt,events:{onFetchDone:e=>{ if(!e||e.totalResult===0){ box.hidden=true; $("scnbox").hidden=false; run(); } }}});
+          clearTimeout(scnTimer); stopScene(); $("scnbox").hidden=true; box.hidden=false; wg.fetch(word,"english",acc);
+        }catch(e){} }); }
+    return;
+  }
+  if(vs.screen==="game") return renderGame();
+}
+
+
+// ---------- mini scenes: two characters act out the example sentences ----------
+function avatar(id){
+  const c=id==="a"?{skin:"#f1c27d",hair:"#3b2a1a",top:"#0f7c8c"}:{skin:"#8d5524",hair:"#1b1b1b",top:"#f4b23a"};
+  return `<svg class="av av-${id}" viewBox="0 0 80 90" aria-hidden="true"><rect x="14" y="58" width="52" height="32" rx="16" fill="${c.top}"/><circle cx="40" cy="36" r="22" fill="${c.skin}"/>
+  <path d="M18 32c0-16 10-22 22-22s22 6 22 22c-6-8-14-10-22-10s-16 2-22 10z" fill="${c.hair}"/><circle cx="32" cy="36" r="2.6" fill="#222"/><circle cx="48" cy="36" r="2.6" fill="#222"/>
+  <ellipse class="mouth" cx="40" cy="47" rx="6" ry="2" fill="#7a2e2e"/></svg>`;
+}
+let sceneRun=0, sceneTimer=null;
+function stopScene(){ sceneRun++; clearInterval(sceneTimer); try{speechSynthesis.cancel()}catch(e){} const s=$("scn"); if(s) s.classList.remove("talking"); }
+function playScene(lines,lang,mark){
+  stopScene(); const run=sceneRun; const scn=$("scn"), bub=$("bubble"); if(!scn) return;
+  const vs2=voices.filter(v=>norm(v.lang)===lang.toLowerCase());
+  const step=i=>{
+    if(run!==sceneRun||i>=lines.length||!$("scn")){ if(run===sceneRun&&$("scn")) scn.classList.remove("talking"); return; }
+    scn.dataset.who=i%2; scn.classList.add("talking"); bub.innerHTML=mark(lines[i]);
+    const spans=[...bub.querySelectorAll("span")]; const starts=[]; let pos=0;
+    lines[i].split(" ").forEach(t=>{starts.push(pos);pos+=t.length+1});
+    const hi=k=>spans.forEach((s,j)=>s.classList.toggle("on",j===k));
+    const fallback=()=>{ let k=0; clearInterval(sceneTimer); sceneTimer=setInterval(()=>{ if(run!==sceneRun){clearInterval(sceneTimer);return} hi(k++); if(k>spans.length){clearInterval(sceneTimer); scn.classList.remove("talking"); setTimeout(()=>step(i+1),700)} },330); };
+    if(!("speechSynthesis" in window)) return fallback();
+    const u=new SpeechSynthesisUtterance(lines[i]); u.lang=lang; u.rate=.9;
+    const v=vs2[i%2]||voiceFor(lang); if(v) u.voice=v; if(i%2&&vs2.length<2) u.pitch=1.25;
+    let gotBoundary=false, started=false;
+    u.onstart=()=>{started=true};
+    u.onboundary=e=>{ if(e.name&&e.name!=="word") return; gotBoundary=true; let k=0; while(k+1<starts.length&&starts[k+1]<=e.charIndex) k++; hi(k); };
+    u.onend=()=>{ if(run!==sceneRun) return; hi(-1); scn.classList.remove("talking"); setTimeout(()=>step(i+1),600); };
+    try{ speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){ return fallback(); }
+    setTimeout(()=>{ if(run===sceneRun&&!started) { try{speechSynthesis.cancel()}catch(e){} fallback(); } },1500);
+  };
+  step(0);
+}
+
+// ---------- YouGlish: real YouTube clips. Loads only where the page is allowed to reach youglish.com (not inside the Claude preview) ----------
+let ygPromise=null;
+function loadYG(){ if(ygPromise) return ygPromise;
+  ygPromise=new Promise(res=>{ if(window.YG&&YG.Widget) return res(true);
+    window.onYouglishAPIReady=()=>res(true);
+    try{ const sc=document.createElement("script"); sc.src="https://youglish.com/public/emb/widget.js"; sc.async=true; sc.onerror=()=>res(false); document.head.appendChild(sc); }catch(e){ res(false); }
+    setTimeout(()=>res(!!(window.YG&&YG.Widget)),8000); });
+  return ygPromise; }
+
+// ---------- Word Rush game ----------
+function gameQuestion(pool,all){
+  const W=pool[Math.floor(Math.random()*pool.length)];
+  const others=n=>shuffle(all.filter(x=>x.w!==W.w)).slice(0,n);
+  const type=Math.floor(Math.random()*3);
+  if(type===0) return {p:`Which word means <i>${esc(W.mean)}</i>?`,opts:shuffle([W.w,...others(3).map(x=>x.w)]),ans:W.w};
+  if(type===1){ const s=W.syn[0][0]; return {p:`Which word is closest in meaning to <b>${esc(W.w)}</b>?`,opts:shuffle([s,...others(3).map(x=>x.syn[0][0])]),ans:s}; }
+  const sent=W[pref()][0]; const blank=sent.replace(new RegExp("\\b"+W.w,"i"),"_____");
+  return {p:`Fill the gap: “${esc(blank)}”`,opts:shuffle([W.w,...others(3).map(x=>x.w)]),ans:W.w};
+}
+let gameTimer=null;
+function startGame(l,si){
+  const pool=WORDS[l][si]; const all=allWordsUpTo("advanced");
+  vs={screen:"game",l,si,pool,all,score:0,streak:0,time:60,q:gameQuestion(pool,all),over:false,coins:0};
+  clearInterval(gameTimer);
+  gameTimer=setInterval(()=>{ if(!vs||vs.screen!=="game"){clearInterval(gameTimer);return} vs.time--; const t=$("gtime"); if(t) t.textContent=vs.time; if(vs.time<=0){clearInterval(gameTimer);endGame()} },1000);
+  render(); window.scrollTo(0,0);
+}
+function endGame(){
+  vs.over=true; const key=vs.l+vs.si; const best=state.vbest[key]||0; vs.newBest=vs.score>best; if(vs.newBest) state.vbest[key]=vs.score;
+  state.coins+=vs.coins; state.xp+=vs.score*5; state.games=(state.games||0)+1; state.types.vocab=(state.types.vocab||0)+1; save(); checkMilestones(); renderGame();
+}
+function renderGame(){
+  const v=$("view");
+  if(vs.over){ v.innerHTML=`<div class="quiz result"><span class="eyebrow" style="color:var(--accent)">Word Rush · ${LEVEL_NAME[vs.l]} stage ${vs.si+1}</span>
+    <div class="big">${vs.score}</div><p class="sub">${vs.newBest?"New best score!":"words in 60 seconds"}</p>
+    <div class="earn"><span>+${vs.coins} coins</span><span>+${vs.score*5} XP</span></div>
+    <div class="qfoot" style="justify-content:center"><button class="btn ghost" id="hub">All stages</button><button class="btn ghost" id="learn">Learn these words</button><button class="btn" id="again">Play again</button></div></div>`;
+    $("hub").onclick=()=>{vs={screen:"hub"};render()}; $("again").onclick=()=>startGame(vs.l,vs.si); $("learn").onclick=()=>{vs={screen:"card",l:vs.l,si:vs.si,i:0,tab:"meaning"};render()}; return; }
+  const q=vs.q;
+  v.innerHTML=`<div class="quiz game"><div class="ghud"><span class="timer">⏱ <b id="gtime">${vs.time}</b>s</span><span>Score <b>${vs.score}</b></span><span class="streak ${vs.streak>=3?"hot":""}">🔥 ${vs.streak}</span></div>
+    <div class="prompt">${q.p}</div><div class="opts">${q.opts.map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div>
+    <p class="from">Right answer: 5 coins. Three in a row: double coins.</p>
+    <div class="qfoot"><button class="btn ghost" id="stop">Stop game</button></div></div>`;
+  document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    if(vs.lock) return; vs.lock=true; const ok=b.dataset.o===q.ans;
+    document.querySelectorAll(".opt").forEach(x=>{x.disabled=true; if(x.dataset.o===q.ans)x.classList.add("ok"); else if(x===b)x.classList.add("no")});
+    if(ok){vs.score++;vs.streak++;vs.coins+=vs.streak>=3?10:5}else vs.streak=0;
+    setTimeout(()=>{ vs.lock=false; if(vs.over||vs.screen!=="game") return; vs.q=gameQuestion(vs.pool,vs.all); renderGame(); }, ok?350:900);
+  });
+  $("stop").onclick=()=>{clearInterval(gameTimer);endGame()};
+}
+
+// ---------- views ----------
+function render(){
+  $("tabLearn").setAttribute("aria-selected",tab==="learn");
+  $("tabHouse").setAttribute("aria-selected",tab==="house");
+  renderBar();
+  if(tab==="learn") vs?renderVocab():quiz?renderQuiz():renderLearn(); else renderHouse();
+}
+
+function renderLearn(){
+  const card=([k,l])=>`
+    <div class="lesson"><span class="ico" aria-hidden="true">${l.icon}</span><span class="tag">${l.tag}</span><h3>${l.title}</h3><p>${l.desc}</p>
+    <span class="done">Played ${state.types[k]||0} time${state.types[k]===1?"":"s"}</span>
+    <button class="go" data-start="${k}">Start<span class="n"> · 5 questions</span></button></div>`;
+  const L=GROUPS.map(g=>`<section class="group"><div class="ghead"><span class="step">${g.step}</span><h3>${g.title}</h3><p>${g.desc}</p></div>
+    <div class="lessons">${Object.entries(LESSONS).filter(([,l])=>l.group===g.id).map(card).join("")}</div></section>`).join("");
+  const M=MILESTONES.map(m=>{const g=state.got.includes(m.id);return `<li class="${g?"got":""}"><span class="chk">${g?"✓":""}</span><span>${esc(m.label)}</span><span class="rw">+${m.reward}</span></li>`}).join("");
+  $("view").innerHTML=`
+    <div class="path"><span class="eyebrow">Communication skills</span><h2>Speak English with confidence, anywhere.</h2>
+      <p>Build your skills in three steps. Each right answer gives 10 coins and 10 XP, and a perfect round adds 20 coins.</p></div>
+    ${L}
+    <div class="sec-title"><h2>Milestones</h2><p>${state.got.length} of ${MILESTONES.length} reached</p></div>
+    <ul class="miles">${M}</ul>
+    <p class="note">Your progress is saved in this browser only. <button class="reset" id="resetBtn">Start over</button></p>`;
+  document.querySelectorAll("[data-start]").forEach(b=>b.onclick=()=>startQuiz(b.dataset.start));
+  $("resetBtn").onclick=()=>{ if($("resetBtn").dataset.sure){state=fresh();save();render();toast("Progress reset")} else {$("resetBtn").dataset.sure=1;$("resetBtn").textContent="Tap again to erase everything"} };
+}
+
+function startQuiz(kind){ if(kind==="vocab") return openVocab(); loadVoices(); quiz={kind,qs:LESSONS[kind].build(),i:0,marks:[],answered:false,score:0}; render(); window.scrollTo(0,0); }
+
+function renderQuiz(){
+  const q=quiz.qs[quiz.i];
+  if(!q){ return renderResult(); }
+  const dots=quiz.qs.map((_,i)=>`<i class="${quiz.marks[i]===true?"ok":quiz.marks[i]===false?"no":i===quiz.i?"now":""}"></i>`).join("");
+  if(q.speak) return renderSpeak(q,dots);
+  let listen="";
+  if(q.listen){ listen=`<div class="listen"><button id="play">🔊 Play the word</button>${q.autoplay?'<button id="slow">🐢 Slower</button>':""}</div>`; }
+  else if(q.say){ listen=`<div class="listen"><button id="sayUS">🔊 US</button><button id="sayUK">🔊 UK</button></div>`; }
+  const warn=quiz.i!==0?"":(quiz.kind==="accent"&&!hasAccents())?`<div class="warn">This device doesn't have both an American and a British voice, so this round uses word and spelling questions. Try Chrome or Safari for listening questions.</div>`:q.noVoice?`<div class="warn">This device has no ${q.noVoice} voice, so this round teaches the sounds in writing. Try Chrome or Safari to hear them.</div>`:"";
+  $("view").innerHTML=`<div class="quiz">
+    <div class="qhead"><span>${LESSONS[quiz.kind].tag} · Question ${quiz.i+1} of ${quiz.qs.length}</span><span class="dots">${dots}</span></div>
+    ${warn}
+    ${q.scene?`<span class="scene-tag">${esc(q.scene)} · ${quiz.i===0?"they start":"they say"}</span>`:""}
+    <div class="prompt">${q.prompt}</div>${q.sub?`<p class="sub">${q.sub}</p>`:'<p class="sub"></p>'}
+    ${listen}
+    <div class="opts">${q.opts.map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div>
+    <div id="fb"></div>
+    <div class="qfoot"><button class="btn ghost" id="quit">Leave lesson</button><button class="btn" id="next" hidden>Next</button></div></div>`;
+  if(q.listen){ $("play").onclick=()=>speak(q.listen.w,q.listen.lang); if(q.autoplay){ $("slow").onclick=()=>speak(q.listen.w,q.listen.lang,.55); setTimeout(()=>speak(q.listen.w,q.listen.lang),250); } }
+  if(q.say){ $("sayUS").onclick=()=>speak(q.say,"en-US"); $("sayUK").onclick=()=>speak(q.say,"en-GB"); }
+  document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(b));
+  $("quit").onclick=()=>{quiz=null;render()};
+  $("next").onclick=()=>{quiz.i++;quiz.answered=false;render()};
+}
+
+// ---------- speaking practice ----------
+let dict=null, heardText="", partial="";
+(async()=>{ try{ dict=await window.claude?.use?.("dictation") }catch(e){ dict=null }
+  if(!dict) return;
+  dict.onPartial(e=>{partial=e.text;updHeard()});
+  dict.onFinal(e=>{heardText+=e.text;partial="";updHeard()});
+  dict.onState(e=>{ updMic(e.state);
+    if(e.state==="idle"){ const q=quiz&&quiz.qs[quiz.i]; if(q&&q.speak&&!quiz.answered&&heardText.trim()) gradeSpeak(); } });
+  if(quiz&&quiz.qs[quiz.i]?.speak&&!quiz.answered) render();
+})();
+function updHeard(){ const h=$("heard"); if(h) h.textContent=(heardText+" "+partial).trim()||"Your words will appear here."; }
+function updMic(state){ const m=$("mic"); if(!m) return; const on=state&&state!=="idle"; m.classList.toggle("on",on); m.textContent=on?"⏹ Stop":"🎤 Tap and speak"; }
+const words=s=>s.toLowerCase().replace(/[’]/g,"'").replace(/[^a-z' ]/g," ").split(/\s+/).filter(Boolean);
+
+function renderSpeak(q,dots){
+  const fallback=!dict;
+  $("view").innerHTML=`<div class="quiz">
+    <div class="qhead"><span>Speaking · Sentence ${quiz.i+1} of ${quiz.qs.length}</span><span class="dots">${dots}</span></div>
+    <div class="prompt target" id="target">${q.prompt}</div><p class="sub">${q.sub}</p>
+    <div class="listen"><button id="sayUS">🔊 US</button><button id="sayUK">🔊 UK</button><button id="slow">🐢 Slower</button></div>
+    ${fallback?`<div class="warn">The microphone works in Chrome on a computer and in the Claude desktop app. Here, say the sentence out loud, then rate yourself honestly.</div>
+      <div class="opts"><button class="opt" id="selfOk">I said it clearly</button><button class="opt" id="selfNo">I need more practice</button></div>`
+     :`<button class="mic" id="mic">🎤 Tap and speak</button><div class="heard" id="heard">Your words will appear here.</div>`}
+    <div id="fb"></div>
+    <div class="qfoot"><button class="btn ghost" id="quit">Leave lesson</button><button class="btn" id="next" hidden>Next</button></div></div>`;
+  $("sayUS").onclick=()=>speak(q.say,"en-US"); $("sayUK").onclick=()=>speak(q.say,"en-GB"); $("slow").onclick=()=>speak(q.say,"en-US",.6);
+  $("quit").onclick=()=>{ if(dict&&dict.active()) dict.stop(); quiz=null; render(); };
+  $("next").onclick=()=>{quiz.i++;quiz.answered=false;render()};
+  if(fallback){ $("selfOk").onclick=()=>finishSpeak(true,"Great job. Saying sentences out loud every day builds real confidence."); $("selfNo").onclick=()=>finishSpeak(false,"That's fine. Listen once more at the slower speed, then try again tomorrow."); return; }
+  heardText=""; partial="";
+  $("mic").onclick=()=>{
+    if(dict.active()){ dict.stop(); return; }
+    heardText=""; partial=""; updHeard();
+    dict.start({language:"en"}).catch(err=>{
+      const msg={not_granted:"The microphone is turned off for this page. You can turn it on in the page's Permissions menu.",dismissed:"Tap the button again when you're ready.",unavailable:"Speaking practice isn't available on this device.",rate_limited:"The microphone is busy. Try again in a moment."}[err.code]||"Something went wrong with the microphone. Try again.";
+      if(err.code!=="stopped") $("heard").textContent=msg;
+    });
+  };
+}
+function gradeSpeak(){
+  const q=quiz.qs[quiz.i]; const said=words(heardText); const pool=said.slice();
+  const tw=q.speak.split(/\s+/);
+  let hits=0;
+  const marked=tw.map(tok=>{ const w=words(tok)[0]; const idx=w?pool.indexOf(w):-1; if(idx>=0){pool.splice(idx,1);hits++;return `<span class="hit">${esc(tok)}</span>`} return `<span class="miss">${esc(tok)}</span>`; }).join(" ");
+  const pct=Math.round(hits/tw.length*100);
+  $("target").innerHTML=marked;
+  finishSpeak(pct>=70,`You matched ${pct}% of the words. ${pct>=70?"Clear and understandable!":"The underlined words were hard to hear. Listen again and try the next one."}<br><i>You said: “${esc(heardText.trim())}”</i>`);
+}
+function finishSpeak(ok,msg){
+  if(quiz.answered) return; quiz.answered=true;
+  const before=lvl(state.xp);
+  quiz.marks[quiz.i]=ok; if(ok){quiz.score++;state.correct++;state.coins+=10;state.xp+=10;}
+  document.querySelectorAll(".opt").forEach(b=>b.disabled=true);
+  const mic=$("mic"); if(mic) mic.hidden=true;
+  $("fb").innerHTML=`<div class="fb ${ok?"ok":"no"}"><strong>${ok?"Well said! +10 coins":"Keep practising"}</strong>${msg}</div>`;
+  $("next").hidden=false; $("next").textContent=quiz.i===quiz.qs.length-1?"See results":"Next";
+  if(lvl(state.xp)>before){ const r=ROOMS.find(r=>r.unlock===lvl(state.xp)); toast(`Level ${lvl(state.xp)}!${r?" The "+r.name.toLowerCase()+" is open.":""}`); }
+  save(); renderBar(); document.querySelectorAll(".dots i")[quiz.i].className=ok?"ok":"no";
+}
+
+function answer(btn){
+  if(quiz.answered) return; quiz.answered=true;
+  const q=quiz.qs[quiz.i], ok=btn.dataset.o===q.ans;
+  quiz.marks[quiz.i]=ok; if(ok){quiz.score++;state.correct++;state.coins+=10;state.xp+=10;}
+  const lvBefore=lvl(state.xp-(ok?10:0));
+  document.querySelectorAll(".opt").forEach(b=>{b.disabled=true; if(b.dataset.o===q.ans)b.classList.add("ok"); else if(b===btn)b.classList.add("no");});
+  let extra="";
+  if(q.compare){ extra=`<div class="listen" style="margin:10px 0 0"><button id="cmpUS">🔊 Hear American</button><button id="cmpUK">🔊 Hear British</button></div>`; }
+  $("fb").innerHTML=`<div class="fb ${ok?"ok":"no"}"><strong>${ok?"Correct! +10 coins":"Not quite"}</strong>${q.why}${extra}</div>`;
+  if(q.compare){ $("cmpUS").onclick=()=>speak(q.compare,"en-US"); $("cmpUK").onclick=()=>speak(q.compare,"en-GB"); }
+  $("next").hidden=false; $("next").textContent=quiz.i===quiz.qs.length-1?"See results":"Next"; $("next").focus();
+  if(lvl(state.xp)>lvBefore){ const r=ROOMS.find(r=>r.unlock===lvl(state.xp)); toast(`Level ${lvl(state.xp)}!${r?" The "+r.name.toLowerCase()+" is open.":""}`); }
+  save(); renderBar();
+  document.querySelectorAll(".dots i")[quiz.i].className=ok?"ok":"no";
+}
+
+function renderResult(){
+  const perfect=quiz.score===quiz.qs.length; const bonus=perfect?20:0;
+  if(!quiz.counted){ quiz.counted=true; state.rounds++; state.types[quiz.kind]=(state.types[quiz.kind]||0)+1; if(perfect){state.perfect++;state.coins+=bonus;} checkMilestones(); }
+  const kind=quiz.kind;
+  $("view").innerHTML=`<div class="quiz result">
+    <h2>${perfect?"Perfect round!":quiz.score>=3?"Nice work!":"Keep practising!"}</h2>
+    <div class="big">${quiz.score} / ${quiz.qs.length}</div>
+    <div class="earn"><span>+${quiz.score*10+bonus} coins</span><span>+${quiz.score*10} XP</span></div>
+    <div class="qfoot" style="justify-content:center"><button class="btn ghost" id="again">Play again</button><button class="btn" id="toHouse">Spend coins on my house</button></div></div>`;
+  $("again").onclick=()=>startQuiz(kind);
+  $("toHouse").onclick=()=>{quiz=null;tab="house";render()};
+}
+
+function renderHouse(){
+  const r=ROOMS.find(x=>x.id===room); const open=lvl(state.xp)>=r.unlock;
+  const owned=ITEMS.filter(i=>i.room===room&&state.owned.includes(i.id)).sort((a,b)=>a.y-b.y);
+  const tabs=ROOMS.map(x=>{const o=lvl(state.xp)>=x.unlock;return `<button role="tab" data-room="${x.id}" aria-selected="${x.id===room}" class="${o?"":"locked"}">${o?"":"🔒 "}${x.name}</button>`}).join("");
+  const scene=`<div class="scene"><div class="wall" style="background:${r.wall}"></div><div class="floor" style="background:${r.floor}"></div>
+    ${owned.map(i=>`<div class="item" style="left:${i.x}%;top:${i.y}%;width:${i.w}%">${i.svg}</div>`).join("")}
+    ${open&&!owned.length?`<div class="empty">This room is empty. Buy something below to decorate it.</div>`:""}
+    ${open?"":`<div class="lockmsg">Reach level ${r.unlock} to open the ${r.name.toLowerCase()}.<br>Keep doing lessons to earn XP.</div>`}</div>`;
+  const shop=ITEMS.filter(i=>i.room===room).map(i=>{
+    const own=state.owned.includes(i.id), afford=state.coins>=i.price;
+    return `<div class="ware ${own?"own":""}"><div class="pic">${i.svg}</div><span class="nm">${esc(i.name)}</span>
+      <button data-buy="${i.id}" ${own||!open||!afford?"disabled":""}>${own?"In your home":`<span class="coin"></span>${i.price}`}</button></div>`}).join("");
+  $("view").innerHTML=`<div class="sec-title"><h2>My house</h2><p>${state.owned.length} of ${ITEMS.length} items collected</p></div>
+    <div class="rooms" role="tablist">${tabs}</div>${scene}
+    <div class="sec-title"><h3>Shop for the ${r.name.toLowerCase()}</h3><p>${open?"Not enough coins? Play a lesson to earn more.":"Locked for now"}</p></div>
+    <div class="shop">${shop}</div>`;
+  document.querySelectorAll("[data-room]").forEach(b=>b.onclick=()=>{room=b.dataset.room;render()});
+  document.querySelectorAll("[data-buy]").forEach(b=>b.onclick=()=>{
+    const it=ITEMS.find(i=>i.id===b.dataset.buy); if(state.coins<it.price) return;
+    state.coins-=it.price; state.owned.push(it.id); save(); toast(`${it.name} added to your ${r.name.toLowerCase()}!`); checkMilestones(); render();
+  });
+}
+
+$("tabLearn").onclick=()=>{tab="learn";render()};
+$("tabHouse").onclick=()=>{stopScene();tab="house";render()};
+render();
+</script>
+</body></html>
