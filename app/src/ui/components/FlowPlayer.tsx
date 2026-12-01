@@ -134,7 +134,7 @@ export function FlowPlayer({ flow: f, ix, onChange, onAnswer, onFinish, onExit, 
         {step.type === 'ask' && (
           <div className="ask">
             <span className="ask-label">{label(step.q)}</span>
-            <h1 ref={head} tabIndex={-1} className="ask-prompt">
+            <h1 ref={head} tabIndex={-1} className={`ask-prompt ${step.q.kind === 'pick-meaning' ? 'word' : ''}`}>
               {step.q.kind === 'pick-meaning' ? step.q.prompt.replace(/^What does "(.*)" mean\?$/, '$1') : step.q.prompt}
             </h1>
             {step.of !== undefined && <p className="muted">Let's try this one again.</p>}

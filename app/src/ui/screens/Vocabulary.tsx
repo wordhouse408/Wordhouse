@@ -18,6 +18,7 @@ import { go, href, withWord, type Route } from '../router';
 import type { WordIndex } from '../useWords';
 
 const LEVEL_CHALLENGE_SIZE = 20;
+export const LEVEL_ICON: Record<string, string> = { starter: '🌱', basic: '🧱', intermediate: '🏠', advanced: '🏛️', pro: '💼', expert: '🎓', master: '👑' };
 const DISTRICT_CHALLENGE_SIZE = 15;
 
 export function Vocabulary({ index: ix, route }: { index: WordIndex; route: Route }) {
@@ -59,18 +60,26 @@ function Levels({ ix }: { ix: WordIndex }) {
           const words = ix.words.filter((w) => w.level === l.id);
           const isOpen = open.includes(l.id);
           return (
-            <div key={l.id} className={`card level ${isOpen ? '' : 'locked'}`}>
-              <div className="row">
-                <h2>{l.title}</h2>
-                <span className="grow" />
-                <span className="tag">{l.standard}</span>
-                <span className="tag">{isOpen ? 'Open' : '🔒 Locked'}</span>
+            <div key={l.id} className={`card level lv-${l.id} ${isOpen ? '' : 'locked'}`}>
+              <div className="lvl-head">
+                <span className="lvl-icon" aria-hidden="true">
+                  {isOpen ? LEVEL_ICON[l.id] : '🔒'}
+                </span>
+                <div>
+                  <h2>{l.title}</h2>
+                  <span className="lvl-std">{l.standard}</span>
+                </div>
               </div>
               <p>{l.purpose}</p>
               {words.length ? (
-                <p className="muted">
-                  {words.length} words · {provenCount(p, words)} proven
-                </p>
+                <>
+                  <div className="lvl-prog small" aria-hidden="true">
+                    <i style={{ width: `${(provenCount(p, words) / words.length) * 100}%` }} />
+                  </div>
+                  <p className="muted">
+                    {words.length} words · {provenCount(p, words)} proven
+                  </p>
+                </>
               ) : (
                 <p className="muted">No words yet. This level is being written; it does not block the next level.</p>
               )}
@@ -104,10 +113,14 @@ function LevelView({ ix, level, route }: { ix: WordIndex; level: LevelId; route:
   return (
     <>
       <Crumbs items={crumbsFor(ix, level)} />
-      <h1>{l.title}</h1>
-      <p className="lead">
-        {l.standard} · {l.purpose}
-      </p>
+      {!(open && ds.length === 1) && (
+        <>
+          <h1>{l.title}</h1>
+          <p className="lead">
+            {l.standard} · {l.purpose}
+          </p>
+        </>
+      )}
       {!open && (
         <div className="card notyet">
           <b>This level is locked.</b>
@@ -118,8 +131,8 @@ function LevelView({ ix, level, route }: { ix: WordIndex; level: LevelId; route:
         </div>
       )}
       {open && p.levels.current !== level && (
-        <button className="btn ghost" onClick={() => setLevel(level)}>
-          Make {l.title} my current level
+        <button className="link set-level" onClick={() => setLevel(level)}>
+          ☆ Make {l.title} my current level
         </button>
       )}
       {open && ds.length === 1 && <DistrictBody ix={ix} district={ds[0]} route={route} />}
@@ -174,69 +187,116 @@ function DistrictBody({ ix, district: d, route }: { ix: WordIndex; district: Dis
     go(['learn', 'vocab', d.level, d.id, 'm', String(m.n)]);
   };
   const words = ix.words.filter((w) => w.district === d.id);
+  const passed = ms.filter((m) => m.passed).length;
+  const here = ms.find((m) => m.open && !m.passed) ?? ms[ms.length - 1];
+  const [picked, setPicked] = useState<string | undefined>(here?.id);
+  const [allWords, setAllWords] = useState(false);
+  // A winding path like a board game: each circle is a mission of 20 words.
+  const shift = (i: number) => Math.round(Math.sin(i * 0.9) * 70);
   return (
     <>
-      <p className="lead">
-        {words.length} words in {ms.length} missions. Each mission: learn the words one at a time and use them straight away, then a short check ({passMark('mission')} to pass).
-      </p>
-      <div className="missions">
-        {ms.map((m) => {
+      <div className={`lvl-banner lv-${d.level}`}>
+        <span className="lvl-icon" aria-hidden="true">
+          {LEVEL_ICON[d.level]}
+        </span>
+        <div className="lvl-text">
+          <b>{d.title}</b>
+          <span>{ix.levels.find((x) => x.id === d.level)?.standard}</span>
+          <span>
+            {words.length} words · {ms.length} missions
+          </span>
+        </div>
+        <div className="lvl-prog" aria-label={`${passed} of ${ms.length} missions passed`}>
+          <i style={{ width: `${(passed / Math.max(1, ms.length)) * 100}%` }} />
+        </div>
+        <span className="lvl-prog-t">
+          {passed} of {ms.length} passed
+        </span>
+      </div>
+      <p className="path-help">Tap a circle. Learn the 20 words, play with them, then pass the check ({passMark('mission')}).</p>
+      <ol className={`path missions lv-${d.level}`}>
+        {ms.map((m, i) => {
           const running = p.runs[m.id];
+          const isHere = m.id === here?.id && !m.passed;
+          const sel = picked === m.id;
           return (
-            <div key={m.id} className={`card mission ${m.open ? '' : 'locked'}`}>
-              <b>Mission {m.n}</b>
-              <span className="muted">
-                {m.senses.length} words{m.passed ? ` · best ${Math.round(m.best * 100)}%` : ''}
-              </span>
-              {m.open ? (
-                running ? (
-                  <a className="btn" href={href(['learn', 'vocab', d.level, d.id, 'm', String(m.n)])}>
-                    Continue
-                  </a>
-                ) : (
-                  <div className="row mission-actions">
-                    <button className="btn" onClick={() => begin(m, 'learn')}>
-                      📖 Learn
-                    </button>
-                    <a className="btn ghost" href={href(['games', 'rush'], { m: m.id })}>
-                      🎮 Play
-                    </a>
-                    <button className="btn ghost" onClick={() => begin(m, 'test')}>
-                      ✅ Test
-                    </button>
-                  </div>
-                )
-              ) : (
-                <span className="tag">🔒 Pass mission {m.n - 1} first</span>
+            <li key={m.id} className={`mission ${m.open ? '' : 'locked'} ${m.passed ? 'done' : ''} ${isHere ? 'here' : ''}`}>
+              <div className="node-wrap" style={{ transform: `translateX(${shift(i)}px)` }}>
+                {isHere && !sel && <span className="start-bubble">START</span>}
+                <button
+                  className="node"
+                  onClick={() => setPicked(sel ? undefined : m.id)}
+                  aria-expanded={sel}
+                  aria-label={`Mission ${m.n}${m.passed ? ', passed' : m.open ? '' : ', locked'}`}
+                >
+                  {m.passed ? '★' : m.open ? m.n : '🔒'}
+                </button>
+              </div>
+              {sel && (
+                <div className="node-pop" role="group" aria-label={`Mission ${m.n}`}>
+                  <b>Mission {m.n}</b>
+                  <span>
+                    {m.senses.length} words{m.passed ? ` · best ${Math.round(m.best * 100)}%` : ''}
+                  </span>
+                  {m.open ? (
+                    running ? (
+                      <a className="btn big" href={href(['learn', 'vocab', d.level, d.id, 'm', String(m.n)])}>
+                        Continue
+                      </a>
+                    ) : (
+                      <div className="row mission-actions">
+                        <button className="btn" onClick={() => begin(m, 'learn')}>
+                          📖 Learn
+                        </button>
+                        <a className="btn ghost" href={href(['games', 'rush'], { m: m.id })}>
+                          🎮 Play
+                        </a>
+                        <button className="btn ghost" onClick={() => begin(m, 'test')}>
+                          ✅ Test
+                        </button>
+                      </div>
+                    )
+                  ) : (
+                    <span className="lock-note">🔒 Pass mission {m.n - 1} first, or take the level check to test out.</span>
+                  )}
+                </div>
               )}
-              {m.passed && <span className="tag ok">Passed</span>}
-            </div>
-          );
-        })}
-      </div>
-      <div className="card">
-        <b>Level check</b>
-        <p className="muted">
-          {DISTRICT_CHALLENGE_SIZE} questions from all {words.length} words. Pass with {passMark('district')} to finish this level. You can take it any time to test out.
-        </p>
-        <a className="btn ghost" href={href(['learn', 'vocab', d.level, d.id, 'challenge'])}>
-          {districtDone(p, d.id) ? 'Take it again' : 'Take the challenge'}
-        </a>
-      </div>
-      <h2>All words</h2>
-      <ul className="wordlist">
-        {words.map((w) => {
-          const r = p.words[w.sense] ?? newRecord();
-          return (
-            <li key={w.sense}>
-              <a href={withWord(route, w.sense)}>
-                <b>{w.word}</b> <span className="muted">{w.meaning}</span>
-              </a>
-              <span className={`brick b-${r.state}`}>{BRICK_LABEL[r.state]}</span>
             </li>
           );
         })}
-      </ul>
+        <li className="mission trophy">
+          <a className="node" href={href(['learn', 'vocab', d.level, d.id, 'challenge'])} aria-label="Level check">
+            🏆
+          </a>
+          <div className="trophy-t">
+            <b>Level check</b>
+            <span>
+              {DISTRICT_CHALLENGE_SIZE} questions from all {words.length} words. Pass with {passMark('district')} to finish the level, or to test out any time.
+            </span>
+            <a className="btn ghost" href={href(['learn', 'vocab', d.level, d.id, 'challenge'])}>
+              {districtDone(p, d.id) ? 'Take it again' : 'Take the level check'}
+            </a>
+          </div>
+        </li>
+      </ol>
+      <button className="btn ghost wide" onClick={() => setAllWords(!allWords)} aria-expanded={allWords}>
+        {allWords ? 'Hide the word list' : `See all ${words.length} words`}
+      </button>
+      {allWords && (
+        <ul className="wordlist">
+          {words.map((w) => {
+            const r = p.words[w.sense] ?? newRecord();
+            return (
+              <li key={w.sense}>
+                <a href={withWord(route, w.sense)}>
+                  <b>{w.word}</b> <span className="muted">{w.meaning}</span>
+                </a>
+                <span className={`brick b-${r.state}`}>{BRICK_LABEL[r.state]}</span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </>
   );
 }
