@@ -135,9 +135,17 @@ const ok = (c, m) => { if (!c) throw new Error('FAILED: ' + m); console.log('ok 
   for (const id of ['vocabulary', 'grammar', 'comprehension', 'clarity', 'voice', 'body', 'connection', 'influence', 'showmanship']) {
     await p.goto(BASE + '#/skills/a/' + id);
     await p.waitForSelector('.ac9-head');
-    tiles += await p.locator('.skill-tile:not(.soon)').count();
+    const subs = await p.$$eval('.subj:has(.subj-badge.ok)', (xs) => xs.map((x) => x.getAttribute('href')));
+    for (const h of subs) {
+      await p.goto(BASE + h);
+      await p.waitForSelector('.topic-row, .chip');
+      tiles += await p.locator('.skill-tile').count();
+    }
   }
   ok(tiles === 34, 'all 34 skill areas are inside the nine academies');
+  await p.goto(BASE + '#/skills/a/voice/5.6');
+  await p.click('.topic-head:has-text("Pitch")');
+  ok(await p.isVisible('.chip:text-is("Range")'), 'a topic opens to show its parts (Voice › Modulation › Pitch)');
   await p.goto(BASE + '#/skills/show');
   await p.waitForSelector('.contrast-card');
   ok(await p.isVisible('text=3 lessons · more coming'), 'honest label on a new academy');

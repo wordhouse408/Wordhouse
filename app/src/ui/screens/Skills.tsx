@@ -5,7 +5,10 @@ import { Crumbs } from '../components/Crumbs';
 import { ErrorBox, Loading } from '../components/Status';
 import { href, type Route } from '../router';
 import { LessonFlow } from './Lessons';
-import { ACADEMIES9, TIERS, academyOf } from '../academies9';
+import { ACADEMIES9, ACTIONS, TIERS, homeOf } from '../academies9';
+import { useState } from 'react';
+import { ChevronDown } from 'lucide-react';
+import type { HAcademy, HSubject } from '../hierarchy';
 
 // Every skill academy in one place, grouped, with an honest label for how much is ready.
 
@@ -24,13 +27,16 @@ export function Skills({ route }: { route: Route }) {
   const big = id === 'a' ? ACADEMIES9.find((x) => x.id === sub) : undefined;
   if (id === 'a') {
     if (!big) return <ErrorBox message="This academy does not exist." />;
+    const subj = lid ? big.subjects.find((x) => x.n === lid) : undefined;
+    if (lid && !subj) return <ErrorBox message="This subject does not exist." />;
+    const areas = (s: HSubject) => s.has.map((h) => c.data!.academies.find((x) => x.id === h)).filter((x): x is Academy => !!x);
+    if (subj) return <SubjectView ac={big} s={subj} areas={areas(subj)} />;
     const Icon = big.icon;
-    const subjects = big.has.map((h) => c.data!.academies.find((x) => x.id === h)).filter((x): x is Academy => !!x);
-    const more = Math.max(0, big.subjects - subjects.length);
+    const withLessons = big.subjects.filter((x) => areas(x).length).length;
     return (
-      <>
+      <div style={{ ['--ac' as string]: big.color }}>
         <Crumbs items={[{ label: 'Academies', path: ['skills'] }, { label: big.title }]} />
-        <div className="ac9-head" style={{ ['--ac' as string]: big.color }}>
+        <div className="ac9-head">
           <span className="ac9-icon big" aria-hidden="true">
             <Icon size={34} strokeWidth={2} />
           </span>
@@ -40,36 +46,50 @@ export function Skills({ route }: { route: Route }) {
             <p>{big.line}</p>
           </div>
         </div>
-        <p className="muted">
-          {subjects.length} of {big.subjects} subjects in the app{more ? ` · ${more} more coming` : ''}
+        <p className="muted small-gap">
+          {big.subjects.length} subjects · {withLessons} with lessons now
         </p>
-        <div className="skill-grid">
-          {subjects.map((x) => (
-            <a key={x.id} className="skill-tile" href={href(['skills', x.id])}>
-              <span className="st-icon" aria-hidden="true">
-                {x.icon}
-              </span>
-              <b>{x.title}</b>
-              <span className={`st-status ${x.link ? 'ok' : ''}`}>{status(x)}</span>
-            </a>
-          ))}
-          {more > 0 && (
-            <div className="skill-tile soon" aria-label={`${more} more subjects coming`}>
-              <span className="st-icon" aria-hidden="true">
-                ＋
-              </span>
-              <b>{more} more subjects</b>
-              <span className="st-status">Coming soon</span>
-            </div>
-          )}
+        <div className="subj-list">
+          {big.subjects.map((x) => {
+            const SI = x.icon;
+            const ready = areas(x).length > 0;
+            return (
+              <a key={x.n} className="subj" href={href(['skills', 'a', big.id, x.n])}>
+                <span className="subj-icon" aria-hidden="true">
+                  <SI size={22} strokeWidth={2} />
+                </span>
+                <span className="subj-text">
+                  <b>
+                    <span className="ac9-n">{x.n}</span> {x.title}
+                  </b>
+                  <span>{x.topics.length} topics</span>
+                </span>
+                <span className={`subj-badge ${ready ? 'ok' : ''}`}>{ready ? 'Lessons' : 'Soon'}</span>
+              </a>
+            );
+          })}
+          {big.links.map((l) => {
+            const [toA, toN] = l.to.split('/');
+            return (
+              <a key={l.n} className="subj link-subj" href={href(['skills', 'a', toA, toN])}>
+                <span className="subj-icon" aria-hidden="true">
+                  ↗
+                </span>
+                <span className="subj-text">
+                  <b>{l.title}</b>
+                  <span>{l.why}</span>
+                </span>
+              </a>
+            );
+          })}
         </div>
-      </>
+      </div>
     );
   }
   const a = c.data.academies.find((x) => x.id === id);
   if (id && !a) return <ErrorBox message="This skill does not exist." />;
-  const parent = a ? academyOf(a.id) : undefined;
-  const up = parent ? { label: parent.title, path: ['skills', 'a', parent.id] } : { label: 'Academies', path: ['skills'] };
+  const home = a ? homeOf(a.id) : undefined;
+  const up = home ? { label: home.s.title, path: ['skills', 'a', home.a.id, home.s.n] } : { label: 'Academies', path: ['skills'] };
   const topic = a && sub === 'lesson' ? (lid ? lessonsOf(a).find((t) => t.id === lid) : a.starter) : undefined;
   if (a && topic) {
     const r = lessons[`academy:${a.id}/${topic.id}`];
@@ -134,7 +154,7 @@ export function Skills({ route }: { route: Route }) {
           <div className="ac9-list">
             {ACADEMIES9.filter((x) => x.tier === t.id).map((x) => {
               const Icon = x.icon;
-              const ready = x.has.filter((h) => c.data!.academies.some((y) => y.id === h)).length;
+              const ready = x.subjects.filter((y) => y.has.some((h) => c.data!.academies.some((z) => z.id === h))).length;
               return (
                 <a key={x.id} className="ac9" href={href(['skills', 'a', x.id])} style={{ ['--ac' as string]: x.color }}>
                   <span className="ac9-icon" aria-hidden="true">
@@ -146,7 +166,7 @@ export function Skills({ route }: { route: Route }) {
                     </b>
                     <span>{x.line}</span>
                     <span className="ac9-count">
-                      {ready} of {x.subjects} subjects in the app
+                      {x.subjects.length} subjects · {ready} with lessons now
                     </span>
                   </span>
                   <span className="ac9-go" aria-hidden="true">
@@ -159,5 +179,98 @@ export function Skills({ route }: { route: Route }) {
         </section>
       ))}
     </>
+  );
+}
+
+/** One subject: lessons already in the app first, then every topic. Topics with deeper parts open up. */
+function SubjectView({ ac, s, areas }: { ac: HAcademy; s: HSubject; areas: Academy[] }) {
+  const [open, setOpen] = useState<string | null>(null);
+  const Icon = s.icon;
+  const deep = s.topics.filter((t) => t.subs?.length);
+  const flat = s.topics.filter((t) => !t.subs?.length);
+  return (
+    <div style={{ ['--ac' as string]: ac.color }}>
+      <Crumbs items={[{ label: 'Academies', path: ['skills'] }, { label: ac.title, path: ['skills', 'a', ac.id] }, { label: s.title }]} />
+      <p className="trail" aria-label="Where you are">
+        Academies › {ac.title} › {s.title}
+      </p>
+      <div className="ac9-head">
+        <span className="ac9-icon big" aria-hidden="true">
+          <Icon size={32} strokeWidth={2} />
+        </span>
+        <div>
+          <span className="ac9-n">
+            {ac.title} · {s.n}
+          </span>
+          <h1>{s.title}</h1>
+          <p>{s.topics.length} topics</p>
+        </div>
+      </div>
+      {s.note && <p className="subj-note">{s.note}</p>}
+      {areas.length > 0 && (
+        <>
+          <h2>Start learning</h2>
+          <div className="skill-grid">
+            {areas.map((x) => (
+              <a key={x.id} className="skill-tile" href={href(['skills', x.id])}>
+                <span className="st-icon" aria-hidden="true">
+                  {x.icon}
+                </span>
+                <b>{x.title}</b>
+                <span className={`st-status ${x.link ? 'ok' : ''}`}>{status(x)}</span>
+              </a>
+            ))}
+          </div>
+        </>
+      )}
+      <h2>Topics</h2>
+      {deep.map((t) => {
+        const TI = t.icon;
+        const isOpen = open === t.title;
+        return (
+          <div key={t.title} className={`topic-row ${isOpen ? 'open' : ''}`}>
+            <button className="topic-head" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : t.title)}>
+              {TI && (
+                <span className="topic-icon" aria-hidden="true">
+                  <TI size={18} />
+                </span>
+              )}
+              <b>{t.title}</b>
+              <span className="muted">{t.subs!.length}</span>
+              <ChevronDown size={18} className="chev" aria-hidden="true" />
+            </button>
+            {isOpen && (
+              <div className="chips">
+                {t.subs!.map((x) => (
+                  <span key={x} className="chip">
+                    {x}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+        );
+      })}
+      <div className="chips">
+        {flat.map((t) => (
+          <span key={t.title} className="chip">
+            {t.title}
+          </span>
+        ))}
+      </div>
+      {!areas.length && <p className="muted">Lessons for this subject are being written. They will appear here, topic by topic.</p>}
+      <h2>How you learn each topic</h2>
+      <div className="actions-row">
+        {ACTIONS.map((x) => {
+          const AI = x.icon;
+          return (
+            <span key={x.label} className="action">
+              <AI size={20} aria-hidden="true" />
+              {x.label}
+            </span>
+          );
+        })}
+      </div>
+    </div>
   );
 }
