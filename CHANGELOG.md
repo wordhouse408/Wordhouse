@@ -4,6 +4,7 @@ Every change is saved as its own version (a "commit"). Nothing is ever overwritt
 
 | Version | Date | What changed |
 |---|---|---|
+| 44 | 2026-12-01 | Advanced rebuilt: 263 new hand-checked B2 words (5 examples each, hand-written origins) plus 22 older story words that fit B2. Older story words sorted into the right level by the CEFR lists; the noisy auto word pool is gone from Advanced. Level test uses fitting Advanced words. |
 | 43 | 2026-12-01 | 3 more hand-written examples for every Intermediate word (361 words). |
 | 42 | 2026-12-01 | 3 more hand-written examples for every Starter and Basic word (5 per word, 721 words). |
 | 41 | 2026-12-01 | Intermediate rebuilt: 361 hand-checked words (B1) in topics like relationships, work, money, health, opinions, linking words and phrasal verbs, each with a hand-written origin. Old Intermediate story words moved to Advanced. Level test uses fitting Intermediate words. |
