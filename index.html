@@ -286,6 +286,8 @@ nav.tabs{min-height:0}nav.tabs .back[hidden]{display:none}
 .sk-go{font-size:1.8rem;color:var(--muted)}
 .hmore{margin:18px 0;background:var(--surface);border-radius:16px;padding:10px 14px}.hmore summary{cursor:pointer;font-weight:800;color:var(--muted)}
 .ygspd{display:inline-flex;gap:4px;flex-wrap:wrap}.ygspd button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
+.spd{display:flex;align-items:center;gap:6px;flex:1 1 160px;min-width:150px;font-weight:800;color:var(--accent)}.spd input{flex:1;accent-color:var(--accent);min-width:0}.spd b{min-width:3.2em;text-align:center}
+.ctlrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 4px}.ctlrow button{padding:8px 14px}
 
 .agrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .atile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:104px;border:0;border-radius:20px;background:var(--surface);color:var(--fg);font:inherit;cursor:pointer;padding:12px 6px;box-shadow:0 3px 0 var(--line);text-align:center}
@@ -319,7 +321,7 @@ nav.tabs{min-height:0}nav.tabs .back[hidden]{display:none}
 </div>
 <div class="toast" id="toast" hidden></div>
 
-<script src="words-pool-basic.js?v=32"></script><script src="words-pool-intermediate.js?v=32"></script><script src="words-pool-advanced.js?v=32"></script><script src="words-pool-pro.js?v=32"></script><script src="words-pool-master.js?v=32"></script><script src="words-levels.js?v=32"></script><script src="origins.js?v=32"></script><script src="word-origins.js?v=32"></script><script src="word-details.js?v=32"></script><script src="words-intermediate.js?v=32"></script><script src="words-advanced.js?v=32"></script><script src="nuance.js?v=32"></script><script src="topics-grammar.js?v=32"></script><script src="topics-grammar-2.js?v=32"></script><script src="topics-grammar-3.js?v=32"></script><script src="topics-more.js?v=32"></script><script src="topics-accents.js?v=32"></script><script src="lessons-grammar-1.js?v=32"></script><script src="lessons-grammar-2.js?v=32"></script><script src="lessons-grammar-3.js?v=32"></script><script src="lessons-more.js?v=32"></script>
+<script src="words-pool-basic.js?v=33"></script><script src="words-pool-intermediate.js?v=33"></script><script src="words-pool-advanced.js?v=33"></script><script src="words-pool-pro.js?v=33"></script><script src="words-pool-master.js?v=33"></script><script src="words-levels.js?v=33"></script><script src="origins.js?v=33"></script><script src="word-origins.js?v=33"></script><script src="word-details.js?v=33"></script><script src="words-intermediate.js?v=33"></script><script src="words-advanced.js?v=33"></script><script src="nuance.js?v=33"></script><script src="topics-grammar.js?v=33"></script><script src="topics-grammar-2.js?v=33"></script><script src="topics-grammar-3.js?v=33"></script><script src="topics-more.js?v=33"></script><script src="topics-accents.js?v=33"></script><script src="lessons-grammar-1.js?v=33"></script><script src="lessons-grammar-2.js?v=33"></script><script src="lessons-grammar-3.js?v=33"></script><script src="lessons-more.js?v=33"></script>
 <script>
 // ---------- content ----------
 const VOCAB = [
@@ -882,7 +884,7 @@ let vs=null; // vocabulary screen state
 const curList=()=>vs.list||stageOf(vs.l,vs.si);
 // Next n words you haven't met yet at level l (hand-written ones first, then the big pool)
 const newWords=(l,n)=>{ const out=[]; for(let k=Math.max(0,LEVELS.indexOf(l));k<LEVELS.length&&out.length<n;k++) out.push(...levelWords(LEVELS[k]).filter(W=>!state.ws[W.w]&&!state.vl[W.w]).slice(0,n-out.length)); return out; };
-(function(){ const go=()=>{ if(window.WORD_EXTRA) return; const sc=document.createElement("script"); sc.src="word-extra.js?v=32"; sc.onload=()=>{ try{ if(vs&&vs.screen==="card"&&vs.tab!=="real") render(); }catch(e){} }; document.body.appendChild(sc); };
+(function(){ const go=()=>{ if(window.WORD_EXTRA) return; const sc=document.createElement("script"); sc.src="word-extra.js?v=33"; sc.onload=()=>{ try{ if(vs&&vs.screen==="card"&&vs.tab!=="real") render(); }catch(e){} }; document.body.appendChild(sc); };
   if(document.readyState==="complete") setTimeout(go,300); else window.addEventListener("load",()=>setTimeout(go,300)); })();
 function openVocab(){ vs={screen: state.vlevel?"hub":"setup"}; quiz=null; render(); window.scrollTo(0,0); }
 
@@ -1034,9 +1036,10 @@ function renderVocab(){
       ex:`<ul class="exs">${exAll.map(s=>`<li><span>${esc(s).replace(new RegExp("\\b("+W.w+")","i"),"<b>$1</b>")}</span><button class="icon" data-say="${esc(s)}" aria-label="Hear this sentence">🔊</button></li>`).join("")}</ul><p class="from">${accName} examples. Change your accent from the Vocabulary page.</p>`,
       real:`<div class="ygload" id="ygload" hidden><div class="spin"></div>Loading real people…</div><div id="ygbox" hidden><div id="ygw"></div>
         <div class="ygctl"><span id="ygstatus" class="from">Finding people who say “${esc(W.w)}”…</span>
-        <div class="listen"><button id="ygreplay">🔁 Hear again</button><span class="ygspd" role="group" aria-label="Speed">${[0.5,0.75,1,1.25].map(x=>`<button data-spd="${x}" aria-pressed="${(state.ygSpeed||1)===x}">${x}x</button>`).join("")}</span><button id="ygnext">▶ Next example</button></div></div><p class="from">Real clips from YouTube, found by YouGlish. Each video belongs to its owner and is protected by copyright.</p></div>
+        <div class="listen ctlrow"><button id="ygreplay">🔁 Again</button><label class="spd" title="Drag to change speed">🐢<input type="range" class="spdr" min="0.5" max="1.5" step="0.25" value="${state.ygSpeed||1}" aria-label="Speed"><b class="spdv">${state.ygSpeed||1}x</b>🐇</label><button id="ygnext">Next ex. ▶</button></div></div><p class="from">Real clips from YouTube, found by YouGlish. Each video belongs to its owner and is protected by copyright.</p></div>
         <div id="scnbox"><div class="scn" id="scn" data-who="0"><span class="scn-place">📍 ${place}</span><div class="bubble" id="bubble">${mark(ex[0])}</div>
-        <div class="cast">${avatar("a")}${avatar("b")}</div><button class="scn-play" id="replay" aria-label="Play again">▶ Play again</button></div>
+        <div class="cast">${avatar("a")}${avatar("b")}</div></div>
+        <div class="listen ctlrow"><button id="replay">🔁 Again</button><label class="spd" title="Drag to change speed">🐢<input type="range" class="spdr" min="0.5" max="1.5" step="0.25" value="${state.ygSpeed||1}" aria-label="Speed"><b class="spdv">${state.ygSpeed||1}x</b>🐇</label><button id="scnNext">Next ex. ▶</button></div>
         <p class="from">A short ${accName} scene using <b>${esc(W.w)}</b> in everyday speech. In the phone app, real video clips of real people will play here.</p></div>`,
     }[vs.tab];
     const last=vs.tab==="real";
@@ -1046,18 +1049,21 @@ function renderVocab(){
       <div class="mastery">${meter(wsOf(W.w).m)}<span>${MASTERY[wsOf(W.w).m]}</span></div>
       <div class="ctabs" role="tablist">${tabs.map(([k,n])=>`<button role="tab" data-tab="${k}" aria-selected="${vs.tab===k}">${n}</button>`).join("")}</div>
       <div class="cbody">${body}</div>
-      <div class="qfoot"><button class="btn ghost" id="know">I know this word, skip</button><button class="btn" id="next">${vs.i===words.length-1?"Finish ✓":"Next word →"}</button></div>
+      <div class="qfoot"><button class="btn ghost" id="know">✓ I know this, skip</button><button class="btn" id="next">${vs.i===words.length-1?"Finish ✓":"Next word →"}</button></div>
       <div class="qfoot" style="margin-top:6px"><button class="reset" id="hub">All stages</button></div></div>`;
     $("hear").onclick=()=>{stopScene();speak(W.w,lang)};
     document.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>{stopScene();speak(b.dataset.say,lang,.9)});
     document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{stopScene();vs.tab=b.dataset.tab;renderVocab()});
     const order=tabs.map(t=>t[0]);
     const nextWord=(known)=>{ stopScene(); srsMet(W.w,known); state.types.vocab=(state.types.vocab||0)+(vs.i===words.length-1?1:0); if(!state.vl[W.w]){ state.vl[W.w]=known?"known":"learned"; const c=known?3:5; state.coins+=c; state.xp+=c; toast(`${known?"Already known":"Learned"}: ${W.w} +${c} coins`); save(); checkMilestones(); }
-      vs.i++; vs.tab="meaning"; render(); window.scrollTo(0,0); };
+      vs.i++; vs.tab="meaning"; vs.sx=0; render(); window.scrollTo(0,0); };
     $("know").onclick=()=>nextWord(true);
     $("next").onclick=()=>nextWord(false);
     $("hub").onclick=()=>{stopScene();vs={screen:"hub"};render()};
-    if(last){ const run=()=>playScene(ex,lang,mark); $("replay").onclick=run;
+    // Speed slider (clips and scenes): drag to change, remembered until changed
+    document.querySelectorAll(".spdr").forEach(sl=>sl.oninput=()=>{ state.ygSpeed=+sl.value; save(); document.querySelectorAll(".spdr").forEach(x=>{ if(x!==sl) x.value=sl.value; }); document.querySelectorAll(".spdv").forEach(x=>x.textContent=state.ygSpeed+"x"); try{ window._spdHook&&window._spdHook() }catch(e){} });
+    if(last){ vs.sx=vs.sx||0; const run=()=>playScene([ex[vs.sx%ex.length]],lang,mark); $("replay").onclick=run;
+      $("scnNext").onclick=()=>{ vs.sx=(vs.sx+1)%ex.length; run(); };
       const word=W.w; const showScene=()=>{ const l=$("ygload"); if(l) l.hidden=true; const sb=$("scnbox"); if(sb){ sb.hidden=false; run(); } };
       let scnTimer=null; if(ygState===false) { showScene(); } else { $("scnbox").hidden=true; $("ygload").hidden=false; scnTimer=setTimeout(showScene,6000); }
       loadYG().then(ok=>{ const box=$("ygbox"); if(!box||!vs||vs.tab!=="real"||curList()[vs.i]?.w!==word) return;
@@ -1070,7 +1076,7 @@ function renderVocab(){
           const setRate=()=>{ try{ wg.setSpeed(state.ygSpeed||1) }catch(e){} };
           const status=t=>{ const s=$("ygstatus"); if(s) s.textContent=t; };
           const MAX=4; const shown=()=>Math.min(total,MAX);
-          const nav=()=>{ const n=$("ygnext"); if(n){ n.disabled=track>=shown(); n.textContent=track>=shown()?"That's all for this word":"▶ Next example"; } status(`Person ${track} of ${shown()||"?"}`); };
+          const nav=()=>{ const n=$("ygnext"); if(n){ n.disabled=track>=shown(); n.textContent=track>=shown()?"That's all for this word":"Next ex. ▶"; } status(`Person ${track} of ${shown()||"?"}`); };
           const wg=new YG.Widget("ygw",{width:wdt,autoStart:1,components:8,captionSize:20,restrictionMode:1,events:{
             onFetchDone:e=>{ total=(e&&e.totalResult)||0; if(!total){ box.hidden=true; showScene(); return; } nav(); },
             onPlayerReady:()=>setRate(),
@@ -1082,7 +1088,7 @@ function renderVocab(){
           }});
           $("ygreplay").onclick=()=>{ heard=0; setRate(); try{ wg.replay() }catch(e){} cap(); };
           $("ygnext").onclick=()=>{ if(track>=shown()) return; heard=0; try{ wg.next() }catch(e){} };
-          document.querySelectorAll("[data-spd]").forEach(b=>b.onclick=()=>{ state.ygSpeed=+b.dataset.spd; save(); document.querySelectorAll("[data-spd]").forEach(x=>x.setAttribute("aria-pressed",x===b)); setRate(); });
+          window._spdHook=setRate;
           clearTimeout(scnTimer); stopScene(); ygw=wg; $("scnbox").hidden=true; $("ygload").hidden=true; box.hidden=false; wg.fetch(word,"english",acc);
         }catch(e){} }); }
     return;
@@ -1111,7 +1117,7 @@ function playScene(lines,lang,mark){
     const hi=k=>spans.forEach((s,j)=>s.classList.toggle("on",j===k));
     const fallback=()=>{ let k=0; clearInterval(sceneTimer); sceneTimer=setInterval(()=>{ if(run!==sceneRun){clearInterval(sceneTimer);return} hi(k++); if(k>spans.length){clearInterval(sceneTimer); scn.classList.remove("talking"); setTimeout(()=>step(i+1),700)} },330); };
     if(!("speechSynthesis" in window)) return fallback();
-    const u=new SpeechSynthesisUtterance(lines[i]); u.lang=lang; u.rate=.9;
+    const u=new SpeechSynthesisUtterance(lines[i]); u.lang=lang; u.rate=.9*(state.ygSpeed||1);
     const v=vs2[i%2]||voiceFor(lang); if(v) u.voice=v; if(i%2&&vs2.length<2) u.pitch=1.25;
     let gotBoundary=false, started=false;
     u.onstart=()=>{started=true};
@@ -1676,5 +1682,5 @@ $("tabLearn").onclick=()=>{ stopScene(); clearInterval(gameTimer); try{ if(dict&
 $("tabHouse").onclick=()=>{stopScene();if(tab==="house")room=null;tab="house";render();window.scrollTo(0,0)};
 render();
 </script>
-<script src="games.js?v=32"></script><script src="topic-games.js?v=32"></script>
+<script src="games.js?v=33"></script><script src="topic-games.js?v=33"></script>
 </body></html>
