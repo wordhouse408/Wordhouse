@@ -6,9 +6,18 @@ const C = (f: string) => JSON.parse(readFileSync(resolve(__dirname, '../content'
 const words = C('words.json'), counts = C('counts.json'), lessons = C('lessons.json'), nuance = C('nuance.json'), levels = C('levels.json');
 
 describe('content', () => {
-  it('keeps all 1,811 words and their counts', () => {
-    expect(words.length).toBe(1811);
-    expect(counts.words).toBe(1811);
+  it('keeps all 1,811 imported words, plus 100 new Expert words', () => {
+    expect(words.length).toBe(1911);
+    expect(counts.words).toBe(1911);
+    expect(words.filter((w: { level: string }) => w.level === 'expert').length).toBe(100);
+  });
+  it('every Expert word has a gap sentence, synonyms with notes, a contrast note and a detailed origin', () => {
+    for (const w of words.filter((x: { level: string }) => x.level === 'expert')) {
+      expect(w.cloze, w.word).toMatch(/_{3}/);
+      expect(w.synonyms.length, w.word).toBeGreaterThan(0);
+      expect(w.not, w.word).toBeTruthy();
+      expect(w.originDetail?.story, w.word).toBeTruthy();
+    }
   });
   it('has stable, unique word and sense ids', () => {
     const senses = new Set(words.map((w: { sense: string }) => w.sense));

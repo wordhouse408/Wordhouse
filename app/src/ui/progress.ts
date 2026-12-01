@@ -21,7 +21,11 @@ export function levelFinished(p: Profile, ix: WordIndex, l: LevelId) {
 
 export function openLevelIds(p: Profile, ix: WordIndex): LevelId[] {
   const finished = ix.levels.map((l) => l.id).filter((l) => levelFinished(p, ix, l));
-  return openLevels({ finished, challengePassed: p.levels.challengePassed }, ix.emptyLevels);
+  const open = openLevels({ finished, challengePassed: p.levels.challengePassed }, ix.emptyLevels);
+  // A level the learner has already worked in stays open, even if a new level is added before it
+  // (Expert was empty and is now filled, so Master must not lock for someone already learning there).
+  const visited = ix.levels.map((l) => l.id).filter((l) => !open.includes(l) && ix.districts.some((d) => d.level === l && Object.keys(p.missions).some((m) => m.startsWith(d.id + '/') && p.missions[m].passed)));
+  return ix.levels.map((l) => l.id).filter((l) => open.includes(l) || visited.includes(l));
 }
 
 export function missionList(p: Profile, ix: WordIndex, d: District): (MissionDef & { passed: boolean; open: boolean; best: number })[] {

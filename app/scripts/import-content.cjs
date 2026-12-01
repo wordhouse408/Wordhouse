@@ -34,8 +34,20 @@ const seen={}, words=win.WH_WORDS.map(w=>{
     cloze:w.cloze||'', origin:w.origin||'', from:w.from||'', parts:w.parts||null, why:w.why||'', not:w.not||'', nuance:w.ns||'',
     source:'Wordhouse hand-written (v39-v60)', license:'original', review:'published'};
 });
+// R2: Expert level words, hand-written for this app (content-src/expert/words-*.txt).
+// Line: topic|word|pos|meaning|ex;;ex;;ex|syn:note;;syn:note|opposite|cloze|contrast note
+const topicOf={};
+{const dir=path.join(__dirname,'../content-src/expert');
+ for(const f of fs.readdirSync(dir).filter(f=>f.endsWith('.txt')).sort())
+  for(const line of fs.readFileSync(path.join(dir,f),'utf8').split('\n')){if(!line.trim())continue;
+   const [topic,word,pos,meaning,ex,syn,opp,cloze,not]=line.split('|');
+   const id=slug(word); if(seen[id]) throw new Error('expert word already exists: '+word); seen[id]=1;
+   const district=slug('expert-'+topic); topicOf[district]=topic;
+   words.push({id,sense:id+'#1',word,level:'expert',district,pos,meaning,examples:ex.split(';;'),uk:[],collocation:'',
+    synonyms:syn.split(';;').map(s=>{const [w,...n]=s.split(':');return {word:w,note:n.join(':')}}),alternatives:[],opposite:opp==='—'?'':opp,
+    cloze,origin:'',from:'',parts:null,why:'',not,nuance:'',source:'SkillMansion hand-written (R2)',license:'original',review:'published'});}}
 const districts=[];const dseen={};
-for(const w of words){if(!dseen[w.district]){const orig=win.WH_WORDS.find(x=>slug(x.level.toLowerCase()+'-'+x.topic)===w.district);dseen[w.district]={id:w.district,level:w.level,title:orig.topic,words:0};districts.push(dseen[w.district])}dseen[w.district].words++}
+for(const w of words){if(!dseen[w.district]){const orig=win.WH_WORDS.find(x=>slug(x.level.toLowerCase()+'-'+x.topic)===w.district);dseen[w.district]={id:w.district,level:w.level,title:orig?orig.topic:topicOf[w.district],words:0};districts.push(dseen[w.district])}dseen[w.district].words++}
 const levels=LEVELS.map(id=>({id,title:id[0].toUpperCase()+id.slice(1),openByDefault:id==='starter'||id==='basic',
   purpose:{starter:'Essential foundational English (optional)',basic:'Everyday vocabulary',intermediate:'Natural conversations and independent communication',advanced:'Precise, expressive communication',pro:'Professional and sophisticated language',expert:'Nuanced language, complex ideas and advanced expression',master:'Eloquence, rhetoric, persuasion and exceptional word choice'}[id],
   desc:(literal(V,'LEVEL_DESC')||{})[id]||''}));
@@ -62,7 +74,8 @@ const out={
   'accent-practice.json':{words:literal(V,'ACCENT_WORDS'),usListen:literal(V,'US_LISTEN'),ukListen:literal(V,'UK_LISTEN'),usText:literal(V,'US_TEXT'),ukText:literal(V,'UK_TEXT'),wordDiff:literal(V,'WORD_DIFF'),spelling:literal(V,'SPELL')},
   'mansion.json':{rooms:literal(V,'ROOMS'),items:literal(V,'ITEMS'),milestones:literal(V,'MILESTONES'),libraryStages:literal(SM,'libraryStages')},
   'skillmansion-extras.json':{comparisons:literal(SM,'comparisons'),upgrades:literal(SM,'upgrades')},
-  'placement.json':literal(V,'PLACEMENT'),
+  // Placement: the current app's questions, plus 3 hand-written Expert questions (R2).
+  'placement.json':(()=>{const a=literal(V,'PLACEMENT'),e=JSON.parse(fs.readFileSync(path.join(__dirname,'../content-src/expert/placement.json'),'utf8'));const i=a.findIndex(x=>x[0]==='master');return [...a.slice(0,i),...e,...a.slice(i)]})(),
   'games.json':literal(GJ,'GAMES'),
   'courses.json':{courses:literal(CJ,'COURSES'),outcomes:literal(CJ,'OUTCOMES')},
 };
