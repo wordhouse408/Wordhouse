@@ -347,7 +347,7 @@ nav.tabs{padding-block:10px 0}nav.tabs .back{padding:5px 12px;font-size:.85rem}
 </div>
 <div class="toast" id="toast" hidden></div>
 
-<script src="words-pool-intermediate.js?v=38"></script><script src="words-pool-advanced.js?v=38"></script><script src="words-pool-pro.js?v=38"></script><script src="words-pool-master.js?v=38"></script><script src="words-levels.js?v=38"></script><script src="origins.js?v=38"></script><script src="word-origins.js?v=38"></script><script src="words-core.js?v=46"></script><script src="core-origins.js?v=46"></script><script src="word-details.js?v=38"></script><script src="words-intermediate.js?v=38"></script><script src="words-advanced.js?v=38"></script><script src="nuance.js?v=38"></script><script src="topics-grammar.js?v=38"></script><script src="topics-grammar-2.js?v=38"></script><script src="topics-grammar-3.js?v=38"></script><script src="topics-more.js?v=38"></script><script src="topics-accents.js?v=47"></script><script src="topics-accents-us.js?v=48"></script><script src="topics-better.js?v=38"></script><script src="lessons-grammar-1.js?v=38"></script><script src="lessons-grammar-2.js?v=38"></script><script src="lessons-grammar-3.js?v=38"></script><script src="lessons-more.js?v=38"></script>
+<script src="words-pool-intermediate.js?v=38"></script><script src="words-pool-advanced.js?v=38"></script><script src="words-pool-pro.js?v=38"></script><script src="words-pool-master.js?v=38"></script><script src="words-levels.js?v=38"></script><script src="origins.js?v=38"></script><script src="word-origins.js?v=38"></script><script src="words-core.js?v=46"></script><script src="core-origins.js?v=46"></script><script src="word-details.js?v=38"></script><script src="words-intermediate.js?v=38"></script><script src="words-advanced.js?v=38"></script><script src="nuance.js?v=38"></script><script src="topics-grammar.js?v=49"></script><script src="topics-grammar-2.js?v=49"></script><script src="topics-grammar-3.js?v=49"></script><script src="topics-more.js?v=38"></script><script src="topics-accents.js?v=47"></script><script src="topics-accents-us.js?v=48"></script><script src="topics-better.js?v=38"></script><script src="lessons-grammar-1.js?v=49"></script><script src="lessons-grammar-2.js?v=38"></script><script src="lessons-grammar-3.js?v=38"></script><script src="lessons-more.js?v=38"></script>
 <script>
 // ---------- content ----------
 const VOCAB = [
@@ -1178,10 +1178,11 @@ function loadYG(){ if(ygPromise) return ygPromise;
 function gameQuestion(pool,all){
   const W=pool[Math.floor(Math.random()*pool.length)];
   const others=n=>shuffle(all.filter(x=>x.w!==W.w)).slice(0,n);
-  const type=Math.floor(Math.random()*3); const why=`<b>${esc(W.w)}</b> (${esc(W.pos)}): ${esc(W.mean)}`;
+  const synOK=(W.syn||[]).length&&all.filter(x=>x.w!==W.w&&(x.syn||[]).length).length>=3;
+  let type=Math.floor(Math.random()*3); if(type===1&&!synOK) type=2; const why=`<b>${esc(W.w)}</b> (${esc(W.pos)}): ${esc(W.mean)}`;
   const o3=others(3), whose={};
   if(type===0){ o3.forEach(x=>whose[x.w]=`<b>${esc(x.w)}</b> means: ${esc(x.mean)}`); return {p:`Which word means <i>${esc(W.mean)}</i>?`,opts:shuffle([W.w,...o3.map(x=>x.w)]),ans:W.w,why,whose}; }
-  if(type===1){ const [s,d]=W.syn[0]; o3.forEach(x=>whose[x.syn[0][0]]=`<b>${esc(x.syn[0][0])}</b> is close to <b>${esc(x.w)}</b> instead (${esc(x.mean)}).`); return {p:`Which word is closest in meaning to <b>${esc(W.w)}</b>?`,opts:shuffle([s,...o3.map(x=>x.syn[0][0])]),ans:s,why:`${why}<br><b>${esc(s)}</b>: ${esc(d)}`,whose}; }
+  if(type===1){ const [s,d]=W.syn[0]; const o3=shuffle(all.filter(x=>x.w!==W.w&&(x.syn||[]).length&&x.syn[0][0]!==s)).slice(0,3); o3.forEach(x=>whose[x.syn[0][0]]=`<b>${esc(x.syn[0][0])}</b> is close to <b>${esc(x.w)}</b> instead (${esc(x.mean)}).`); return {p:`Which word is closest in meaning to <b>${esc(W.w)}</b>?`,opts:shuffle([s,...o3.map(x=>x.syn[0][0])]),ans:s,why:`${why}<br><b>${esc(s)}</b>: ${esc(d)}`,whose}; }
   o3.forEach(x=>whose[x.mean]=`That meaning belongs to <b>${esc(x.w)}</b>.`);
   return {p:`What does <b>${esc(W.w)}</b> mean?`,opts:shuffle([W.mean,...o3.map(x=>x.mean)]),ans:W.mean,why,whose};
 }
@@ -1332,7 +1333,7 @@ function renderTopics(){
   const lines=p.split("\n"), arrowRight=lines.filter(l=>l.includes(" → ")).map(l=>l.split(" → ")[1].replace(/\(.*?\)/g,"").trim()).filter(x=>x.split(/\s+/).length<=3).join(" ");
   const keys=new Set([...((h+" "+(arrowRight?"":lines[0])).toLowerCase().match(/[a-z']+/g)||[]).filter(w=>w.length>1&&!STOP.has(w)),
     ...(arrowRight.replace(/\(.*?\)/g," ").toLowerCase().match(/[a-z']+/g)||[]).filter(w=>!["one","or","and","with","only","more","than","two","person","thing","stay","same","not","noun","sounds"].includes(w))]);
-  const pHTML=lines.map(l=>l.includes(" → ")?`<div class="rrow"><b>${esc(l.split(" → ")[0])}</b><span aria-hidden="true">→</span><span>${esc(l.split(" → ").slice(1).join(" → "))}</span></div>`:/^Why\b/.test(l)?`<p class="whyp"><b>💡 ${esc(l.split("?")[0])}?</b> ${esc(l.split("?").slice(1).join("?").trim())}</p>`:`<p>${esc(l)}</p>`).join("");
+  const pHTML=lines.map(l=>l.includes(" → ")&&!/^Why\b/.test(l)?`<div class="rrow"><b>${esc(l.split(" → ")[0])}</b><span aria-hidden="true">→</span><span>${esc(l.split(" → ").slice(1).join(" → "))}</span></div>`:/^Why\b/.test(l)?`<p class="whyp"><b>💡 ${esc(l.split("?")[0])}?</b> ${esc(l.split("?").slice(1).join("?").trim())}</p>`:`<p>${esc(l)}</p>`).join("");
   const paint=e=>{ const m=e.match(/^(Wrong|Right|Choppy|Smooth|UK|US):\s*(.*)$/i); const body=m?m[2]:e;
     const html=esc(body).split(/(\s+)/).map(w=>{ const bare=w.toLowerCase().replace(/[^a-z']/g,""); return bare&&keys.has(bare)?`<mark>${w}</mark>`:w; }).join("");
     const cls=m?(/wrong|choppy/i.test(m[1])?"bad":"good"):""; return `<p class="ex ${cls}">${m?`<span class="exl">${/wrong|choppy/i.test(m[1])?"✗":"✓"} ${esc(m[1])}</span>`:""}<button class="say" data-say="${esc(body.replace(/\(.*?\)/g,""))}" aria-label="Listen">🔊</button> <span>${html}</span></p>`; };

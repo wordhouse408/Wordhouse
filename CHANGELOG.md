@@ -4,6 +4,7 @@ Every change is saved as its own version (a "commit"). Nothing is ever overwritt
 
 | Version | Date | What changed |
 |---|---|---|
+| 49 | 2026-12-01 | Grammar Basic lessons (13: nouns to there is) explain why for each rule and why not the other way; 64 quiz answers explain each wrong option; fix: Why lines containing an arrow no longer show as table rows; fix: Word Rush no longer crashes on words without a synonym |
 | 48 | 2026-12-01 | All 16 American accent lessons now explain why each rule happens and why not the other way; all 83 quiz answers explain why the right answer is right and each wrong option is wrong |
 | 47 | 2026-12-01 | Letters and sounds + US vs UK lessons now explain WHY (and why not the other way) for every rule; quiz answers explain why the other options are wrong; "Why" notes shown in a highlighted box |
 | 46 | 2026-12-01 | Master rebuilt: 211 hand-checked C2 words (each with 5 examples, synonym note and origin) plus 12 story words; old computer-made Master list removed; level test uses new Master words |
