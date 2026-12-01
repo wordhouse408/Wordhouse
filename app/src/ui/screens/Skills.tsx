@@ -76,6 +76,9 @@ export function Skills({ route }: { route: Route }) {
     <>
       <h1>All skills</h1>
       <p className="lead">Everything you need to communicate with confidence, anywhere.</p>
+      <a className="pill course-pill" href={href(['courses'])}>
+        📅 100-day courses: a small plan every day
+      </a>
       {c.data.groups.map((g) => (
         <section key={g.id} className="skill-group">
           <h2>{g.title}</h2>

@@ -14,7 +14,6 @@ import type { WordIndex } from '../useWords';
 
 const REVIEW_MAX = 20;
 const REVIEW_REF = 'review';
-const FEATURED = ['public', 'charisma', 'show', 'conversation', 'business', 'voice'];
 
 function greeting() {
   const h = new Date().getHours();
@@ -59,8 +58,6 @@ export function Home({ index: ix }: { index: WordIndex }) {
       go: () => go(['learn', 'vocab', next.level, next.district.id, 'm', String(next.mission.n)]),
     };
   else hero = { label: 'Open', title: 'Every open mission is done', sub: 'Take a fast-track test to open the next level', go: () => go(['learn', 'vocab']) };
-
-  const featured = (ac.data?.academies ?? []).filter((a) => FEATURED.includes(a.id));
 
   return (
     <div className="home">
@@ -115,22 +112,6 @@ export function Home({ index: ix }: { index: WordIndex }) {
 
       <Skilly ix={ix} onReview={startReview} />
 
-      <a className="pill course-pill" href={href(['courses'])}>
-        📅 100-day courses: a small plan every day
-      </a>
-
-      {featured.length > 0 && (
-        <>
-          <h2>Talk anywhere with confidence</h2>
-          <div className="chips-row">
-            {featured.map((a) => (
-              <a key={a.id} className="skill-chip" href={href(['skills', a.id])}>
-                <span aria-hidden="true">{a.icon}</span> {a.title}
-              </a>
-            ))}
-          </div>
-        </>
-      )}
     </div>
   );
 }

@@ -51,7 +51,7 @@ function Levels({ ix }: { ix: WordIndex }) {
     <>
       <Crumbs items={crumbsFor(ix)} />
       <h1>Vocabulary</h1>
-      <p className="lead">Seven levels. Starter and Basic are open. Finish a level, or pass its fast-track test ({passMark('level')}), to open the next.</p>
+      <p className="lead">Pick a level. Finish it, or pass its fast-track test ({passMark('level')}), to open the next.</p>
       <a className="btn ghost" href={href(['learn', 'vocab', 'placement'])}>
         {p.levels.current ? 'Test where I am' : 'Find my level'}
       </a>
@@ -213,7 +213,6 @@ function DistrictBody({ ix, district: d, route }: { ix: WordIndex; district: Dis
           {passed} of {ms.length} passed
         </span>
       </div>
-      <p className="path-help">Tap a circle. Learn the 20 words, play with them, then pass the check ({passMark('mission')}).</p>
       <ol className={`path missions lv-${d.level}`}>
         {ms.map((m, i) => {
           const running = p.runs[m.id];
