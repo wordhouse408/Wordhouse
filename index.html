@@ -299,6 +299,7 @@ nav.tabs{min-height:0}nav.tabs .back[hidden]{display:none}
 .tgrid{margin:8px 0 4px}
 .rrow{display:grid;grid-template-columns:minmax(90px,40%) 18px 1fr;gap:6px;align-items:baseline;padding:6px 8px;border-radius:10px;background:var(--surface-2);margin:4px 0}.rrow b{font-size:.92rem}.rrow span:last-child{font-weight:700}
 
+.rule .whyp{background:color-mix(in srgb,var(--accent,#2aa3b5) 10%,transparent);border-left:3px solid var(--accent,#2aa3b5);border-radius:8px;padding:8px 10px;margin:8px 0}
 /* v40: cleaner look. One-line header, chip rows scroll sideways instead of wrapping, stage path */
 .bar .wrap{flex-wrap:nowrap;padding-block:8px}.stats{gap:8px;flex-wrap:nowrap}.logo{font-size:1.25rem}
 .lvl{font-size:.78rem;gap:6px}.xpbar{width:54px;height:8px}
@@ -346,7 +347,7 @@ nav.tabs{padding-block:10px 0}nav.tabs .back{padding:5px 12px;font-size:.85rem}
 </div>
 <div class="toast" id="toast" hidden></div>
 
-<script src="words-pool-intermediate.js?v=38"></script><script src="words-pool-advanced.js?v=38"></script><script src="words-pool-pro.js?v=38"></script><script src="words-pool-master.js?v=38"></script><script src="words-levels.js?v=38"></script><script src="origins.js?v=38"></script><script src="word-origins.js?v=38"></script><script src="words-core.js?v=46"></script><script src="core-origins.js?v=46"></script><script src="word-details.js?v=38"></script><script src="words-intermediate.js?v=38"></script><script src="words-advanced.js?v=38"></script><script src="nuance.js?v=38"></script><script src="topics-grammar.js?v=38"></script><script src="topics-grammar-2.js?v=38"></script><script src="topics-grammar-3.js?v=38"></script><script src="topics-more.js?v=38"></script><script src="topics-accents.js?v=38"></script><script src="topics-accents-us.js?v=38"></script><script src="topics-better.js?v=38"></script><script src="lessons-grammar-1.js?v=38"></script><script src="lessons-grammar-2.js?v=38"></script><script src="lessons-grammar-3.js?v=38"></script><script src="lessons-more.js?v=38"></script>
+<script src="words-pool-intermediate.js?v=38"></script><script src="words-pool-advanced.js?v=38"></script><script src="words-pool-pro.js?v=38"></script><script src="words-pool-master.js?v=38"></script><script src="words-levels.js?v=38"></script><script src="origins.js?v=38"></script><script src="word-origins.js?v=38"></script><script src="words-core.js?v=46"></script><script src="core-origins.js?v=46"></script><script src="word-details.js?v=38"></script><script src="words-intermediate.js?v=38"></script><script src="words-advanced.js?v=38"></script><script src="nuance.js?v=38"></script><script src="topics-grammar.js?v=38"></script><script src="topics-grammar-2.js?v=38"></script><script src="topics-grammar-3.js?v=38"></script><script src="topics-more.js?v=38"></script><script src="topics-accents.js?v=47"></script><script src="topics-accents-us.js?v=38"></script><script src="topics-better.js?v=38"></script><script src="lessons-grammar-1.js?v=38"></script><script src="lessons-grammar-2.js?v=38"></script><script src="lessons-grammar-3.js?v=38"></script><script src="lessons-more.js?v=38"></script>
 <script>
 // ---------- content ----------
 const VOCAB = [
@@ -1331,7 +1332,7 @@ function renderTopics(){
   const lines=p.split("\n"), arrowRight=lines.filter(l=>l.includes(" → ")).map(l=>l.split(" → ")[1].replace(/\(.*?\)/g,"").trim()).filter(x=>x.split(/\s+/).length<=3).join(" ");
   const keys=new Set([...((h+" "+(arrowRight?"":lines[0])).toLowerCase().match(/[a-z']+/g)||[]).filter(w=>w.length>1&&!STOP.has(w)),
     ...(arrowRight.replace(/\(.*?\)/g," ").toLowerCase().match(/[a-z']+/g)||[]).filter(w=>!["one","or","and","with","only","more","than","two","person","thing","stay","same","not","noun","sounds"].includes(w))]);
-  const pHTML=lines.map(l=>l.includes(" → ")?`<div class="rrow"><b>${esc(l.split(" → ")[0])}</b><span aria-hidden="true">→</span><span>${esc(l.split(" → ").slice(1).join(" → "))}</span></div>`:`<p>${esc(l)}</p>`).join("");
+  const pHTML=lines.map(l=>l.includes(" → ")?`<div class="rrow"><b>${esc(l.split(" → ")[0])}</b><span aria-hidden="true">→</span><span>${esc(l.split(" → ").slice(1).join(" → "))}</span></div>`:/^Why\b/.test(l)?`<p class="whyp"><b>💡 ${esc(l.split("?")[0])}?</b> ${esc(l.split("?").slice(1).join("?").trim())}</p>`:`<p>${esc(l)}</p>`).join("");
   const paint=e=>{ const m=e.match(/^(Wrong|Right|Choppy|Smooth|UK|US):\s*(.*)$/i); const body=m?m[2]:e;
     const html=esc(body).split(/(\s+)/).map(w=>{ const bare=w.toLowerCase().replace(/[^a-z']/g,""); return bare&&keys.has(bare)?`<mark>${w}</mark>`:w; }).join("");
     const cls=m?(/wrong|choppy/i.test(m[1])?"bad":"good"):""; return `<p class="ex ${cls}">${m?`<span class="exl">${/wrong|choppy/i.test(m[1])?"✗":"✓"} ${esc(m[1])}</span>`:""}<button class="say" data-say="${esc(body.replace(/\(.*?\)/g,""))}" aria-label="Listen">🔊</button> <span>${html}</span></p>`; };
