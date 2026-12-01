@@ -6,11 +6,12 @@ import { useLearner } from '../../store/learner';
 import type { WordIndex } from '../useWords';
 
 const ABILITY_LABEL: Record<Ability, string> = {
-  recognition: 'Recognising meaning',
-  recall: 'Recalling the word',
-  context: 'Using it in context',
-  listening: 'Hearing it',
-  speaking: 'Saying it',
+  recognition: 'Recognising the meaning',
+  recall: 'Recalling the word yourself',
+  context: 'Understanding it in context',
+  listening: 'Recognising it by ear',
+  comparison: 'Choosing between close words',
+  production: 'Using it in your own sentence',
   retention: 'Keeping it over time',
 };
 
@@ -46,7 +47,10 @@ export function Progress({ index: ix }: { index: WordIndex }) {
     a.click();
     URL.revokeObjectURL(a.href);
   };
-  const importFile = async (f: File) => setMsg(importProfile(await f.text()) ? 'Progress imported.' : 'That file is not a SkillMansion progress file. Nothing changed.');
+  const importFile = async (f: File) => {
+    const problems = importProfile(await f.text());
+    setMsg(problems.length ? `Not imported, nothing changed: ${problems.slice(0, 3).join(' ')}` : 'Progress imported. Your previous progress was kept as a backup on this device.');
+  };
 
   return (
     <>
@@ -101,9 +105,13 @@ export function Progress({ index: ix }: { index: WordIndex }) {
               <td>{ability[a].wrong}</td>
             </tr>
           ))}
+          <tr>
+            <td>Speaking it</td>
+            <td colSpan={2}>Not assessed yet</td>
+          </tr>
         </tbody>
       </table>
-      <p className="muted">Hearing and saying words are practised in games and speaking, which move over in R2 and R3.</p>
+      <p className="muted">Speaking is shown as not assessed until the app can check your pronunciation reliably. Written answers never count as speaking.</p>
 
       <h2>Settings</h2>
       <div className="card settings">
@@ -171,6 +179,13 @@ export function Progress({ index: ix }: { index: WordIndex }) {
           )}
         </div>
         {msg && <p role="status">{msg}</p>}
+      </div>
+      <h2>Credits</h2>
+      <div className="card">
+        <p className="muted">
+          Word lists use WordNet (Princeton University) and SCOWL (Kevin Atkinson). Their licences: <a href="content/LICENSE-WORDNET.txt">WordNet licence</a> ·{' '}
+          <a href="content/LICENSE-SCOWL.txt">SCOWL licence</a>. Lessons, examples and comparisons are written for this app.
+        </p>
       </div>
     </>
   );
