@@ -53,7 +53,9 @@ words.sort((a,b)=>LEVELS.indexOf(a.level)-LEVELS.indexOf(b.level));
 const districts=[];const dseen={};
 for(const w of words){if(!dseen[w.district]){const orig=win.WH_WORDS.find(x=>slug(x.level.toLowerCase()+'-'+x.topic)===w.district);dseen[w.district]={id:w.district,level:w.level,title:topicOf[w.district],words:0};districts.push(dseen[w.district])}dseen[w.district].words++}
 const levels=LEVELS.map(id=>({id,title:id[0].toUpperCase()+id.slice(1),openByDefault:id==='starter'||id==='basic',
-  purpose:{starter:'Essential foundational English (optional)',basic:'Everyday vocabulary',intermediate:'Natural conversations and independent communication',advanced:'Precise, expressive communication',pro:'Professional and sophisticated language',expert:'Nuanced language, complex ideas and advanced expression',master:'Eloquence, rhetoric, persuasion and exceptional word choice'}[id],
+  // Standards (Shaik, 1 Dec): institutional reference and selection criteria for each level.
+  standard:{starter:'Oxford A1, Cambridge A1',basic:'Oxford A2, Cambridge A2',intermediate:'Oxford B1, Cambridge B1',advanced:'Oxford B2, Cambridge B2',pro:'Oxford C1, Cambridge C1',expert:'Cambridge C2',master:'Specialized curriculum'}[id],
+  purpose:{starter:'Essential, frequently used words',basic:'Familiar situations and routine interactions',intermediate:'Independent expression and paraphrasing',advanced:'Broader vocabulary and complex discussions',pro:'Precision, flexibility and contextual appropriateness',expert:'Subtle meanings, idiomatic usage and connotations',master:'Eloquence, rhetoric, storytelling and expressive mastery'}[id],
   desc:(literal(V,'LEVEL_DESC')||{})[id]||''}));
 // R1: detailed origins, hand-written per word (content-src/origins/*.txt).
 {const dir=path.join(__dirname,'../content-src/origins');const det={};

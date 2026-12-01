@@ -57,19 +57,19 @@ function Levels({ ix }: { ix: WordIndex }) {
       <div className="grid">
         {ix.levels.map((l) => {
           const words = ix.words.filter((w) => w.level === l.id);
-          const ds = ix.districts.filter((d) => d.level === l.id).length;
           const isOpen = open.includes(l.id);
           return (
             <div key={l.id} className={`card level ${isOpen ? '' : 'locked'}`}>
               <div className="row">
                 <h2>{l.title}</h2>
                 <span className="grow" />
+                <span className="tag">{l.standard}</span>
                 <span className="tag">{isOpen ? 'Open' : '🔒 Locked'}</span>
               </div>
               <p>{l.purpose}</p>
               {words.length ? (
                 <p className="muted">
-                  {words.length} words · {ds} districts · {provenCount(p, words)} proven
+                  {words.length} words · {provenCount(p, words)} proven
                 </p>
               ) : (
                 <p className="muted">No words yet. This level is being written; it does not block the next level.</p>
@@ -105,7 +105,9 @@ function LevelView({ ix, level, route }: { ix: WordIndex; level: LevelId; route:
     <>
       <Crumbs items={crumbsFor(ix, level)} />
       <h1>{l.title}</h1>
-      <p className="lead">{l.purpose}</p>
+      <p className="lead">
+        {l.standard} · {l.purpose}
+      </p>
       {!open && (
         <div className="card notyet">
           <b>This level is locked.</b>

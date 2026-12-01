@@ -6,7 +6,8 @@ export const LEVEL_IDS: LevelId[] = ['starter', 'basic', 'intermediate', 'advanc
 export interface Level {
   id: LevelId;
   title: string;
-  purpose: string;
+  standard: string; // e.g. "Oxford B1, Cambridge B1"
+  purpose: string; // selection criteria
   desc: string;
   openByDefault: boolean;
 }
