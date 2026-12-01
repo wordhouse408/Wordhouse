@@ -11,7 +11,7 @@ const GAMES=[
   {id:"daily",name:"Daily Clue Ladder",icon:"🪜",color:"#e8873a",desc:"One mystery word a day. Fewer clues, more stars."},
 ];
 // ---- shared helpers ----
-const glevel=()=>state.vlevel||"beginner";
+const glevel=()=>state.vlevel||"basic";
 const gpool=()=>allWordsUpTo(glevel());
 // Words for games: due for review first, then today's and yesterday's, then new ones at your level.
 function gwords(n,filter=()=>true){
@@ -221,7 +221,7 @@ gRender.daily=()=>{
 
 // ---- wiring: a Games tab, back button, rendering ----
 (function(){
-  const nav=$("tabHouse"); const b=document.createElement("button"); b.id="tabGames"; b.setAttribute("role","tab"); b.setAttribute("aria-selected","false"); b.textContent="Games"; nav.after(b);
+  const nav=$("tabLearn"); const b=document.createElement("button"); b.id="tabGames"; b.setAttribute("role","tab"); b.setAttribute("aria-selected","false"); b.innerHTML=`<span class="bi" aria-hidden="true">🎮</span>Games`; nav.after(b);
   b.onclick=()=>{ stopScene(); clearInterval(gs&&gs.timer); gs=null; tab="games"; render(); window.scrollTo(0,0); };
   const css=document.createElement("style"); css.textContent=`
 .ghub{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
