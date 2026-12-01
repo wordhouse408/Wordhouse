@@ -1738,7 +1738,17 @@ render();
  const summary=()=>{ try{ const l=state.vlevel; let next=null; if(l){ const n=Math.min(STAGES_PER_LEVEL,stageCount(l)); for(let i=0;i<n;i++){ if(stageOf(l,i).some(W=>!state.vl[W.w]&&!state.ws[W.w])){ next=i; break; } } }
    const goal=state.dayGoal||20, right=(state.dayRight&&state.dayRight.d===today())?state.dayRight.n:0;
    localStorage.setItem("wh-today",JSON.stringify({day:today(),level:l?LEVEL_NAME[l]:null,stage:next==null?null:next+1,words:next==null?[]:stageOf(l,next).slice(0,3).map(W=>W.w),due:dueWords().length,right,goal,streak:streakNow()})); }catch(e){} };
- const R2=render; render=function(){ R2(); summary(); };
+ // Keep your place: remember where you were in this course or in the vocabulary, and come back to it next time.
+ const PK="wh-place-"+OPEN;
+ const remember=()=>{ try{ let s=null;
+   if(OPEN==="vocab"&&vs&&(vs.screen==="hub"||vs.screen==="card")) s={vs:{screen:vs.screen,l:vs.l,si:vs.si,i:vs.i,tab:vs.tab==="real"?"meaning":vs.tab,lvTab:vs.lvTab,list:vs.si===-1&&vs.list?vs.list.map(W=>W.w):undefined}};
+   else if(OPEN!=="vocab"&&ts&&!quiz&&(ts.screen==="list"||ts.screen==="learn")) s={ts:{sec:ts.sec,screen:ts.screen,id:ts.id,step:ts.step}};
+   if(s) localStorage.setItem(PK,JSON.stringify(s)); }catch(e){} };
+ const restore=()=>{ try{ const s=JSON.parse(localStorage.getItem(PK)||"null"); if(!s) return false;
+   if(s.vs&&OPEN==="vocab"&&state.vlevel){ const v2=s.vs; if(v2.screen==="card"){ if(v2.list){ v2.list=v2.list.map(wordByName).filter(Boolean); if(!v2.list.length) return false; } else if(!stageOf(v2.l,v2.si).length) return false; } vs=v2; return true; }
+   if(s.ts&&OPEN!=="vocab"&&SECS()[s.ts.sec]){ if(s.ts.id&&!SECS()[s.ts.sec].topics.find(x=>x.id===s.ts.id)) return false; ts=s.ts; return true; } }catch(e){} return false; };
+ const R2=render; render=function(){ R2(); summary(); remember(); };
+ if(!/[?&]go=today/.test(location.search)) restore();
  if(/[?&]go=today/.test(location.search)&&state.vlevel){ if(dueWords().length){ vs=null; startPlay("review"); }
    else{ const l=state.vlevel, n=Math.min(STAGES_PER_LEVEL,stageCount(l)); let si=-1; for(let i=0;i<n;i++){ if(stageOf(l,i).some(W=>!state.vl[W.w]&&!state.ws[W.w])){ si=i; break; } }
      if(si>=0){ vs={screen:"card",l,si,i:0,tab:"meaning"}; render(); } else { const list=newWords(l,20); if(list.length){ vs={screen:"card",l,si:-1,list,i:0,tab:"meaning"}; render(); } else render(); } } }

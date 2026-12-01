@@ -159,7 +159,7 @@ const COURSES=[['grammar','Aa','Grammar','39 lessons, from nouns to expert Engli
 const ACAD_COURSES={0:['grammar','sentences','phrasal','mistakes','spelling','better'],2:['accents','pron'],3:['writing','spelling'],4:['speaking','better']};
 let course='grammar';
 function openCourse(k){course=k;go('Lessons')}
-function courseFrame(){const c=COURSES.find(x=>x[0]===course)||COURSES[0];return `<button class="muted" onclick="go('Academy')">← Skill Academy</button><h1 style="margin-top:12px">${c[1]} ${c[2]}</h1><iframe src="vocab.html?embed=1&open=${c[0]}&v=63" title="${esc(c[2])}" allow="autoplay; fullscreen; microphone" style="width:100%;height:calc(100vh - 190px);min-height:560px;border:0;border-radius:18px;background:white;display:block;margin-top:10px"></iframe>`}
+function courseFrame(){const c=COURSES.find(x=>x[0]===course)||COURSES[0];return `<button class="muted" onclick="go('Academy')">← Skill Academy</button><h1 style="margin-top:12px">${c[1]} ${c[2]}</h1><iframe src="vocab.html?embed=1&open=${c[0]}&v=65" title="${esc(c[2])}" allow="autoplay; fullscreen; microphone" style="width:100%;height:calc(100vh - 190px);min-height:560px;border:0;border-radius:18px;background:white;display:block;margin-top:10px"></iframe>`}
 
 function startToday(){vocabStart='today';navGo('Word Library')}
 function todayPanel(){let s=null;try{s=JSON.parse(localStorage.getItem('wh-today')||'null')}catch(e){}
@@ -178,7 +178,10 @@ function navGo(n){if(n==='Word Library')libTools=false;go(n)}
 const smLibGo=libGo;libGo=function(t){libTools=true;smLibGo(t)};
 const smOpenWord=openWord;openWord=function(i){libTools=true;smOpenWord(i)};
 let vocabStart='';
-function vocabFrame(){setTimeout(()=>{vocabStart=''},0);return `<div class="vocabframe"><iframe src="vocab.html?embed=1&v=63${vocabStart?"&go="+vocabStart:""}" title="Vocabulary" allow="autoplay; fullscreen; microphone; clipboard-write" style="width:100%;height:calc(100vh - 150px);min-height:560px;border:0;border-radius:18px;background:white;display:block"></iframe><p class="note" style="margin-top:10px">More word tools: <button class="muted" onclick="libGo('overview')">Stages, Comparison Lab, Word Arcade and more</button></p></div>`}
+function vocabFrame(){setTimeout(()=>{vocabStart=''},0);return `<div class="vocabframe"><iframe src="vocab.html?embed=1&v=65${vocabStart?"&go="+vocabStart:""}" title="Vocabulary" allow="autoplay; fullscreen; microphone; clipboard-write" style="width:100%;height:calc(100vh - 150px);min-height:560px;border:0;border-radius:18px;background:white;display:block"></iframe><p class="note" style="margin-top:10px">More word tools: <button class="muted" onclick="libGo('overview')">Stages, Comparison Lab, Word Arcade and more</button></p></div>`}
 
+// Keep your place: reopen the page, academy and course you were on last time.
+try{const n=JSON.parse(localStorage.getItem('sm-nav')||'null');if(n&&n.page){page=n.page;selected=n.selected==null?-1:n.selected;course=n.course||course;libTools=!!n.libTools;if(libTools)libTab='overview'}}catch(e){}
+const smGo=go;go=function(p,i=-1){smGo(p,i);try{localStorage.setItem('sm-nav',JSON.stringify({page,selected,course,libTools}))}catch(e){}};
 render();
 </script></body></html>
