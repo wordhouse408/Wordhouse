@@ -8,18 +8,13 @@ import type { Session } from '../engine/session';
 import type { MissionRun } from '../engine/mission';
 import { LEGACY_KEYS, migrateLegacy } from './legacy';
 import { PROFILE_KEY, newProfile, upgradeProfile, type Profile } from './profile';
+import { backupOnce, localAdapter, type StorageAdapter } from './storage';
+import { validateProfile } from './validate';
 
 // Central state. Every screen reads and changes the learner only through these actions,
 // so rewards, mastery and progress follow the same rules everywhere.
 
-const storage = {
-  get(key: string): string | null {
-    try { return localStorage.getItem(key); } catch { return null; }
-  },
-  set(key: string, v: string): boolean {
-    try { localStorage.setItem(key, v); return true; } catch { return false; }
-  },
-};
+const storage: StorageAdapter = localAdapter;
 
 export type SaveStatus = 'saved' | 'failed';
 
@@ -54,7 +49,7 @@ interface Actions {
   setSettings(s: Partial<Profile['settings']>): void;
   setRoute(r: string): void;
   buy(itemId: string, price: Amount): boolean;
-  importProfile(json: string): boolean;
+  importProfile(json: string): string[]; // problems found; empty = imported
   reset(): void;
 }
 
@@ -79,6 +74,9 @@ export const useLearner = create<LearnerState>((set, get) => {
 
     migrate(words) {
       if (get().profile.migration.done) return;
+      // Copy the old saves first, so migration can always be retried from the originals (AR-2).
+      backupOnce(storage, LEGACY_KEYS.wordhouse, `${PROFILE_KEY}-backup-${LEGACY_KEYS.wordhouse}`);
+      backupOnce(storage, LEGACY_KEYS.skillmansion, `${PROFILE_KEY}-backup-${LEGACY_KEYS.skillmansion}`);
       update((p) => migrateLegacy(p, { wordhouse: storage.get(LEGACY_KEYS.wordhouse), skillmansion: storage.get(LEGACY_KEYS.skillmansion) }, words, day()));
     },
 
@@ -161,13 +159,18 @@ export const useLearner = create<LearnerState>((set, get) => {
     },
 
     importProfile(json) {
+      let raw: unknown;
       try {
-        const p = upgradeProfile(JSON.parse(json), now());
-        set({ profile: { ...p, migration: { ...p.migration, done: true } } });
-        return true;
+        raw = JSON.parse(json);
       } catch {
-        return false;
+        return ['The file is not readable.'];
       }
+      const problems = validateProfile(raw);
+      if (problems.length) return problems; // nothing changes
+      storage.set(`${PROFILE_KEY}-before-import-${Date.now()}`, JSON.stringify(get().profile));
+      const p = upgradeProfile(raw, now());
+      set({ profile: { ...p, migration: { ...p.migration, done: true } } });
+      return [];
     },
 
     reset: () => set({ profile: { ...newProfile(now()), migration: { done: true, from: [], notes: ['Started fresh.'] } } }),
@@ -188,8 +191,30 @@ function touchDaily(p: Profile, correct: boolean): Profile {
 }
 
 // Save on every change. If saving fails (storage full or blocked), the app says so instead of failing quietly.
+// Each save carries a revision number. Another open tab that saves a newer revision is adopted here,
+// so two tabs never silently overwrite each other's progress (AR-3).
+let lastWritten = '';
 useLearner.subscribe((s, prev) => {
-  if (s.profile === prev.profile) return;
-  const ok = storage.set(PROFILE_KEY, JSON.stringify(s.profile));
-  if ((ok ? 'saved' : 'failed') !== s.saveStatus) useLearner.setState({ saveStatus: ok ? 'saved' : 'failed' });
+  if (s.profile === prev.profile || adopting) return;
+  const profile = { ...s.profile, rev: (s.profile.rev ?? 0) + 1 };
+  const json = JSON.stringify(profile);
+  const ok = storage.set(PROFILE_KEY, json);
+  if (ok) lastWritten = json;
+  adopting = true;
+  useLearner.setState({ profile, saveStatus: ok ? 'saved' : 'failed' });
+  adopting = false;
+});
+let adopting = false;
+storage.onExternalChange((key, value) => {
+  if (key !== PROFILE_KEY || !value || value === lastWritten) return;
+  try {
+    const other = upgradeProfile(JSON.parse(value), now());
+    if ((other.rev ?? 0) >= (useLearner.getState().profile.rev ?? 0)) {
+      adopting = true;
+      useLearner.setState({ profile: other });
+      adopting = false;
+    }
+  } catch {
+    /* a damaged write from another tab is ignored; ours stays */
+  }
 });

@@ -10,6 +10,7 @@ export const PROFILE_VERSION = 1;
 
 export interface Profile {
   version: number;
+  rev: number; // increases on every save; used to settle writes from two open tabs
   createdAt: string;
   settings: { accent: 'us' | 'uk'; dailyGoal: number; missionSize: number };
   wallet: Wallet;
@@ -31,6 +32,7 @@ export interface Profile {
 export function newProfile(now: string): Profile {
   return {
     version: PROFILE_VERSION,
+    rev: 0,
     createdAt: now,
     settings: { accent: 'us', dailyGoal: 10, missionSize: 10 },
     wallet: emptyWallet(),
