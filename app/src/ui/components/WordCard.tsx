@@ -4,6 +4,7 @@ import type { Word } from '../../content/types';
 import { BRICK_LABEL, newRecord } from '../../engine/mastery';
 import { useLearner } from '../../store/learner';
 import { canSpeak, speak } from '../speech';
+import { Origin } from './Origin';
 
 type Tab = 'meaning' | 'compare' | 'origin';
 const TONE_WORDS = ['very weak', 'weak', 'mild', 'neutral', 'strong', 'very strong'];
@@ -244,24 +245,7 @@ function Picks({ picks }: { picks: { situation: string; answer: string; why: str
 function OriginTab({ w }: { w: Word }) {
   return (
     <div className="tabbody">
-      {w.from && (
-        <p>
-          <b>From:</b> {w.from}
-        </p>
-      )}
-      {w.origin && <p>{w.origin}</p>}
-      {Array.isArray(w.parts) && w.parts.length > 0 && (
-        <>
-          <h3>Word parts</h3>
-          <ul>
-            {(w.parts as unknown[]).map((p, i) => (
-              <li key={i}>{Array.isArray(p) ? p.join(': ') : String(p)}</li>
-            ))}
-          </ul>
-        </>
-      )}
-      {w.why && <p className="tip">💡 {w.why}</p>}
-      {w.not && <p className="tip">⚠️ {w.not}</p>}
+      <Origin w={w} />
     </div>
   );
 }

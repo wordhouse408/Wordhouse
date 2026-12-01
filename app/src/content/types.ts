@@ -39,6 +39,7 @@ export interface Word {
   why: string;
   not: string;
   nuance: string; // id of a close-word table in nuance.json, or ""
+  originDetail?: OriginDetail;
   source: string;
   license: string;
   review: 'draft' | 'reviewed' | 'published' | 'retired'; // content lifecycle (B-36): only published reaches learners
@@ -142,4 +143,13 @@ export interface Mansion {
   items: MansionItem[];
   milestones: { id: string; label: string; reward: number }[];
   libraryStages: string[];
+}
+
+/** Detailed origin (R1): when the word came into English, its journey through languages, the story, related words and a memory tip. */
+export interface OriginDetail {
+  era: string;
+  journey: string[];
+  story: string;
+  family: string[];
+  tip: string;
 }

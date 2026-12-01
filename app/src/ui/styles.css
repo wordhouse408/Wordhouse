@@ -362,3 +362,21 @@ body.in-flow .app { padding: 0; }
 .milestones { list-style: none; padding: 0; }
 .milestones li { padding: 8px 0; border-bottom: 1px solid var(--line); }
 .milestones li.ok { font-weight: 700; }
+
+/* Word origins */
+.origin { margin: 12px 0; padding: 14px 16px; border-radius: 16px; background: #fff5df; color: #4a3a12; }
+@media (prefers-color-scheme: dark) { .origin { background: #352c1c; color: #f2e6c9; } }
+.origin-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; justify-content: space-between; }
+.origin-head b { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; }
+.era { font-size: 0.8rem; opacity: 0.8; }
+.origin-story { margin: 6px 0 10px; }
+.journey { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 0; margin: 8px 0; }
+.journey li { background: rgba(255, 255, 255, 0.7); border: 1px solid rgba(0, 0, 0, 0.08); border-radius: 10px; padding: 4px 9px; font-size: 0.88rem; }
+@media (prefers-color-scheme: dark) { .journey li { background: rgba(0, 0, 0, 0.25); } }
+.journey li + li::before { content: '→'; margin: 0 6px 0 -2px; opacity: 0.6; }
+.parts { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.part { display: inline-flex; flex-direction: column; padding: 4px 10px; border-radius: 10px; border: 2px dashed rgba(0, 0, 0, 0.18); font-size: 0.85rem; }
+.part b { font-size: 1rem; }
+.family { font-size: 0.92rem; }
+.origin-tip { margin: 8px 0 0; font-weight: 600; }
+.origin.compact .origin-story { font-size: 0.98rem; }

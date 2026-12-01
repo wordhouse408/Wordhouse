@@ -39,6 +39,14 @@ for(const w of words){if(!dseen[w.district]){const orig=win.WH_WORDS.find(x=>slu
 const levels=LEVELS.map(id=>({id,title:id[0].toUpperCase()+id.slice(1),openByDefault:id==='starter'||id==='basic',
   purpose:{starter:'Essential foundational English (optional)',basic:'Everyday vocabulary',intermediate:'Natural conversations and independent communication',advanced:'Precise, expressive communication',pro:'Professional and sophisticated language',expert:'Nuanced language, complex ideas and advanced expression',master:'Eloquence, rhetoric, persuasion and exceptional word choice'}[id],
   desc:(literal(V,'LEVEL_DESC')||{})[id]||''}));
+// R1: detailed origins, hand-written per word (content-src/origins/*.txt).
+{const dir=path.join(__dirname,'../content-src/origins');const det={};
+ for(const f of fs.readdirSync(dir).filter(f=>f.endsWith('.txt')))
+  for(const line of fs.readFileSync(path.join(dir,f),'utf8').split('\n')){if(!line.trim())continue;
+   const [sense,era,journey,story,family,tip]=line.split('|');
+   det[sense]={era,journey:journey.split(' > ').map(s=>s.trim()),story,family:family?family.split(',').map(s=>s.trim()).filter(Boolean):[],tip:tip||''};}
+ for(const w of words) if(det[w.sense]) w.originDetail=det[w.sense];
+ console.log('detailed origins:',Object.keys(det).length);}
 const nuance=win.NUANCE.map(n=>({id:n.id,idea:n.idea,words:n.words.map(([word,strength,tone,when,example])=>({word,strength,tone,when,example})),picks:(n.picks||[]).map(([situation,answer,why])=>({situation,answer,why}))}));
 // R1 additions: close words for tables that held only one word (content-src/nuance-r1.json, written for this app).
 {const add=JSON.parse(fs.readFileSync(path.join(__dirname,'../content-src/nuance-r1.json'),'utf8'));

@@ -5,6 +5,7 @@ import type { Question } from '../../engine/session';
 import { useLearner } from '../../store/learner';
 import { playRight, playWrong } from '../sound';
 import { canSpeak, speak } from '../speech';
+import { Origin } from './Origin';
 import type { WordIndex } from '../useWords';
 
 // The full-screen learning player used everywhere: one thing per screen, big answers, Check, then
@@ -260,11 +261,7 @@ function TeachWord({ w, ix, headRef, accent, autoSpeak, more }: { w: Word; ix: W
           </button>
         )}
       </p>
-      {story && (
-        <p className="tw-story">
-          <b>Word story</b> {story}
-        </p>
-      )}
+      {(story || w.originDetail) && <Origin w={w} compact />}
       {close.length > 0 && (
         <div className="tw-close">
           <button className="link" aria-expanded={open} onClick={() => setOpen(!open)}>
