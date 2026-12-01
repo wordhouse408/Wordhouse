@@ -9,6 +9,7 @@ import { FlowPlayer } from '../components/FlowPlayer';
 import { playRight, playWrong } from '../sound';
 import { go, href, type Route } from '../router';
 import type { WordIndex } from '../useWords';
+import { MINI_GAMES, MiniGame, type MiniGameId } from './MiniGames';
 
 // Games pay coins for right answers. Speed games never count toward mastery (only careful answers do).
 
@@ -19,6 +20,7 @@ export function Games({ index: ix, route }: { index: WordIndex; route: Route }) 
   const id = route.path[1];
   if (id === 'rush') return <WordRush ix={ix} />;
   if (id === 'which-fits') return <WhichFits ix={ix} />;
+  if ((MINI_GAMES as readonly string[]).includes(id)) return <MiniGame id={id as MiniGameId} ix={ix} />;
   return (
     <>
       <h1>Games</h1>
@@ -41,17 +43,16 @@ export function Games({ index: ix, route }: { index: WordIndex; route: Route }) 
       </div>
       {old.data && (
         <>
-          <h2>Moving over from the current app</h2>
+          <h2>More games</h2>
           <div className="game-grid">
             {old.data.map((g) => (
-              <div key={g.id} className="game-card soon" aria-disabled="true">
+              <a key={g.id} className="game-card" href={href(['games', g.id])} style={{ ['--gc' as string]: g.color }}>
                 <span className="gc-icon" aria-hidden="true">
                   {g.icon}
                 </span>
                 <b>{g.name}</b>
                 <span>{g.desc}</span>
-                <span className="tag">Coming soon</span>
-              </div>
+              </a>
             ))}
           </div>
         </>

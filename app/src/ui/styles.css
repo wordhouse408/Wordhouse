@@ -380,3 +380,34 @@ body.in-flow .app { padding: 0; }
 .family { font-size: 0.92rem; }
 .origin-tip { margin: 8px 0 0; font-weight: 600; }
 .origin.compact .origin-story { font-size: 0.98rem; }
+
+/* ── Mini games ── */
+.game-card[style] { background: var(--gc); }
+.slots { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin: 16px 0; }
+.slot { width: 2.6rem; height: 3rem; border-bottom: 3px solid var(--line); display: grid; place-items: center; font-size: 1.6rem; font-weight: 800; text-transform: uppercase; }
+.slot.right { border-color: #16a34a; color: #16a34a; }
+.slot.wrong { border-color: #dc2626; color: #dc2626; }
+.tiles { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 12px 0; }
+.tile { min-width: 3rem; height: 3rem; padding: 0 12px; border-radius: 12px; border: 2px solid var(--line); border-bottom-width: 4px; background: var(--surface); color: var(--ink); font: inherit; font-size: 1.3rem; font-weight: 800; text-transform: uppercase; cursor: pointer; }
+.tiles.words .tile { text-transform: none; font-size: 1.05rem; font-weight: 700; }
+.tile:disabled { opacity: 0.3; cursor: default; }
+.built { min-height: 3.4rem; padding: 12px; border: 2px dashed var(--line); border-radius: 14px; font-size: 1.2rem; font-weight: 700; margin: 12px 0; }
+.big-sound { font-size: 2.6rem; width: 5rem; height: 5rem; margin: 12px auto; display: block; }
+.cross-wrap { display: grid; gap: 16px; justify-items: center; }
+.cross { display: grid; gap: 2px; }
+.cx, .cx-empty { width: 2.4rem; height: 2.4rem; }
+.cx { position: relative; background: var(--surface); border: 2px solid var(--ink); border-radius: 4px; }
+.cx input { width: 100%; height: 100%; border: 0; background: transparent; text-align: center; font: inherit; font-size: 1.2rem; font-weight: 800; text-transform: uppercase; color: var(--ink); padding: 0; }
+.cx-n { position: absolute; top: 0; left: 2px; font-size: 0.6rem; font-weight: 700; }
+.cx.right { background: #dcfce7; }
+.cx.wrong { background: #fee2e2; }
+.clues { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; width: 100%; }
+.clues ol { padding-left: 1.4rem; margin: 0; }
+.clues li { margin: 4px 0; }
+.clues li.ok { color: #16a34a; }
+.boss { font-size: 3rem; text-align: center; }
+.boss .muted { font-size: 1rem; }
+.ladder { font-size: 1.15rem; line-height: 1.5; padding-left: 1.4rem; }
+.ladder li { margin: 8px 0; }
+.input { padding: 12px 14px; border-radius: 12px; border: 2px solid var(--line); font: inherit; font-size: 1.1rem; background: var(--surface); color: var(--ink); min-width: 0; }
+.daily form { flex-wrap: wrap; }
