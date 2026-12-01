@@ -3,7 +3,7 @@ import type { Word } from '../../content/types';
 import { useLearner } from '../../store/learner';
 
 // Real people saying the word: short YouTube clips found by YouGlish, as on the original Wordhouse card.
-// Each person plays one line with the word, then pauses. Up to 4 people per word.
+// Each person's clip plays on past the word, so you see what they mean. Next person = a different example. Up to 4.
 
 interface YGWidget {
   fetch(q: string, lang: string, accent: string): void;
@@ -39,7 +39,7 @@ function loadYG(): Promise<boolean> {
   return ygLoad;
 }
 
-const MAX = 4;
+const MAX = 6;
 
 export function RealPeople({ w }: { w: Word }) {
   const accent = useLearner((s) => s.profile.settings.accent);
@@ -72,14 +72,7 @@ export function RealPeople({ w }: { w: Word }) {
             setState(t ? 'ready' : 'none');
           },
           onVideoChange: (e: { trackNumber?: number }) => setTrack(e?.trackNumber ?? 1),
-          // Short clips: stop after the line with the word.
-          onCaptionConsumed: () => {
-            try {
-              wg.current?.pause();
-            } catch {
-              /* the clip may already be gone */
-            }
-          },
+          // No auto-stop (Shaik, 1 Dec): the clip keeps playing so you hear the whole idea around the word.
         },
       });
       wg.current.fetch(w.word, 'english', accent);
@@ -139,7 +132,7 @@ export function RealPeople({ w }: { w: Word }) {
           .
         </p>
       )}
-      <p className="muted small">Real clips from YouTube, found by YouGlish. {accent === 'uk' ? 'British' : 'American'} speakers first.</p>
+      <p className="muted small">Real people using the word in context, from YouTube via YouGlish. Tap Next person for a different example. {accent === 'uk' ? 'British' : 'American'} speakers first.</p>
     </div>
   );
 }
