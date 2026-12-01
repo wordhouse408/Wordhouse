@@ -4,6 +4,7 @@ Every change is saved as its own version (a "commit"). Nothing is ever overwritt
 
 | Version | Date | What changed |
 |---|---|---|
+| 39 | 2026-12-01 | Basic grows to 395 hand-checked words (20 full stages): society, ideas, events, describing, places, actions, feelings, time. |
 | 38 | 2026-12-01 | New optional Level 0 "Starter" (326 words everyone knows, like family and breakfast). Basic rebuilt with 253 hand-checked everyday words. Every Starter and Basic word has a hand-written origin. |
 | 37 | 2026-12-01 | 📅 Course button in the bottom bar (Home · Course · Games · My estate). Course tabs show Basic, Intermediate, Advanced, Pro, Master, and each course opens with "By the end you can…". |
 | 36 | 2026-12-01 | 100-day courses: English Basics, Everyday, Confident, Pro and Master English. Each day has must-do lessons and games plus optional extras; review day and week check-up every week, checkpoint every 10 days, mid test on Day 50, final test on Day 100. Days lock until the one before is done, with a test to skip ahead. Banner on Home to continue. |
