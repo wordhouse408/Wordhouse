@@ -1,0 +1,70 @@
+import type { LevelId } from '../content/types';
+import type { WordRecord } from '../engine/mastery';
+import { emptyWallet, type Wallet } from '../engine/rewards';
+import type { Session } from '../engine/session';
+import type { MissionRun } from '../engine/mission';
+
+// The one learner profile: everything the app knows about a learner, saved under one key.
+export const PROFILE_KEY = 'skillmansion-app-v2';
+export const PROFILE_VERSION = 1;
+
+export interface Profile {
+  version: number;
+  createdAt: string;
+  settings: { accent: 'us' | 'uk'; dailyGoal: number; missionSize: number };
+  wallet: Wallet;
+  words: Record<string, WordRecord>; // by sense id
+  lessons: Record<string, { passed: boolean; best: number; attempts: number }>; // by "course/topic"
+  missions: Record<string, { passed: boolean; best: number }>;
+  levels: { current: LevelId | null; finished: LevelId[]; challengePassed: LevelId[] };
+  mansion: { owned: string[]; milestones: string[] };
+  bookmarks: string[]; // sense ids marked "practice more"
+  streak: { count: number; best: number; last: string | null };
+  daily: { day: string | null; right: number };
+  sessions: Record<string, Session>; // lessons and challenges in progress
+  runs: Record<string, MissionRun>; // missions in progress, by mission id
+  activeSession: string | null;
+  lastRoute: string | null;
+  migration: { done: boolean; from: string[]; notes: string[] };
+}
+
+export function newProfile(now: string): Profile {
+  return {
+    version: PROFILE_VERSION,
+    createdAt: now,
+    settings: { accent: 'us', dailyGoal: 10, missionSize: 10 },
+    wallet: emptyWallet(),
+    words: {},
+    lessons: {},
+    missions: {},
+    levels: { current: null, finished: [], challengePassed: [] },
+    mansion: { owned: [], milestones: [] },
+    bookmarks: [],
+    streak: { count: 0, best: 0, last: null },
+    daily: { day: null, right: 0 },
+    sessions: {},
+    runs: {},
+    activeSession: null,
+    lastRoute: null,
+    migration: { done: false, from: [], notes: [] },
+  };
+}
+
+/** Upgrade a saved profile from an older schema version. Unknown fields are kept; missing ones are filled. */
+export function upgradeProfile(saved: unknown, now: string): Profile {
+  const base = newProfile(now);
+  if (!saved || typeof saved !== 'object') return base;
+  const s = saved as Partial<Profile>;
+  return {
+    ...base,
+    ...s,
+    settings: { ...base.settings, ...(s.settings ?? {}) },
+    wallet: { ...base.wallet, ...(s.wallet ?? {}), earned: { ...base.wallet.earned, ...(s.wallet?.earned ?? {}) } },
+    levels: { ...base.levels, ...(s.levels ?? {}) },
+    mansion: { ...base.mansion, ...(s.mansion ?? {}) },
+    streak: { ...base.streak, ...(s.streak ?? {}) },
+    daily: { ...base.daily, ...(s.daily ?? {}) },
+    migration: { ...base.migration, ...(s.migration ?? {}) },
+    version: PROFILE_VERSION,
+  };
+}

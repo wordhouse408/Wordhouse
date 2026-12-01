@@ -1,0 +1,60 @@
+// One-time import: reads the current app's data files and writes JSON content for the new app.
+// Run: node scripts/import-content.cjs   (from app/). Old files are read, never changed.
+const vm=require('vm'),fs=require('fs'),path=require('path');
+const R=path.resolve(__dirname,'../..')+'/', OUT=path.resolve(__dirname,'../content')+'/';
+const read=f=>fs.readFileSync(R+f,'utf8');
+// Pull the literal value of `const NAME = <literal>` out of a script, by bracket matching.
+function literal(src,name){
+  const m=new RegExp('const\\s+'+name+'\\s*=\\s*').exec(src); if(!m) throw new Error('missing '+name);
+  let i=m.index+m[0].length, start=i, depth=0, q=null;
+  for(;i<src.length;i++){const c=src[i];
+    if(q){ if(c==='\\'){i++;continue} if(c===q) q=null; continue }
+    if(c==='"'||c==="'"||c==='`'){q=c;continue}
+    if(c==='/'&&src[i+1]==='/'){i=src.indexOf('\n',i);continue}
+    if('[{('.includes(c))depth++;
+    else if(']})'.includes(c)){depth--; if(depth===0){i++;break}}
+    else if(depth===0&&(c===';'||c===','||c==='\n')) break;
+  }
+  return vm.runInNewContext('('+src.slice(start,i)+')',{S:(viewBox,body)=>({viewBox,body})});
+}
+const win={};win.window=win;const ctx=vm.createContext(win);
+const load=f=>vm.runInContext(read(f),ctx,{filename:f});
+['topics-grammar.js','topics-grammar-2.js','topics-grammar-3.js','topics-more.js','topics-accents.js','topics-accents-us.js','topics-better.js','lessons-grammar-1.js','lessons-grammar-2.js','lessons-grammar-3.js','lessons-more.js','topics-tenses.js','nuance.js','nuance-2.js','wh-words.js'].forEach(load);
+const V=read('vocab.html'), SM=read('index.html'), GJ=read('games.js'), CJ=read('courses.js');
+const slug=s=>s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const LEVELS=['starter','basic','intermediate','advanced','pro','expert','master'];
+
+// Words: stable word id + sense id. Same headword twice gets a second sense.
+const seen={}, words=win.WH_WORDS.map(w=>{
+  const id=slug(w.word); seen[id]=(seen[id]||0)+1;
+  const level=w.level.toLowerCase();
+  return {id, sense:id+'#'+seen[id], word:w.word, level, district:slug(level+'-'+w.topic), pos:w.pos, meaning:w.meaning,
+    examples:(w.examples&&w.examples.length?w.examples:[w.example]).filter(Boolean), uk:w.uk||[], collocation:w.collocation||'',
+    synonyms:(w.synList||[]).map(([word,note])=>({word,note:note||''})), alternatives:w.alt||[], opposite:w.opposite||'',
+    cloze:w.cloze||'', origin:w.origin||'', from:w.from||'', parts:w.parts||null, why:w.why||'', not:w.not||'', nuance:w.ns||'',
+    source:'Wordhouse hand-written (v39-v60)', license:'original', review:'published'};
+});
+const districts=[];const dseen={};
+for(const w of words){if(!dseen[w.district]){const orig=win.WH_WORDS.find(x=>slug(x.level.toLowerCase()+'-'+x.topic)===w.district);dseen[w.district]={id:w.district,level:w.level,title:orig.topic,words:0};districts.push(dseen[w.district])}dseen[w.district].words++}
+const levels=LEVELS.map(id=>({id,title:id[0].toUpperCase()+id.slice(1),openByDefault:id==='starter'||id==='basic',
+  purpose:{starter:'Essential foundational English (optional)',basic:'Everyday vocabulary',intermediate:'Natural conversations and independent communication',advanced:'Precise, expressive communication',pro:'Professional and sophisticated language',expert:'Nuanced language, complex ideas and advanced expression',master:'Eloquence, rhetoric, persuasion and exceptional word choice'}[id],
+  desc:(literal(V,'LEVEL_DESC')||{})[id]||''}));
+const nuance=win.NUANCE.map(n=>({id:n.id,idea:n.idea,words:n.words.map(([word,strength,tone,when,example])=>({word,strength,tone,when,example})),picks:(n.picks||[]).map(([situation,answer,why])=>({situation,answer,why}))}));
+// Lessons: every course with its units and topics, as the current app shows them.
+const courses=Object.entries(win.SECTIONS).map(([id,s])=>({id,title:s.title,icon:s.icon,desc:s.desc,extra:s.extra||null,
+  units:s.units.map(([title,ids])=>({title,topics:ids})), topics:s.topics}));
+const out={
+  'levels.json':levels, 'districts.json':districts, 'words.json':words, 'nuance.json':nuance, 'lessons.json':courses,
+  'speaking.json':{smalltalk:literal(V,'SMALLTALK'),roleplays:literal(V,'ROLEPLAYS'),lines:literal(V,'SPEAK_LINES')},
+  'accent-practice.json':{words:literal(V,'ACCENT_WORDS'),usListen:literal(V,'US_LISTEN'),ukListen:literal(V,'UK_LISTEN'),usText:literal(V,'US_TEXT'),ukText:literal(V,'UK_TEXT'),wordDiff:literal(V,'WORD_DIFF'),spelling:literal(V,'SPELL')},
+  'mansion.json':{rooms:literal(V,'ROOMS'),items:literal(V,'ITEMS'),milestones:literal(V,'MILESTONES'),libraryStages:literal(SM,'libraryStages')},
+  'skillmansion-extras.json':{comparisons:literal(SM,'comparisons'),upgrades:literal(SM,'upgrades')},
+  'placement.json':literal(V,'PLACEMENT'),
+  'games.json':literal(GJ,'GAMES'),
+  'courses.json':{courses:literal(CJ,'COURSES'),outcomes:literal(CJ,'OUTCOMES')},
+};
+for(const [f,v] of Object.entries(out)) fs.writeFileSync(OUT+f, JSON.stringify(v,null,0));
+const counts={words:words.length,senses:new Set(words.map(w=>w.sense)).size,districts:districts.length,nuance:nuance.length,
+  courses:courses.length,lessons:courses.reduce((a,c)=>a+c.topics.length,0),questions:courses.reduce((a,c)=>a+c.topics.reduce((b,t)=>b+t.qs.length,0),0),
+  smalltalk:out['speaking.json'].smalltalk.length,roleplays:Object.keys(out['speaking.json'].roleplays).length,rooms:out['mansion.json'].rooms.length,items:out['mansion.json'].items.length,milestones:out['mansion.json'].milestones.length,games:out['games.json'].length,courses100:out['courses.json'].courses.length,placement:out['placement.json'].length};
+fs.writeFileSync(OUT+'counts.json',JSON.stringify(counts,null,1));console.log(counts);

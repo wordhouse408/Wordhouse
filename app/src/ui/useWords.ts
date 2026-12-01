@@ -1,0 +1,40 @@
+import { useMemo } from 'react';
+import { useContent } from '../content/load';
+import type { District, Level, Word } from '../content/types';
+
+export interface WordIndex {
+  words: Word[];
+  bySense: Map<string, Word>;
+  levels: Level[];
+  districts: District[];
+  districtById: Map<string, District>;
+  emptyLevels: Level['id'][];
+}
+
+/** Words, levels and districts together, with lookups. Returns loading and error states for the screens. */
+export function useWords() {
+  const w = useContent('words.json');
+  const l = useContent('levels.json');
+  const d = useContent('districts.json');
+  const index = useMemo<WordIndex | null>(() => {
+    if (!w.data || !l.data || !d.data) return null;
+    const ids = new Set(d.data.map((x) => x.level));
+    return {
+      words: w.data,
+      bySense: new Map(w.data.map((x) => [x.sense, x])),
+      levels: l.data,
+      districts: d.data,
+      districtById: new Map(d.data.map((x) => [x.id, x])),
+      emptyLevels: l.data.filter((x) => !ids.has(x.id)).map((x) => x.id),
+    };
+  }, [w.data, l.data, d.data]);
+  return {
+    index,
+    error: w.error || l.error || d.error,
+    retry: () => {
+      w.retry();
+      l.retry();
+      d.retry();
+    },
+  };
+}

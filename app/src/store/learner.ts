@@ -1,0 +1,195 @@
+import { create } from 'zustand';
+import type { LevelId, Word } from '../content/types';
+import { today as todayOf, addDays } from '../engine/dates';
+import * as M from '../engine/mastery';
+import { pay, spend, type Amount } from '../engine/rewards';
+import { REWARDS } from '../engine/rules';
+import type { Session } from '../engine/session';
+import type { MissionRun } from '../engine/mission';
+import { LEGACY_KEYS, migrateLegacy } from './legacy';
+import { PROFILE_KEY, newProfile, upgradeProfile, type Profile } from './profile';
+
+// Central state. Every screen reads and changes the learner only through these actions,
+// so rewards, mastery and progress follow the same rules everywhere.
+
+const storage = {
+  get(key: string): string | null {
+    try { return localStorage.getItem(key); } catch { return null; }
+  },
+  set(key: string, v: string): boolean {
+    try { localStorage.setItem(key, v); return true; } catch { return false; }
+  },
+};
+
+export type SaveStatus = 'saved' | 'failed';
+
+function loadProfile(now: string): { profile: Profile; recovered: boolean } {
+  const raw = storage.get(PROFILE_KEY);
+  if (!raw) return { profile: newProfile(now), recovered: false };
+  try {
+    return { profile: upgradeProfile(JSON.parse(raw), now), recovered: false };
+  } catch {
+    // A damaged save is kept aside, never thrown away, and the app starts clean.
+    storage.set(`${PROFILE_KEY}-damaged-${Date.now()}`, raw);
+    return { profile: newProfile(now), recovered: true };
+  }
+}
+
+interface Actions {
+  migrate(words: Word[]): void;
+  discover(sense: string): void;
+  markKnown(sense: string): void;
+  answerWord(sense: string, kind: M.QuestionKind, correct: boolean, eventId: string): void;
+  reward(eventId: string, amount: Amount): boolean;
+  putSession(s: Session): void;
+  putRun(r: MissionRun): void;
+  endRun(missionId: string): void;
+  setActive(id: string | null): void;
+  endSession(id: string): void;
+  recordLesson(key: string, score: number, passed: boolean, eventId: string): void;
+  recordMission(id: string, score: number, passed: boolean, eventId: string): void;
+  passLevelChallenge(level: LevelId, skippedSenses: string[], eventId: string): void;
+  setLevel(level: LevelId): void;
+  toggleBookmark(sense: string): void;
+  setSettings(s: Partial<Profile['settings']>): void;
+  setRoute(r: string): void;
+  buy(itemId: string, price: Amount): boolean;
+  importProfile(json: string): boolean;
+  reset(): void;
+}
+
+export interface LearnerState extends Actions {
+  profile: Profile;
+  recovered: boolean;
+  saveStatus: SaveStatus;
+}
+
+const now = () => new Date().toISOString();
+const day = () => todayOf();
+
+export const useLearner = create<LearnerState>((set, get) => {
+  const { profile, recovered } = loadProfile(now());
+  const update = (fn: (p: Profile) => Profile) => set({ profile: fn(get().profile) });
+  const rec = (p: Profile, sense: string) => p.words[sense] ?? M.newRecord();
+
+  return {
+    profile,
+    recovered,
+    saveStatus: 'saved',
+
+    migrate(words) {
+      if (get().profile.migration.done) return;
+      update((p) => migrateLegacy(p, { wordhouse: storage.get(LEGACY_KEYS.wordhouse), skillmansion: storage.get(LEGACY_KEYS.skillmansion) }, words, day()));
+    },
+
+    discover: (sense) => update((p) => ({ ...p, words: { ...p.words, [sense]: M.discover(rec(p, sense), day()) } })),
+    markKnown: (sense) => update((p) => ({ ...p, words: { ...p.words, [sense]: M.markKnown(rec(p, sense), day()) } })),
+
+    answerWord(sense, kind, correct, eventId) {
+      update((p) => {
+        const before = rec(p, sense);
+        const after = M.answer(before, kind, correct, day());
+        let wallet = p.wallet;
+        if (correct) wallet = pay(wallet, `${eventId}:right`, REWARDS.rightAnswer).wallet;
+        if (!M.isProven(before.state) && M.isProven(after.state)) wallet = pay(wallet, `verified:${sense}`, REWARDS.wordVerified).wallet;
+        return touchDaily({ ...p, wallet, words: { ...p.words, [sense]: after } }, correct);
+      });
+    },
+
+    reward(eventId, amount) {
+      const r = pay(get().profile.wallet, eventId, amount);
+      if (r.paid) update((p) => ({ ...p, wallet: r.wallet }));
+      return r.paid;
+    },
+
+    putSession: (s) => update((p) => ({ ...p, sessions: { ...p.sessions, [s.id]: s } })),
+    putRun: (r) => update((p) => ({ ...p, runs: { ...p.runs, [r.mission.id]: r } })),
+    endRun: (missionId) =>
+      update((p) => {
+        const runs = { ...p.runs };
+        delete runs[missionId];
+        return { ...p, runs };
+      }),
+    setActive: (id) => update((p) => ({ ...p, activeSession: id })),
+    endSession: (id) =>
+      update((p) => {
+        const sessions = { ...p.sessions };
+        delete sessions[id];
+        return { ...p, sessions, activeSession: p.activeSession === id ? null : p.activeSession };
+      }),
+
+    recordLesson(key, score, passed, eventId) {
+      update((p) => {
+        const old = p.lessons[key] ?? { passed: false, best: 0, attempts: 0 };
+        const wallet = passed ? pay(p.wallet, eventId, REWARDS.lessonPassed).wallet : p.wallet;
+        return { ...p, wallet, lessons: { ...p.lessons, [key]: { passed: old.passed || passed, best: Math.max(old.best, score), attempts: old.attempts + 1 } } };
+      });
+    },
+
+    recordMission(id, score, passed, eventId) {
+      update((p) => {
+        const old = p.missions[id] ?? { passed: false, best: 0 };
+        const wallet = passed ? pay(p.wallet, eventId, REWARDS.missionPassed).wallet : p.wallet;
+        return { ...p, wallet, missions: { ...p.missions, [id]: { passed: old.passed || passed, best: Math.max(old.best, score) } } };
+      });
+    },
+
+    /** Fast-track: opens the next level. Skipped words become Placement exempt, never mastered. */
+    passLevelChallenge(level, skippedSenses, eventId) {
+      update((p) => {
+        const words = { ...p.words };
+        for (const s of skippedSenses) words[s] = M.exempt(words[s] ?? M.newRecord());
+        const wallet = pay(p.wallet, eventId, REWARDS.levelSkipped).wallet;
+        const challengePassed = p.levels.challengePassed.includes(level) ? p.levels.challengePassed : [...p.levels.challengePassed, level];
+        return { ...p, words, wallet, levels: { ...p.levels, challengePassed } };
+      });
+    },
+
+    toggleBookmark: (sense) =>
+      update((p) => ({ ...p, bookmarks: p.bookmarks.includes(sense) ? p.bookmarks.filter((s) => s !== sense) : [...p.bookmarks, sense] })),
+    setLevel: (level) => update((p) => ({ ...p, levels: { ...p.levels, current: level } })),
+    setSettings: (s) => update((p) => ({ ...p, settings: { ...p.settings, ...s } })),
+    setRoute: (r) => update((p) => (p.lastRoute === r ? p : { ...p, lastRoute: r })),
+
+    buy(itemId, price) {
+      const p = get().profile;
+      if (p.mansion.owned.includes(itemId)) return false;
+      const wallet = spend(p.wallet, price);
+      if (!wallet) return false;
+      update((q) => ({ ...q, wallet, mansion: { ...q.mansion, owned: [...q.mansion.owned, itemId] } }));
+      return true;
+    },
+
+    importProfile(json) {
+      try {
+        const p = upgradeProfile(JSON.parse(json), now());
+        set({ profile: { ...p, migration: { ...p.migration, done: true } } });
+        return true;
+      } catch {
+        return false;
+      }
+    },
+
+    reset: () => set({ profile: { ...newProfile(now()), migration: { done: true, from: [], notes: ['Started fresh.'] } } }),
+  };
+});
+
+/** Streak and daily goal: the first right answer of a day continues the streak. */
+function touchDaily(p: Profile, correct: boolean): Profile {
+  if (!correct) return p;
+  const d = day();
+  const daily = p.daily.day === d ? { day: d, right: p.daily.right + 1 } : { day: d, right: 1 };
+  let streak = p.streak;
+  if (streak.last !== d) {
+    const count = streak.last === addDays(d, -1) ? streak.count + 1 : 1;
+    streak = { count, best: Math.max(streak.best, count), last: d };
+  }
+  return { ...p, daily, streak };
+}
+
+// Save on every change. If saving fails (storage full or blocked), the app says so instead of failing quietly.
+useLearner.subscribe((s, prev) => {
+  if (s.profile === prev.profile) return;
+  const ok = storage.set(PROFILE_KEY, JSON.stringify(s.profile));
+  if ((ok ? 'saved' : 'failed') !== s.saveStatus) useLearner.setState({ saveStatus: ok ? 'saved' : 'failed' });
+});
