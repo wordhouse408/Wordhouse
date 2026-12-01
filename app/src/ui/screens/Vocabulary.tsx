@@ -238,23 +238,23 @@ function DistrictBody({ ix, district: d, route }: { ix: WordIndex; district: Dis
                     {m.senses.length} words{m.passed ? ` · best ${Math.round(m.best * 100)}%` : ''}
                   </span>
                   {m.open ? (
-                    running ? (
-                      <a className="btn big" href={href(['learn', 'vocab', d.level, d.id, 'm', String(m.n)])}>
-                        Continue
-                      </a>
-                    ) : (
-                      <div className="row mission-actions">
+                    <div className="row mission-actions">
+                      {running ? (
+                        <a className="btn" href={href(['learn', 'vocab', d.level, d.id, 'm', String(m.n)])}>
+                          ▶ Continue
+                        </a>
+                      ) : (
                         <button className="btn" onClick={() => begin(m, 'learn')}>
                           📖 Learn
                         </button>
-                        <a className="btn ghost" href={href(['games', 'rush'], { m: m.id })}>
-                          🎮 Play
-                        </a>
-                        <button className="btn ghost" onClick={() => begin(m, 'test')}>
-                          ✅ Test
-                        </button>
-                      </div>
-                    )
+                      )}
+                      <a className="btn ghost" href={href(['games', 'rush'], { m: m.id })}>
+                        🎮 Play
+                      </a>
+                      <button className="btn ghost" onClick={() => begin(m, 'test')}>
+                        ✅ Test
+                      </button>
+                    </div>
                   ) : (
                     <span className="lock-note">🔒 Pass mission {m.n - 1} first, or take the level check to test out.</span>
                   )}
@@ -353,7 +353,7 @@ function Mission({ ix, route, district: d, n }: { ix: WordIndex; route: Route; d
           Learn {words.length} words one at a time and use each one straight away, then a short check ({passMark('mission')} on the new words to pass). Already know them? Take the test straight away.
         </p>
         <BrickWall ix={ix} senses={m.senses} />
-        <div className="row">
+        <div className="row mission-actions">
           <button className="btn big" onClick={learn}>
             📖 Learn
           </button>

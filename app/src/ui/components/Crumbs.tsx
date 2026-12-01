@@ -5,17 +5,19 @@ export interface Crumb {
   path?: string[];
 }
 
-/** Where am I: Learn › Vocabulary › Intermediate › Emotions › Mission 4 */
+/**
+ * One clear Back button to the screen above (Shaik, 1 Dec: "I'm not able to go back").
+ * The trail Learn › Vocabulary › Starter stays in the code, but only the step back is shown.
+ */
 export function Crumbs({ items }: { items: Crumb[] }) {
+  const up = [...items.slice(0, -1)].reverse().find((c) => c.path);
+  if (!up?.path) return null;
+  const home = up.path.length === 1 && up.path[0] === 'learn';
   return (
-    <nav className="crumbs" aria-label="You are here">
-      <ol>
-        {items.map((c, i) => (
-          <li key={i}>
-            {c.path && i < items.length - 1 ? <a href={href(c.path)}>{c.label}</a> : <span aria-current={i === items.length - 1 ? 'page' : undefined}>{c.label}</span>}
-          </li>
-        ))}
-      </ol>
+    <nav className="crumbs" aria-label="Back">
+      <a className="back-btn" href={href(home ? ['home'] : up.path)}>
+        <span aria-hidden="true">‹</span> {home ? 'Home' : up.label}
+      </a>
     </nav>
   );
 }
