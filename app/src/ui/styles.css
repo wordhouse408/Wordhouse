@@ -702,3 +702,7 @@ a.pill { display: block; text-decoration: none; color: var(--ink); margin: 14px 
 .lvl-opt-t { flex: 1; display: flex; flex-direction: column; }
 .lvl-opt-t span { color: var(--muted); font-size: 0.85rem; }
 .lvl-opt-r { font-weight: 800; color: var(--lv); font-size: 0.85rem; }
+/* Five word tabs: scroll sideways on small phones */
+.tabs { overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs button { flex: 0 0 auto; padding: 10px 12px; white-space: nowrap; }

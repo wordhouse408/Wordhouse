@@ -8,7 +8,7 @@ import { canSpeak, speak } from '../speech';
 import { Origin } from './Origin';
 import { RealPeople } from './RealPeople';
 
-type Tab = 'meaning' | 'compare' | 'origin' | 'real';
+type Tab = 'meaning' | 'compare' | 'alt' | 'origin' | 'real';
 const TONE_WORDS = ['very weak', 'weak', 'mild', 'neutral', 'strong', 'very strong'];
 
 interface Props {
@@ -107,13 +107,19 @@ export function WordCard({ word: w, district, position, onNext, onClose }: Props
 
 /** Meaning, Compare and Origin tabs for a word: on the word card and on the learning screen, as on the original card. */
 export function WordTabs({ w }: { w: Word }) {
-  // Learning by comparing comes first (Shaik, 1 Dec): Compare is the first tab and opens by default.
-  const hasCompare = w.synonyms.length > 0 || !!w.nuance || w.alternatives.length > 0;
-  const first: Tab = hasCompare ? 'compare' : 'meaning';
-  const [tab, setTab] = useState<Tab>(first);
-  useEffect(() => setTab(first), [w.sense]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Order (Shaik, 1 Dec): Meaning, Origin, Synonyms (how each differs), Alternatives, Videos. Meaning opens first.
+  const hasSyn = w.synonyms.length > 0 || !!w.nuance;
+  const hasAlt = w.alternatives.length > 0;
+  const [tab, setTab] = useState<Tab>('meaning');
+  useEffect(() => setTab('meaning'), [w.sense]);
   const hasOrigin = !!(w.origin || w.from || w.originDetail);
-  const tabs: [Tab, string][] = [...(hasCompare ? [['compare', 'Compare'] as [Tab, string]] : []), ['meaning', 'Meaning'], ...(hasOrigin ? [['origin', 'Origin'] as [Tab, string]] : []), ['real', '🎬 Videos']];
+  const tabs: [Tab, string][] = [
+    ['meaning', 'Meaning'],
+    ...(hasOrigin ? [['origin', 'Origin'] as [Tab, string]] : []),
+    ...(hasSyn ? [['compare', 'Synonyms'] as [Tab, string]] : []),
+    ...(hasAlt ? [['alt', 'Alternatives'] as [Tab, string]] : []),
+    ['real', '🎬 Videos'],
+  ];
   return (
     <>
       {tabs.length > 1 && (
@@ -128,6 +134,7 @@ export function WordTabs({ w }: { w: Word }) {
       <div role="tabpanel">
         {tab === 'meaning' && <MeaningTab w={w} />}
         {tab === 'compare' && <CompareTab w={w} />}
+        {tab === 'alt' && <AltTab w={w} />}
         {tab === 'origin' && <OriginTab w={w} />}
         {tab === 'real' && <RealPeople w={w} />}
       </div>
@@ -198,6 +205,21 @@ function CompareTab({ w }: { w: Word }) {
             ))}
           </div>
           {set.picks.length > 0 && <Picks picks={set.picks} />}
+          {w.synonyms.some((x) => !set.words.some((y) => y.word.toLowerCase() === x.word.toLowerCase())) && (
+            <>
+              <h3>More close words</h3>
+              <ul>
+                {w.synonyms
+                  .filter((x) => !set.words.some((y) => y.word.toLowerCase() === x.word.toLowerCase()))
+                  .map((x) => (
+                    <li key={x.word}>
+                      <b>{x.word}</b>
+                      {x.note ? `: ${x.note}` : ''}
+                    </li>
+                  ))}
+              </ul>
+            </>
+          )}
         </>
       ) : (
         w.synonyms.length > 0 && (
@@ -214,19 +236,22 @@ function CompareTab({ w }: { w: Word }) {
           </>
         )
       )}
-      {w.alternatives.length > 0 && (
-        <>
-          <h3>Related words</h3>
-          <ul>
-            {(w.alternatives as [string, string][]).map(([a, note]) => (
-              <li key={a}>
-                <b>{a}</b>
-                {note ? `: ${note}` : ''}
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
+    </div>
+  );
+}
+
+function AltTab({ w }: { w: Word }) {
+  return (
+    <div className="tabbody">
+      <h3>Other ways to say it</h3>
+      <ul>
+        {(w.alternatives as [string, string][]).map(([a, note]) => (
+          <li key={a}>
+            <b>{a}</b>
+            {note ? `: ${note}` : ''}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
