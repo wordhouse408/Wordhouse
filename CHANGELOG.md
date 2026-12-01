@@ -4,6 +4,7 @@ Every change is saved as its own version (a "commit"). Nothing is ever overwritt
 
 | Version | Date | What changed |
 |---|---|---|
+| 57 | 2026-12-01 | Pro words: all 204 now have a "words like this" table and pick-the-right-word questions. Also the last 20 Advanced words (ambiguous, frugal, trivial…). |
 | 56 | 2026-12-01 | Advanced words: all now have a "words like this" table (how strong, tone, when to use, example) and pick-the-right-word questions. |
 | 55 | 2026-12-01 | Intermediate words: all 361 now have a "words like this" table (how strong, tone, when to use, example) and pick-the-right-word questions. |
 | 54 | 2026-12-01 | Basic words: all 395 now have a "words like this" table (how strong, tone, when to use, example) and pick-the-right-word questions. Fixed Starter "key" and "fine" showing the wrong meaning. |
