@@ -38,7 +38,7 @@ const seen={}, words=win.WH_WORDS.map(w=>{
 // Line: topic|word|pos|meaning|ex;;ex;;ex|syn:note;;syn:note|opposite|cloze|contrast note
 const topicOf={};
 // Master (1 Dec): its own curriculum for eloquence, rhetoric and storytelling, same line format (content-src/master/).
-for(const [folder,lvl,src] of [['expert','expert','SkillMansion hand-written (R2)'],['master','master','SkillMansion Master curriculum (R2)']])
+for(const [folder,lvl,src] of [['expert','expert','SkillMansion hand-written (R2)'],['master','master','SkillMansion Master curriculum (R2)'],['a1','starter','SkillMansion A1 list words (R2)']])
 {const dir=path.join(__dirname,'../content-src/'+folder);
  for(const f of fs.readdirSync(dir).filter(f=>f.endsWith('.txt')).sort())
   for(const line of fs.readFileSync(path.join(dir,f),'utf8').split('\n')){if(!line.trim())continue;
@@ -46,7 +46,7 @@ for(const [folder,lvl,src] of [['expert','expert','SkillMansion hand-written (R2
    const id=slug(word); if(seen[id]) throw new Error('expert word already exists: '+word); seen[id]=1;
    const district=slug(lvl+'-'+topic); topicOf[district]=topic;
    words.push({id,sense:id+'#1',word,level:lvl,district,pos,meaning,examples:ex.split(';;'),uk:[],collocation:'',
-    synonyms:syn.split(';;').map(s=>{const [w,...n]=s.split(':');return {word:w,note:n.join(':')}}),alternatives:[],opposite:opp==='—'?'':opp,
+    synonyms:syn==='—'||!syn?[]:syn.split(';;').map(s=>{const [w,...n]=s.split(':');return {word:w,note:n.join(':')}}),alternatives:[],opposite:opp==='—'?'':opp,
     cloze,origin:'',from:'',parts:null,why:'',not,nuance:'',source:src,license:'original',review:'published'});}}
 // 1 Dec (Shaik): no topic categories. Each level is one list of words, learned mission by mission.
 const LEVEL_TITLE=id=>id[0].toUpperCase()+id.slice(1);
