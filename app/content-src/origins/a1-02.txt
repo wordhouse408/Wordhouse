@@ -1,0 +1,25 @@
+aunt#1|1300s|Latin amita > Old French ante > English aunt|Latin amita meant your father's sister. French made it ante, and English added the "u".|uncle|Aunt and uncle both came to English from French.
+uncle#1|1200s|Latin avunculus > Old French oncle > English uncle|Latin avunculus meant your mother's brother; it means "little grandfather". French shortened it to oncle.|aunt|Uncle: "little grandfather" in Latin.
+cousin#1|1200s|Latin consobrinus > Old French cosin > English cousin|Latin consobrinus meant the child of your mother's sister: con (together) + soror (sister).|sister|Cousins share a grandparent, so their parents are "together" as siblings.
+grandfather#1|1400s|Old French grand (great, big) + Old English fæder > English grandfather|English took "grand" from French, meaning big or great, and put it before father: the "big father".|grandmother,grandparent,father|Grand means big: your grandfather is your "big father".
+grandmother#1|1400s|Old French grand + Old English modor > English grandmother|Like grandfather, "grand" (big, great) was added to mother: the "big mother" of the family.|grandfather,grandparent,mother|Grand + mother.
+grandparent#1|1830s|grand + parent (Latin parens, one who gives birth)|A newer word that joins grand (big) with parent, from Latin parens.|grandfather,grandmother,parent|Grandparent: a parent's parent.
+dad#1|1500s|English baby talk da-da > dad|Like papa and mama in many languages, dad comes from the first sounds babies make.|daddy|Dad started as baby talk.
+mum#1|1600s|English baby talk ma-ma > mum (UK), mom (US)|Like mama in many languages, mum comes from the first sounds babies make. The US spelling mom came later.|mummy,mom|Mum and mom: baby talk that became real words.
+kid#1|1590s|Old Norse kið (young goat) > English kid (young goat > child)|A kid was first a baby goat. People started calling children kids as a playful joke.|—|A kid was first a baby goat!
+lady#1|before 1100|Old English hlæfdige: hlaf (bread) + dige (kneader)|A lady was "the bread maker", the woman who ran the house. Lord comes from hlafweard, "bread keeper".|lord|Lady: the bread maker of the house.
+classmate#1|1710s|class (Latin classis) + mate (Middle Low German mate, companion)|Mate first meant someone you share food with. A classmate is a companion in your class.|roommate,teammate|Class + mate (companion).
+boyfriend#1|1890s|boy + friend|A simple English compound, first used for a male friend and later for a romantic partner.|girlfriend,friend|Boy + friend.
+girlfriend#1|1850s|girl + friend|A simple English compound, first used for a female friend and later for a romantic partner.|boyfriend,friend|Girl + friend.
+partner#1|1300s|Latin partitio (sharing) > Old French parcener > English partner|A partner first meant someone who has a part or share of something, like a business.|part,party|Partner: someone who shares a part.
+actor#1|1580s|Latin actor (one who does) > English actor|In Latin an actor was anyone who did something. English used it for people on stage.|act,action,active|Act + -or: the doer.
+driver#1|1300s|Old English drifan (to push, to drive animals) + -er|A driver first pushed animals along a road. Later he drove carts, and then cars.|drive,drove|Drive + -er.
+engineer#1|1300s|Latin ingenium (clever idea) > Old French engigneor > English engineer|An engineer was first someone who built "engines", clever machines of war. Ingenious comes from the same root.|engine,ingenious|Engineer and engine share a Latin root meaning "clever idea".
+farmer#1|1300s|Old French ferme (rent, a rented field) > English farm + -er|A farm was land you paid rent (ferme) for. A farmer was first the person who rented it.|farm|Farm + -er.
+nurse#1|1200s|Latin nutrire (to feed) > Old French nurice > English nurse|A nurse was first a woman who fed and looked after babies. Nutrition comes from the same root.|nutrition,nourish|Nurse: from Latin "to feed".
+waiter#1|1400s|Old French waitier (to watch) > English wait + -er|A waiter was first a watchman. Later it meant someone who waits on (serves) people at tables.|wait|Waiter: someone who waits on you.
+singer#1|1300s|Old English singan (to sing) + -er|From the Old English verb singan. Song comes from the same word.|sing,song|Sing + -er.
+musician#1|1400s|Greek mousike (art of the Muses) > Latin musica > French musicien > English|The Muses were nine Greek goddesses of the arts. Music meant "the art of the Muses".|music,museum|Musician: from the Greek Muses.
+scientist#1|1830s|Latin scientia (knowledge) > science + -ist|The word scientist was made in 1833 by William Whewell to name people who study nature.|science|Scientist: a new word from 1833.
+reporter#1|1300s|Latin reportare (to carry back) > Old French reporter > English|To report is to "carry back" news. A reporter carries the news back to us.|report,portable|Reporter: someone who carries back the news.
+owner#1|1300s|Old English agen (your own) + -er|From Old English agen, "one's own". Owe and own come from the same root.|own|Own + -er.
