@@ -7,6 +7,12 @@ const COURSES=[
  {id:"confident",title:"Confident English",lv:"advanced",icon:"💪",desc:"Longer sentences, richer words, natural rhythm."},
  {id:"pro",title:"Pro English",lv:"pro",icon:"🚀",desc:"Expert grammar and precise words for work and study."},
  {id:"master",title:"Master English",lv:"master",icon:"👑",desc:"Rare words, fine shades of meaning, native-like flow."}];
+const OUTCOMES={
+ basics:["Introduce yourself and talk about your family, home and daily routine","Ask and answer simple questions (Where…? What time…? How much…?)","Shop, order food, ask for directions and book a room","Say what you did yesterday and what you will do tomorrow","Understand people who speak slowly and clearly","Use about 1,000 everyday words"],
+ everyday:["Chat about work, hobbies, travel and news","Tell a story about something that happened, in the right order","Give your opinion and a reason (I think… because…)","Handle travel, the doctor, the bank and phone calls","Write a clear, polite email","Understand the main points when people speak at normal speed"],
+ confident:["Discuss many topics in detail and explain pros and cons","Take part in meetings and keep a conversation going","Follow films, podcasts and fast speech most of the time","Sound natural: linking, stress and the American T","Write detailed emails and short reports","Use about 4,000 words and many phrasal verbs"],
+ pro:["Speak fluently at work without stopping to search for words","Lead meetings, present ideas and handle questions","Disagree, negotiate and give feedback politely","Use the words professionals use (insight, leverage, mitigate…)","Switch easily between formal and casual English","Understand fast native speech, accents and jokes"],
+ master:["Express fine shades of meaning with the exact word","Use idioms and rare words naturally and correctly","Understand almost everything you hear or read","Persuade, tell stories and speak with style","Sound natural: native-like rhythm, melody and connected speech","Write and speak at the level of an educated native speaker"]};
 const DAYS=100, SECS_ORDER=["grammar","better","accents","pron","sentences","phrasal","mistakes","spelling","writing"];
 const SPEAK=["speak","talk","role"];
 window.cs=null; window.CTASK=null;
@@ -122,7 +128,7 @@ window.renderCourse=()=>{ const v=$("view"), c=window.cs, C=COURSES[c.ci], R=rec
       v.querySelectorAll("[data-co]").forEach(x=>{ x.disabled=true; if(q.opts[+x.dataset.co]===q.a) x.classList.add("ok"); else if(x===b) x.classList.add("no"); });
       if(ok) c.score++; verdict($("cfb"),ok,q.a,esc(q.y||""),"",()=>{ c.lock=false; c.k++; render(); window.scrollTo(0,0); }); });
     return; }
-  const tabs=`<div class="ctabs lvtabs" role="tablist" style="margin:10px 0 6px">${COURSES.map((X,i)=>`<button role="tab" aria-selected="${i===c.ci}" data-cc="${i}">${courseOpen(i)?"":"🔒 "}${X.icon} ${X.title}</button>`).join("")}</div>`;
+  const tabs=`<div class="ctabs lvtabs" role="tablist" style="margin:10px 0 6px">${COURSES.map((X,i)=>`<button role="tab" aria-selected="${i===c.ci}" data-cc="${i}">${courseOpen(i)?"":"🔒 "}${X.icon} ${LEVEL_NAME[X.lv]}</button>`).join("")}</div>`;
   if(!courseOpen(c.ci)){ const prev=COURSES[c.ci-1];
     v.innerHTML=`<div class="sec-title"><div><span class="eyebrow" style="color:var(--accent)">100-day courses</span><h2>${C.icon} ${C.title}</h2></div></div>${tabs}
       <div class="jump locked-lv"><b>🔒 ${C.title} is locked</b><span>Finish ${prev.title} (all 100 days), or pass the ${LEVEL_NAME[C.lv]} test: 10 words, 7 right. Passing opens this course.</span>
@@ -131,6 +137,7 @@ window.renderCourse=()=>{ const v=$("view"), c=window.cs, C=COURSES[c.ci], R=rec
   if(c.screen==="overview"){
     v.innerHTML=`<div class="sec-title"><div><span class="eyebrow" style="color:var(--accent)">100-day courses</span><h2>${C.icon} ${C.title}</h2></div></div>${tabs}
       <p class="sub">${esc(C.desc)} About 15 to 20 minutes a day. Each day opens when the one before is done.</p>
+      <div class="cout"><b>By the end you can:</b><ul>${(OUTCOMES[C.id]||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
       <div class="pbar" style="margin:6px 0"><i style="width:${(Math.min(DAYS,cur-1))/DAYS*100}%"></i></div><p class="from">${Math.min(DAYS,cur-1)} of ${DAYS} days done</p>
       ${cur<=DAYS?`<div class="qfoot" style="justify-content:flex-start"><button class="btn" data-cday="${cur}">▶ Continue: Day ${cur}</button></div>`:`<p><b>🏆 Course complete!</b></p>`}
       <div class="cgrid">${Array.from({length:DAYS},(_,j)=>{ const d=j+1, k=kindOf(d), dn=dayDone(C.id,d,c.ci), open=d<=cur;
@@ -164,9 +171,16 @@ const css=document.createElement("style"); css.textContent=`
 .cb-ico{font-size:2rem}.cb-t{flex:1;display:grid;gap:3px;min-width:0}.cb-t b{font-size:1.02rem}.cb-t span{font-size:.88rem;opacity:.9}
 .cb-bar{display:block;height:6px;border-radius:99px;background:rgba(255,255,255,.3);overflow:hidden}.cb-bar i{display:block;height:100%;background:#fff}
 .cb-go{font-weight:800;white-space:nowrap}
+.cout{background:var(--surface-2);border-radius:14px;padding:10px 14px;margin:8px 0}.cout ul{margin:6px 0 0;padding-left:20px}.cout li{margin:3px 0}
 .cgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:10px 0}
 .cday{aspect-ratio:1;border:0;border-radius:10px;background:var(--surface-2);color:var(--fg);font:inherit;font-weight:800;font-size:.72rem;display:grid;place-items:center;position:relative;padding:0;cursor:pointer}
 .cday em{display:none}.cday.done{background:var(--good);color:#fff}.cday.now{outline:3px solid var(--accent)}.cday.lock{opacity:.55}
 .cday.k-week,.cday.k-check,.cday.k-mid,.cday.k-final{background:var(--sun);color:var(--sun-ink)}.cday.k-week.done,.cday.k-check.done,.cday.k-mid.done,.cday.k-final.done{background:var(--good);color:#fff}
 `; document.head.appendChild(css);
+
+// Bottom bar: Home · Course · Games · My estate
+(function(){ const nav=$("tabLearn"); if(!nav||$("tabCourse")) return; const b=document.createElement("button"); b.id="tabCourse"; b.setAttribute("role","tab"); b.setAttribute("aria-selected","false"); b.innerHTML=`<span class="bi" aria-hidden="true">📅</span>Course`; nav.after(b);
+  b.onclick=()=>{ $("tabLearn").onclick(); openCourse(Math.max(0,LEVELS.indexOf(state.vlevel))); };
+  const _r=render; render=function(){ _r(); const on=tab==="learn"&&!!window.cs; b.setAttribute("aria-selected",on); if(on) $("tabLearn").setAttribute("aria-selected",false); };
+})();
 })();
