@@ -69,12 +69,13 @@ const topics=Object.entries(SETS).map(([id,T])=>{
   const W=T.w, learn=[];
   for(let i=0;i<W.length;i+=3){ const g=W.slice(i,i+3);
     learn.push([g.map(x=>x[1]).join(", "),g.map(x=>`${x[0]} → ${x[1]}`).join("\n")+"\n"+g.map(x=>`${cap(x[1])}: ${x[2]}. ${x[3]}`).join("\n"),g.map(x=>x[4])]); }
-  const qs=[];
+  learn[0][1]=("Why use one word instead of very + a plain word? One precise word is shorter and sounds more natural, and it shows exactly what kind of feeling or thing you mean. Very only says 'more'.\nWhy not use the strong word everywhere? Each one has its own tone and situation, so read the note on when to use it.\n")+learn[0][1];
+  const qs=[], nots=o=>o.map(y=>`Not ${y[1]}: that means ${y[2]}.`).join(" ");
   W.forEach(x=>{ const others=W.filter(y=>y!==x);
-    qs.push({p:`Say it better: “${x[0]}”`,a:x[1],w:pick(others,3).map(y=>y[1]),y:`${cap(x[1])} means ${x[2]}. “${x[4]}”`});
+    let o=pick(others,3); qs.push({p:`Say it better: “${x[0]}”`,a:x[1],w:o.map(y=>y[1]),y:`${cap(x[1])} means ${x[2]}. “${x[4]}” ${nots(o)}`});
     const re=new RegExp("\\b"+x[1]+"\\b","i");
-    if(re.test(x[4])) qs.push({a:x[4],w:pick(others,3).map(y=>x[4].replace(re,y[1])),y:`${cap(x[1])} means ${x[2]}.`});
-    qs.push({p:`Which word means “${x[2]}”?`,a:x[1],w:pick(others,3).map(y=>y[1]),y:x[3]}); });
+    o=pick(others,3); if(re.test(x[4])) qs.push({a:x[4],w:o.map(y=>x[4].replace(re,y[1])),y:`${cap(x[1])} means ${x[2]}, which fits this sentence. ${nots(o)}`});
+    o=pick(others,3); qs.push({p:`Which word means “${x[2]}”?`,a:x[1],w:o.map(y=>y[1]),y:`${cap(x[1])}. ${x[3]} ${nots(o)}`}); });
   return {id:"b_"+id,title:T.title,icon:T.icon,level:T.level,intro:T.intro,learn,qs};
 });
 S.better={title:"Say it better",icon:"💬",desc:"Swap “very + plain word” for one precise word: very confused → bewildered, very quick → prompt.",topics,
