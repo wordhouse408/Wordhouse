@@ -48,6 +48,9 @@ const topicOf={};
     cloze,origin:'',from:'',parts:null,why:'',not,nuance:'',source:'SkillMansion hand-written (R2)',license:'original',review:'published'});}}
 // 1 Dec (Shaik): no topic categories. Each level is one list of words, learned mission by mission.
 const LEVEL_TITLE=id=>id[0].toUpperCase()+id.slice(1);
+// 1 Dec (Shaik, decision card): the old Master words are Cambridge C2, so they belong in Expert.
+// Master becomes its own curriculum (eloquence, rhetoric, storytelling), written in content-src/master/.
+for(const w of words) if(w.level==='master'&&w.source!=='SkillMansion Master curriculum (R2)') w.level='expert';
 for(const w of words){ w.district=w.level+'-words'; topicOf[w.district]=LEVEL_TITLE(w.level); }
 words.sort((a,b)=>LEVELS.indexOf(a.level)-LEVELS.indexOf(b.level));
 const districts=[];const dseen={};
@@ -81,7 +84,7 @@ const out={
   'mansion.json':{rooms:literal(V,'ROOMS'),items:literal(V,'ITEMS'),milestones:literal(V,'MILESTONES'),libraryStages:literal(SM,'libraryStages')},
   'skillmansion-extras.json':{comparisons:literal(SM,'comparisons'),upgrades:literal(SM,'upgrades')},
   // Placement: the current app's questions, plus 3 hand-written Expert questions (R2).
-  'placement.json':(()=>{const a=literal(V,'PLACEMENT'),e=JSON.parse(fs.readFileSync(path.join(__dirname,'../content-src/expert/placement.json'),'utf8'));const i=a.findIndex(x=>x[0]==='master');return [...a.slice(0,i),...e,...a.slice(i)]})(),
+  'placement.json':(()=>{const a=literal(V,'PLACEMENT'),e=JSON.parse(fs.readFileSync(path.join(__dirname,'../content-src/expert/placement.json'),'utf8'));const i=a.findIndex(x=>x[0]==='master');return [...a.slice(0,i),...e.slice(0,1),...a.slice(i).map(x=>x[0]==='master'?['expert',...x.slice(1)]:x)]})(),
   'games.json':literal(GJ,'GAMES'),
   'courses.json':{courses:literal(CJ,'COURSES'),outcomes:literal(CJ,'OUTCOMES')},
 };

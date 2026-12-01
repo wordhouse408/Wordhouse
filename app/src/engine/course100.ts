@@ -25,8 +25,8 @@ export const COURSE_SCOPE: Record<string, { words: LevelId[]; lessonLevels: stri
   basics: { words: ['starter', 'basic'], lessonLevels: ['Beginner', 'Basic', 'Sounds', 'Dropped sounds'] },
   everyday: { words: ['intermediate'], lessonLevels: ['Intermediate', 'T sounds', 'Joining'] },
   confident: { words: ['advanced'], lessonLevels: ['Advanced', 'Stress & melody', 'Melody'] },
-  pro: { words: ['pro', 'expert'], lessonLevels: ['Real talk'] },
-  master: { words: ['master'], lessonLevels: [] },
+  pro: { words: ['pro'], lessonLevels: ['Real talk'] },
+  master: { words: ['expert', 'master'], lessonLevels: [] },
 };
 
 const SPEAK_ROTATION: [string, string[]][] = [

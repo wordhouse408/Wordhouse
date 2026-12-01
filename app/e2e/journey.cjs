@@ -136,7 +136,7 @@ const ok = (c, m) => { if (!c) throw new Error('FAILED: ' + m); console.log('ok 
   await p.click('button:text-is("Start")');
   await p.waitForSelector('.answer');
   const pl = await prof();
-  ok(pl.flows.placement.steps.length === 28, 'placement has 4 questions for each of the 7 levels');
+  ok(pl.flows.placement.steps.length === 24, 'placement has 4 questions for each of the 6 levels with words');
 
   // Games and estate.
   await p.goto(BASE + '#/games/which-fits');
