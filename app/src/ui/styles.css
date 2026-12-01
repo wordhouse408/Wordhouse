@@ -538,3 +538,95 @@ body.in-flow .app { padding: 0; }
 .back-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 14px 6px 10px; border-radius: 99px; background: var(--surface); border: 2px solid var(--line); color: var(--ink); font-weight: 800; text-decoration: none; }
 .back-btn span { font-size: 1.4rem; line-height: 1; margin-top: -2px; }
 .flow-top .icon { font-size: 1.5rem; color: var(--ink); }
+
+/* ===== Clean theme (R4, 1 Dec): bright, light and simple, in the spirit of top skill apps (own look) ===== */
+:root {
+  --bg: #f5f6fb;
+  --surface: #ffffff;
+  --ink: #16172b;
+  --muted: #6b6e85;
+  --line: #e7e8f1;
+  --brand: #6a4cf6;
+  --brand-dark: #5236d8;
+  --brand-soft: #efebff;
+  --ok: #1fb36b;
+  --ok-dark: #15905a;
+  --ok-soft: #e3f8ee;
+  --no: #f0475b;
+  --no-dark: #c93246;
+  --no-soft: #fdeaed;
+  --sun: #ffb800;
+  --c1: #6a4cf6;
+  --c2: #12b5a6;
+  --c3: #ff7a45;
+  --shadow: 0 2px 10px rgba(22, 23, 43, 0.06);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1022;
+    --surface: #1a1b33;
+    --ink: #f2f2fa;
+    --muted: #a2a4c0;
+    --line: #2b2d4a;
+    --brand: #8f78ff;
+    --brand-dark: #6d55e6;
+    --brand-soft: #2a2552;
+    --ok: #35d08a;
+    --ok-dark: #22a56c;
+    --ok-soft: #133528;
+    --no: #ff6b7c;
+    --no-dark: #d84c5e;
+    --no-soft: #3b1a22;
+  }
+}
+/* Flat, soft cards instead of heavy borders */
+.card, .skilly, .card.level { border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 20px; }
+.top, .tabs-main { border-color: var(--line); box-shadow: 0 0 12px rgba(22, 23, 43, 0.04); }
+.tabs-main a.on { color: var(--brand); }
+.tabs-main a.on span { transform: scale(1.1); }
+
+/* Home: white cards with a coloured icon tile, one bright Continue card on top */
+.big-choice { background: var(--surface) !important; color: var(--ink); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.big-choice span:last-child { color: var(--muted); opacity: 1; }
+.big-choice .bc-icon { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; color: #fff; font-size: 1.6rem; }
+.big-choice.c1 .bc-icon { background: var(--c1); }
+.big-choice.c2 .bc-icon { background: var(--c2); }
+.big-choice.c3 .bc-icon { background: var(--c3); }
+.hero-btn { background: linear-gradient(135deg, #6a4cf6, #9b6bff); box-shadow: 0 8px 20px rgba(106, 76, 246, 0.3); }
+.hero-btn:active { box-shadow: 0 4px 10px rgba(106, 76, 246, 0.3); }
+
+/* Lessons: one big full-width button at the bottom */
+.flow-foot, .sheet .row { flex-wrap: wrap; }
+.flow-foot .grow, .sheet .row .grow { display: none; }
+.flow-foot .btn, .sheet .row .btn { flex: 1 1 100%; max-width: none; }
+.flow-foot { border-top: 1px solid var(--line); }
+.sheet .row .link { flex: 1 1 100%; text-align: center; }
+.answer { border: 2px solid var(--line); box-shadow: none; }
+.answer.chosen { box-shadow: none; }
+.btn.ghost { border-width: 2px; background: var(--surface); }
+
+/* Professional, modern finish: a crisp sans font, flat buttons with soft depth (no chunky 3D edges) */
+body { font-family: 'Plus Jakarta Sans', 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; letter-spacing: -0.005em; }
+h1, h2, .tw-word, .lvl-text b { letter-spacing: -0.02em; }
+.btn { box-shadow: 0 2px 8px rgba(106, 76, 246, 0.22); border-radius: 14px; font-weight: 700; }
+.btn:active:not(:disabled) { transform: translateY(1px); box-shadow: 0 1px 4px rgba(106, 76, 246, 0.22); }
+.btn.ghost { box-shadow: none; }
+.lvl-banner { background: linear-gradient(135deg, var(--lv), var(--lv-dark)); box-shadow: 0 8px 24px color-mix(in srgb, var(--lv) 28%, transparent); }
+.node { box-shadow: 0 6px 16px color-mix(in srgb, var(--lv) 35%, transparent); }
+.node:active { transform: translateY(1px); box-shadow: 0 3px 8px color-mix(in srgb, var(--lv) 35%, transparent); }
+.mission.done .node, .mission.trophy .node { box-shadow: 0 6px 16px rgba(255, 184, 0, 0.35); }
+.mission.locked .node { box-shadow: none; background: var(--line); }
+.node-pop { box-shadow: 0 10px 28px color-mix(in srgb, var(--lv) 30%, transparent); background: linear-gradient(135deg, var(--lv), var(--lv-dark)); }
+.lvl-head .lvl-icon { box-shadow: none; }
+.card.level .btn:not(.ghost) { box-shadow: none; }
+.answer { border-radius: 14px; }
+.start-bubble { animation-duration: 2s; }
+/* Calmer, more grown-up level colours */
+.lv-starter { --lv: #10b981; --lv-dark: #059669; }
+.lv-basic { --lv: #0ea5e9; --lv-dark: #0284c7; }
+.lv-intermediate { --lv: #f59e0b; --lv-dark: #d97706; }
+.lv-advanced { --lv: #8b5cf6; --lv-dark: #7c3aed; }
+.lv-pro { --lv: #f43f5e; --lv-dark: #e11d48; }
+.lv-expert { --lv: #4f46e5; --lv-dark: #4338ca; }
+.lv-master { --lv: #d4a017; --lv-dark: #b4860b; }
+@media (max-width: 560px) { .big-choice { column-gap: 16px !important; } }

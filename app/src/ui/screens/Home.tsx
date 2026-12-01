@@ -54,7 +54,7 @@ export function Home({ index: ix }: { index: WordIndex }) {
     hero = {
       label: 'Start',
       title: `${next.district.title}`,
-      sub: `${ix.levels.find((l) => l.id === next.level)?.title} · Mission ${next.mission.n} · ${next.mission.senses.length} new words`,
+      sub: `Mission ${next.mission.n} · ${next.mission.senses.length} new words`,
       go: () => go(['learn', 'vocab', next.level, next.district.id, 'm', String(next.mission.n)]),
     };
   else hero = { label: 'Open', title: 'Every open mission is done', sub: 'Take a fast-track test to open the next level', go: () => go(['learn', 'vocab']) };
