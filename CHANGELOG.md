@@ -4,6 +4,7 @@ Every change is saved as its own version (a "commit"). Nothing is ever overwritt
 
 | Version | Date | What changed |
 |---|---|---|
+| 63 | 2026-12-01 | Academy: the lessons are back (grammar 39 lessons, sentence building, phrasal verbs, common mistakes, spelling, punctuation and writing, pronunciation, American and British accents, Say it better, speaking), exactly as before, as "Ready lessons" in Academy and inside each matching academy. |
 | 62 | 2026-12-01 | Home has a new "Today" card: refresh words that are due, learn your next stage, reach your daily goal, with your streak. "Start today's session" opens the vocabulary at the right step. |
 | 61 | 2026-12-01 | Word Library now shows the Vocabulary exactly as in version 58 (Meaning, Origin, Synonyms, Examples, Real people videos, same buttons), inside the SkillMansion look. The SkillMansion word tools stay one tap away. |
 | 60 | 2026-12-01 | Kept the SkillMansion look and put back all 1,793 Wordhouse words with their meanings, origins, examples and words-like-this tables. Added 18 new words from the SkillMansion file (with origins written for them). Levels are now Starter, Basic, Intermediate, Advanced, Pro, Master. Removed wrong opposites (chair/table, window/door, "Not specified"). |

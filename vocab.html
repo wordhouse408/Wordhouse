@@ -1727,8 +1727,13 @@ render();
 <script>/* Vocabulary page shown inside SkillMansion's Word Library (vocab.html?embed=1): only the vocabulary part of Wordhouse v58, nothing else. */
 (function(){ if(!/[?&]embed=1/.test(location.search)) return;
  const st=document.createElement('style'); st.textContent='header.bar,nav.bnav{display:none!important}'; document.head.appendChild(st);
+ // open=vocab (default) keeps the Vocabulary; open=<section> (grammar, accents, pron, phrasal, sentences, mistakes, spelling, writing, better, speaking) keeps that course.
+ const OPEN=(location.search.match(/[?&]open=([a-z]+)/)||[])[1]||"vocab";
  const R=render;
- render=function(){ if(tab!=="learn") tab="learn"; if(!vs) { quiz=null; ts=null; menu=null; window.cs=null; vs={screen: state.vlevel?"hub":"setup"}; } R(); if(vs&&(vs.screen==="hub"||vs.screen==="setup")) document.getElementById("backBtn").hidden=true; };
+ render=function(){ if(tab!=="learn") tab="learn";
+   if(OPEN==="vocab"){ if(!vs) { quiz=null; ts=null; menu=null; window.cs=null; vs={screen: state.vlevel?"hub":"setup"}; } R(); if(vs&&(vs.screen==="hub"||vs.screen==="setup")) document.getElementById("backBtn").hidden=true; return; }
+   if(!vs&&!quiz&&!ts&&!menu&&!window.cs){ if(OPEN==="speaking") menu="speaking"; else ts={sec:OPEN,screen:"list"}; }
+   R(); if((ts&&ts.screen==="list"&&ts.sec===OPEN&&!ts.id)||(menu===OPEN&&!quiz&&!vs)) document.getElementById("backBtn").hidden=true; };
  // Today: share a small summary with SkillMansion's Home, and start today's session when asked (go=today).
  const summary=()=>{ try{ const l=state.vlevel; let next=null; if(l){ const n=Math.min(STAGES_PER_LEVEL,stageCount(l)); for(let i=0;i<n;i++){ if(stageOf(l,i).some(W=>!state.vl[W.w]&&!state.ws[W.w])){ next=i; break; } } }
    const goal=state.dayGoal||20, right=(state.dayRight&&state.dayRight.d===today())?state.dayRight.n:0;
