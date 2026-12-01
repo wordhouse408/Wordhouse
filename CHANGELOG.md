@@ -4,6 +4,7 @@ Every change is saved as its own version (a "commit"). Nothing is ever overwritt
 
 | Version | Date | What changed |
 |---|---|---|
+| 21 | 2026-12-01 | Real people clips play at normal speed (1x) by default. A speed picker (0.5x, 0.75x, 1x, 1.25x) replaces the Slow button, and the speed you pick stays until you change it |
 | 20 | 2026-12-01 | Where it came from is back on every word card. About 250 new word stories (root language, what each part meant, where and when it started) for the first 3 stages of every level; words without a story yet say so. Cards with 20 words show a progress bar instead of 20 dots |
 | 19 | 2026-12-01 | Cleaner vocabulary levels: words shown with an odd, rare meaning are removed, and easy look-alike words (like sunlit or unlit) no longer count as Pro or Master |
 | 18 | 2026-12-01 | Simpler Home: a small streak and daily mix strip, then one big button per skill in learning order (Grammar, Vocabulary, Phrasal verbs, Sentence building, Common mistakes, Spelling, Punctuation and writing, Pronunciation, Accents, Speaking). Each opens its own levels and topics. Choose the right word moved into Vocabulary. Shields, milestones and Start over moved into a fold at the bottom. The Home games card was removed (Games is in the bottom bar) |
