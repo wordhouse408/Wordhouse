@@ -740,3 +740,19 @@ a.pill { display: block; text-decoration: none; color: var(--ink); margin: 14px 
 .learn-card .lc-foot { position: sticky; bottom: 0; display: flex; gap: 10px; padding: 12px 0; background: var(--bg, #f5f6fb); }
 .learn-card .lc-foot .btn { flex: 1; }
 .learn-done { display: grid; gap: 12px; padding: 24px 0; }
+
+/* Origin tab: where from, how it travelled, its parts */
+.og .og-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.og .og-facts div { background: #fff; border: 1px solid #e3e6ef; border-radius: 12px; padding: 8px 10px; display: grid; }
+.og .og-facts span { font-size: .75rem; color: #6b7280; }
+.og .og-facts b { font-size: 1rem; }
+.og .og-short { margin: 10px 0 0; }
+.og .og-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; }
+.og .og-steps li { position: relative; padding: 8px 10px 8px 34px; background: #fff; border: 1px solid #e3e6ef; border-radius: 12px; counter-increment: og; }
+.og .og-steps li::before { content: counter(og); position: absolute; left: 8px; top: 8px; width: 18px; height: 18px; border-radius: 50%; background: #6a4cf6; color: #fff; font-size: .7rem; font-weight: 700; display: grid; place-items: center; }
+.og .og-steps li + li { margin-top: 18px; }
+.og .og-steps li + li::after { content: "↓"; position: absolute; left: 12px; top: -19px; color: #6a4cf6; font-weight: 700; }
+.og .og-steps { counter-reset: og; }
+.og .og-parts { display: flex; flex-wrap: wrap; gap: 8px; }
+.og .og-part { background: #f3f0ff; border-radius: 12px; padding: 8px 12px; display: grid; }
+.og .og-part b { font-size: 1.1rem; color: #4b2fd6; }
