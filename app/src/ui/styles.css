@@ -707,12 +707,29 @@ a.pill { display: block; text-decoration: none; color: var(--ink); margin: 14px 
 .tabs::-webkit-scrollbar { display: none; }
 .tabs button { flex: 0 0 auto; padding: 10px 12px; white-space: nowrap; }
 
-/* Videos: open more YouTube videos for the word */
-.yt-btn { display: block; margin: 12px 0 6px; text-align: center; background: #ff0033; color: #fff; border-radius: 12px; padding: 12px 14px; font-weight: 700; text-decoration: none; }
-.yt-btn:hover { filter: brightness(0.95); }
 
-/* Origin: the real root first, then path, breakdown, story, same root, tip */
-.origin .origin-root { font-weight: 600; font-size: 1.05rem; }
-.origin .era { color: var(--muted, #6b7280); }
-.origin .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.origin .tip { background: #f3f0ff; border-radius: 10px; padding: 8px 10px; }
+
+/* Videos tab, as on the old Wordhouse card: loading spinner, YouGlish controls, and the two-character scene */
+.real .ygload{display:grid;place-items:center;gap:10px;min-height:200px;border-radius:16px;background:#eef0f7;color:#6b7280;font-weight:800}
+.real .spin{width:34px;height:34px;border-radius:50%;border:4px solid #e3e6ef;border-top-color:#6a4cf6;animation:ygsp .8s linear infinite}
+@keyframes ygsp{to{transform:rotate(360deg)}}
+.real .scn{position:relative;border-radius:18px;background:linear-gradient(180deg,#bfe3f7 0 62%,#c79a6b 62%);padding:12px 12px 0;margin:6px 0 12px;overflow:hidden;min-height:210px;display:flex;flex-direction:column}
+.real .scn-place{align-self:flex-start;background:rgba(255,255,255,.85);color:#17323b;font-size:.75rem;font-weight:800;padding:2px 10px;border-radius:99px}
+.real .bubble{background:#fff;color:#17323b;border-radius:16px;padding:10px 14px;margin:10px 0 6px;font-weight:700;font-size:1.05rem;line-height:1.45;position:relative;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.real .bubble::after{content:"";position:absolute;bottom:-9px;left:22%;border:10px solid transparent;border-top-color:#fff;border-bottom:0}
+.real .bubble span span{border-radius:6px;padding:0 2px;transition:background .12s}
+.real .bubble .kw{color:#0f7c8c;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.real .bubble .on{background:#f4b23a;color:#3a2500}
+.real .cast{display:flex;justify-content:space-around;align-items:flex-end;margin-top:auto}
+.real .av{width:78px;height:auto;display:block;transition:transform .25s}
+.real .scn.talking .av-a{transform:translateY(-6px) scale(1.06)}
+.real .scn.talking .av-a .mouth{animation:ygtalk .22s infinite alternate}
+@keyframes ygtalk{to{ry:5}}
+.real .ygctl{display:grid;gap:6px;margin:10px 0 4px}
+.real .ctlrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 4px}
+.real .ctlrow button{border:2px solid #6a4cf6;background:transparent;color:#6a4cf6;font-weight:800;padding:8px 14px;border-radius:14px}
+.real .ctlrow button:disabled{opacity:.5}
+.real .spd{display:flex;align-items:center;gap:6px;flex:1 1 160px;min-width:150px;font-weight:800;color:#6a4cf6}
+.real .spd input{flex:1;accent-color:#6a4cf6;min-width:0}
+.real .spd b{min-width:3.2em;text-align:center}
+.real .from{color:#6b7280;font-size:.85rem}
