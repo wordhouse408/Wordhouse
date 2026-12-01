@@ -8,7 +8,10 @@ import { passMark, scoreTest, type TestResult } from '../../engine/assessment';
 import { BRICK_LABEL, isProven, newRecord, type QuestionKind } from '../../engine/mastery';
 import { challengeSteps, reviewCount, scoreCheck, startMission, toCheck, type MissionRun } from '../../engine/mission';
 import { firstTries, isDone, score, startFlow, type Flow } from '../../engine/flow';
-import { FlowPlayer } from '../components/FlowPlayer';
+import { FlowPlayer, SaveStar } from '../components/FlowPlayer';
+import { WordTabs } from '../components/WordCard';
+import { Pron } from '../components/Pron';
+import { canSpeak, speak } from '../speech';
 import { Finish } from '../components/Finish';
 import { useLearner } from '../../store/learner';
 import { Crumbs, type Crumb } from '../components/Crumbs';
@@ -753,52 +756,91 @@ function MyLevel({ ix }: { ix: WordIndex }) {
 }
 
 /** Learn: a short session of new words at your level, in the full-screen player. */
-function LearnWords({ ix, route }: { ix: WordIndex; route: Route }) {
+/**
+ * Learn (Shaik, 1 Dec: "why learning looks like playing"): plain word cards one after another, like the old Wordhouse card.
+ * No lesson player, no progress bar, no score, coins or trophy. "I know this word" and "Next word" just move on.
+ * Questions and games happen only in Play.
+ */
+function LearnWords({ ix }: { ix: WordIndex; route: Route }) {
   const p = useLearner((s) => s.profile);
   const putFlow = useLearner((s) => s.putFlow);
   const endFlow = useLearner((s) => s.endFlow);
   const discover = useLearner((s) => s.discover);
-  const [done, setDone] = useState<Flow | null>(null);
+  const markKnown = useLearner((s) => s.markKnown);
+  const accent = p.settings.accent;
+  const [doneN, setDoneN] = useState(0);
   const flow = p.flows[LEARN_REF];
-  if (done) {
-    const n = done.steps.filter((x) => x.type === 'teach').length;
+  if (doneN) {
     return (
-      <Finish
-        flow={done}
-        title="Words learned!"
-        note={`You met ${n} new words. Play will test them, mixed with the words you learned before.`}
-        primary={{ label: 'Learn more', go: () => (setDone(null), startLearning(ix)) }}
-        secondary={{ label: 'Vocabulary', go: () => (setDone(null), go(['learn', 'vocab'])) }}
-      />
+      <div className="learn-done">
+        <h1>You learned {doneN} new words</h1>
+        <p className="muted">Next time you Play, they will come up with the words you learned before.</p>
+        <button className="btn" onClick={() => (setDoneN(0), startLearning(ix))}>
+          Learn 10 more
+        </button>
+        <button className="btn ghost" onClick={() => (setDoneN(0), go(['learn', 'vocab']))}>
+          Back to Vocabulary
+        </button>
+      </div>
     );
   }
   if (!flow) {
     go(['learn', 'vocab']);
     return null;
   }
-  // A word card you move past counts as met ("discovered"); only Play can make it known.
-  const met = (f: Flow) => {
-    const st = f.steps[f.index];
-    if (st?.type === 'teach' && st.teach.kind === 'word') discover(st.teach.sense);
+  const senses = flow.steps.flatMap((st) => (st.type === 'teach' && st.teach.kind === 'word' ? [st.teach.sense] : []));
+  const i = Math.min(flow.index, senses.length - 1);
+  const w = ix.bySense.get(senses[i]);
+  const move = (known: boolean) => {
+    if (w) (known ? markKnown : discover)(w.sense);
+    if (i + 1 >= senses.length) {
+      endFlow(LEARN_REF);
+      setDoneN(senses.length);
+      window.scrollTo(0, 0);
+      return;
+    }
+    putFlow({ ...flow, index: i + 1 });
+    window.scrollTo(0, 0);
   };
-  const finish = (f: Flow) => {
-    f.steps.forEach((st) => st.type === 'teach' && st.teach.kind === 'word' && discover(st.teach.sense));
+  if (!w) {
     endFlow(LEARN_REF);
-    setDone(f);
-  };
-  if (isDone(flow)) return <Finish flow={flow} primary={{ label: 'Continue', go: () => finish(flow) }} />;
+    go(['learn', 'vocab']);
+    return null;
+  }
   return (
-    <FlowPlayer
-      flow={flow}
-      ix={ix}
-      onChange={(f) => {
-        met(flow);
-        putFlow(f);
-      }}
-      openWord={(s) => (location.hash = withWord(route, s))}
-      onExit={() => go(['learn', 'vocab'])}
-      onFinish={finish}
-    />
+    <div className="learn-card">
+      <div className="lc-top">
+        <button className="back-btn" onClick={() => go(['learn', 'vocab'])}>
+          ‹ Vocabulary
+        </button>
+        <span className="muted">
+          Word {i + 1} of {senses.length}
+        </span>
+      </div>
+      <div className="tw-head">
+        <h1 className="tw-word">{w.word}</h1>
+        {canSpeak() && (
+          <button className="sound" onClick={() => speak(w.word, accent)} aria-label={`Hear ${w.word}`}>
+            🔊
+          </button>
+        )}
+        <SaveStar sense={w.sense} />
+      </div>
+      <p className="tw-pos">
+        {w.pos} <Pron w={w} accent={accent} />
+      </p>
+      <p className="tw-meaning">{w.meaning}</p>
+      {w.examples[0] && <p className="tw-example">“{w.examples[0]}”</p>}
+      <WordTabs key={w.sense} w={w} />
+      <div className="lc-foot">
+        <button className="btn ghost" onClick={() => move(true)}>
+          I know this word
+        </button>
+        <button className="btn" onClick={() => move(false)}>
+          {i + 1 >= senses.length ? 'Done' : 'Next word →'}
+        </button>
+      </div>
+    </div>
   );
 }
 

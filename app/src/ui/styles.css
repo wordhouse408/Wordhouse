@@ -733,3 +733,10 @@ a.pill { display: block; text-decoration: none; color: var(--ink); margin: 14px 
 .real .spd input{flex:1;accent-color:#6a4cf6;min-width:0}
 .real .spd b{min-width:3.2em;text-align:center}
 .real .from{color:#6b7280;font-size:.85rem}
+
+/* Learn: plain word cards, no game look */
+.learn-card { padding-bottom: 96px; }
+.learn-card .lc-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.learn-card .lc-foot { position: sticky; bottom: 0; display: flex; gap: 10px; padding: 12px 0; background: var(--bg, #f5f6fb); }
+.learn-card .lc-foot .btn { flex: 1; }
+.learn-done { display: grid; gap: 12px; padding: 24px 0; }

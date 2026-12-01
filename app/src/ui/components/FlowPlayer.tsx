@@ -308,7 +308,7 @@ export function LearnText({ text }: { text: string }) {
 }
 
 /** ☆ Save the word to My words. */
-function SaveStar({ sense }: { sense: string }) {
+export function SaveStar({ sense }: { sense: string }) {
   const on = useLearner((s) => s.profile.bookmarks.includes(sense));
   const toggle = useLearner((s) => s.toggleBookmark);
   return (

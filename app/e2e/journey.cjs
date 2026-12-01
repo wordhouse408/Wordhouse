@@ -71,7 +71,8 @@ const ok = (c, m) => { if (!c) throw new Error('FAILED: ' + m); console.log('ok 
   await p.click('text=I know this word');
   await p.waitForSelector('.tw-word');
   ok(!(await p.isVisible('.answer')), 'I know this word goes straight to the next word');
-  await p.click('.flow-top .icon');
+  ok(!(await p.isVisible('.flow-top')) && (await p.textContent('.lc-top')).includes('Word 2 of'), 'Learn is plain word cards: no game player or progress bar');
+  await p.click('.lc-top .back-btn');
   // The mission engine (still used by level paths) with its check.
   await p.goto(BASE + '#/learn/vocab/starter/starter-words/m/1');
   await p.click('button.btn.big:has-text("Learn")');
