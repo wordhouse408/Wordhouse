@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useContent } from '../../content/load';
 import { today } from '../../engine/dates';
 import { isDone, score, startFlow, type Flow } from '../../engine/flow';
 import { isDue, type QuestionKind } from '../../engine/mastery';
@@ -24,7 +23,6 @@ function greeting() {
 export function Home({ index: ix }: { index: WordIndex }) {
   const p = useLearner((s) => s.profile);
   const putFlow = useLearner((s) => s.putFlow);
-  const ac = useContent('academies.json');
   const d = today();
   const due = Object.entries(p.words)
     .filter(([s, r]) => isDue(r, d) && ix.bySense.has(s))
@@ -105,8 +103,8 @@ export function Home({ index: ix }: { index: WordIndex }) {
           <span className="bc-icon" aria-hidden="true">
             🎯
           </span>
-          <b>All skills</b>
-          <span>{ac.data ? `${ac.data.academies.length} academies` : 'Speaking, people, work'}</span>
+          <b>Academies</b>
+          <span>9 academies, from words to the stage</span>
         </a>
       </div>
 

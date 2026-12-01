@@ -51,7 +51,7 @@ const ok = (c, m) => { if (!c) throw new Error('FAILED: ' + m); console.log('ok 
   await p.waitForSelector('.hero-btn');
   ok(await p.isVisible('text=🪙 50'), 'old coins from both apps are in one wallet (40 + 10)');
   ok(await p.isVisible('text=1 word to review'), 'Home offers the migrated word for review');
-  ok(await p.isVisible('.big-choice:has-text("Grammar")') && await p.isVisible('.big-choice:has-text("Vocabulary")') && await p.isVisible('.big-choice:has-text("All skills")'), 'Home: Grammar, Vocabulary, All skills');
+  ok(await p.isVisible('.big-choice:has-text("Grammar")') && await p.isVisible('.big-choice:has-text("Vocabulary")') && await p.isVisible('.big-choice:has-text("Academies")'), 'Home: Grammar, Vocabulary, Academies');
   ok((await p.$$eval('.tabs-main a', (xs) => xs.map((x) => x.textContent.trim()))).join('|').includes('Home') && await p.isVisible('.tabs-main >> text=My estate'), 'bottom bar: Home, Games, My estate');
 
   await p.goto(BASE + '#/me');
@@ -129,8 +129,15 @@ const ok = (c, m) => { if (!c) throw new Error('FAILED: ' + m); console.log('ok 
 
   // A skill academy with a starter lesson.
   await p.goto(BASE + '#/skills');
-  await p.waitForSelector('.skill-tile');
-  ok((await p.locator('.skill-tile').count()) === 34, 'all 34 skill academies listed');
+  await p.waitForSelector('.ac9');
+  ok((await p.locator('.ac9').count()) === 9, 'nine academies listed');
+  let tiles = 0;
+  for (const id of ['vocabulary', 'grammar', 'comprehension', 'clarity', 'voice', 'body', 'connection', 'influence', 'showmanship']) {
+    await p.goto(BASE + '#/skills/a/' + id);
+    await p.waitForSelector('.ac9-head');
+    tiles += await p.locator('.skill-tile:not(.soon)').count();
+  }
+  ok(tiles === 34, 'all 34 skill areas are inside the nine academies');
   await p.goto(BASE + '#/skills/show');
   await p.waitForSelector('.contrast-card');
   ok(await p.isVisible('text=3 lessons · more coming'), 'honest label on a new academy');

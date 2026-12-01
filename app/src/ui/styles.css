@@ -630,3 +630,19 @@ h1, h2, .tw-word, .lvl-text b { letter-spacing: -0.02em; }
 .lv-expert { --lv: #4f46e5; --lv-dark: #4338ca; }
 .lv-master { --lv: #d4a017; --lv-dark: #b4860b; }
 @media (max-width: 560px) { .big-choice { column-gap: 16px !important; } }
+/* Nine academies (Master Academy Hierarchy) */
+.ac9-tag { font-weight: 700; color: var(--brand); }
+.ac9-list { display: flex; flex-direction: column; gap: 10px; }
+.ac9 { display: flex; align-items: center; gap: 14px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); color: var(--ink); text-decoration: none; }
+.ac9-icon { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; background: var(--ac); color: #fff; }
+.ac9-icon.big { width: 68px; height: 68px; border-radius: 20px; }
+.ac9-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ac9-text b { font-size: 1.08rem; }
+.ac9-text > span { color: var(--muted); font-size: 0.9rem; line-height: 1.35; }
+.ac9-n { color: var(--ac); font-weight: 800; font-size: 0.85rem; margin-right: 2px; }
+.ac9-text .ac9-count { color: var(--ac); font-weight: 700; font-size: 0.8rem; }
+.ac9-go { font-size: 1.6rem; color: var(--muted); }
+.ac9-head { display: flex; gap: 16px; align-items: center; margin: 6px 0 4px; }
+.ac9-head h1 { margin: 0; }
+.ac9-head p { margin: 2px 0 0; color: var(--muted); }
+.skill-tile.soon { border-style: dashed; opacity: 0.75; }
