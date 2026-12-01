@@ -4,6 +4,7 @@ Every change is saved as its own version (a "commit"). Nothing is ever overwritt
 
 | Version | Date | What changed |
 |---|---|---|
+| 25 | 2026-12-01 | Grammar lessons rewritten for Level 3 (Intermediate) and Level 4 (Upper intermediate), 14 topics: what it is, which form and when, why, and common mistakes |
 | 24 | 2026-12-01 | Grammar lessons rewritten for Level 1 (Basic) and Level 2 (Elementary), 13 topics: each explains what it is, which form to use and when (shown as a simple table), why, and common mistakes with wrong and right examples |
 | 23 | 2026-12-01 | Real people clips have a hard stop: each clip pauses after about 8 seconds (one or two sentences), even if the sentence runs on |
 | 22 | 2026-12-01 | Sections on Home and topics inside each section are shown as app-style icon tiles with short one- or two-word names (Grammar, Spelling, Nouns, Past, Articles…). Tap a tile to learn it; locked tiles start the test-out game |
