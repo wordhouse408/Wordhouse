@@ -4,6 +4,7 @@ Every change is saved as its own version (a "commit"). Nothing is ever overwritt
 
 | Version | Date | What changed |
 |---|---|---|
+| 54 | 2026-12-01 | Basic words: all 395 now have a "words like this" table (how strong, tone, when to use, example) and pick-the-right-word questions. Fixed Starter "key" and "fine" showing the wrong meaning. |
 | 53 | 2026-12-01 | Starter words: every one of the 326 now has a "words like this" table in Synonyms (134 groups, 526 entries), each with tone, when to use it, an example, and strength where it differs; card prefers the group named after the word; strength dots hidden when all words are equally strong; "No close synonym" hidden when a table is shown |
 | 52 | 2026-12-01 | Say it better: each topic explains why one precise word beats very + plain word; every quiz answer now says what each wrong option means |
 | 51 | 2026-12-01 | Sentence building, pronunciation, phrasal verbs, common mistakes, spelling and writing lessons (21) explain why and why not the other way; their 71 quiz answers explain every wrong option |
