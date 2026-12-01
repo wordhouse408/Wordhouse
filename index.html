@@ -124,6 +124,7 @@ details.more p{margin:0 0 8px}
 .pos{font-style:italic;color:var(--muted)}
 .icon{border:0;background:var(--surface-2);border-radius:99px;width:36px;height:36px;flex:none;display:grid;place-items:center}
 .icon.big{width:42px;height:42px;font-size:1.1rem;align-self:center}
+.rule{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:10px 0}.rule h3{margin:0 0 4px;font-size:1rem}.rule p{margin:4px 0}.rule .ex{display:flex;gap:8px;align-items:flex-start;color:var(--fg);font-style:italic}.rule .say{border:0;background:var(--surface-2);border-radius:99px;padding:2px 8px;cursor:pointer;font-style:normal;flex:none}
 .ctabs{display:flex;gap:6px;flex-wrap:wrap}
 .ctabs button{flex:none;border:2px solid var(--line);background:var(--surface);border-radius:99px;padding:6px 12px;font-weight:800;font-size:.85rem;color:var(--muted)}
 .ctabs button[aria-selected="true"]{border-color:var(--accent);color:var(--accent);background:var(--surface-2)}
@@ -230,7 +231,7 @@ a.btn{display:inline-block;text-decoration:none;margin:4px 0 8px}
 </div>
 <div class="toast" id="toast" hidden></div>
 
-<script src="words-beginner.js"></script><script src="words-intermediate.js"></script><script src="words-advanced.js"></script>
+<script src="words-beginner.js"></script><script src="words-intermediate.js"></script><script src="words-advanced.js"></script><script src="topics-grammar.js"></script>
 <script>
 // ---------- content ----------
 const VOCAB = [
@@ -597,7 +598,13 @@ function buildVocab(){
     prompt:`What does <b>${esc(w)}</b> mean?`, say:w, opts:shuffle(opts), ans,
     why:`<b>${esc(w)}</b> means ${esc(ans)}.`}));
 }
-function buildGrammar(n=5){
+// Topic sections (grammar and more): questions come from topics-*.js. "Which sentence is correct?" style, never fill-the-gap.
+const SECS=()=>window.SECTIONS||{};
+const topicQ=(t,q)=>({prompt:esc(q.p||"Which sentence is correct?"),sub:t.title,opts:shuffle([q.a,...q.w]),ans:q.a,why:esc(q.y)});
+const topicQs=(sec,ids)=>(SECS()[sec]?SECS()[sec].topics:[]).filter(t=>!ids||ids.includes(t.id)).flatMap(t=>t.qs.map(q=>[t,q]));
+function buildTopic(sec,ids,n){ const bank=topicQs(sec,ids); return bank.length?take(bank,n).map(([t,q])=>topicQ(t,q)):[]; }
+function buildGrammar(n=5){ const g=buildTopic("grammar",null,n); if(g.length) return g; return buildGrammarOld(n); }
+function buildGrammarOld(n=5){
   return take(GRAMMAR,n).map(([s,opts,ans,why])=>({
     prompt:esc(s).replace("___","<b>_____</b>"), sub:"Choose the word that fits.", opts:shuffle(opts), ans, why:esc(why)}));
 }
@@ -652,7 +659,7 @@ const LESSONS={
   talk:{group:"conf",tag:"Everyday phrases",title:"Small talk",desc:"What to say when you meet people, say thanks, ask again or end a chat.",build:buildSmallTalk,icon:"💬"},
   role:{group:"conf",tag:"Role-play",title:"Real-life situations",desc:"Practise a full conversation: café, job interview, airport or phone call.",build:buildRoleplay,icon:"🎭"},
   speak:{group:"conf",tag:"Speaking practice",title:"Say it out loud",desc:"Hear a useful sentence, say it into the microphone and see how close you were.",build:buildSpeak,icon:"🎤"},
-  grammar:{group:"found",tag:"English grammar",title:"Fill the gap",desc:"Choose the word that makes the sentence correct, with a short rule after each answer.",build:buildGrammar,icon:"Aa"},
+  grammar:{group:"found",tag:"English grammar",title:"Grammar by topic",desc:"Tenses, questions, articles and more. Learn each topic in a minute, then play its game.",build:buildGrammar,icon:"Aa",sec:"grammar"},
   vocab:{group:"found",tag:"Vocabulary",title:"Learn & play words",desc:"A level test, then word stories, synonyms, examples and real speech, plus the Word Rush game.",build:buildVocab,icon:"📖"},
   us:{group:"sound",tag:"American accent",title:"Listen like an American",desc:"Hear words in an American voice, pick what you heard and learn how Americans say it.",build:n=>buildOneAccent("en-US",n),icon:"🇺🇸"},
   uk:{group:"sound",tag:"British accent",title:"Listen like a Brit",desc:"Hear words in a British voice, pick what you heard and learn how British people say it.",build:n=>buildOneAccent("en-GB",n),icon:"🇬🇧"},
@@ -952,12 +959,43 @@ function renderGame(){
 }
 
 // ---------- navigation: a Back button on every screen + the phone's back gesture ----------
-const atHome=()=>tab==="learn"&&!vs&&!quiz;
+const atHome=()=>tab==="learn"&&!vs&&!quiz&&!ts;
+// Topic hub state: {sec, screen:"list"|"learn", id}
+let ts=null;
+Object.entries(SECS()).forEach(([sec,S])=>S.topics.forEach(t=>{ LESSONS["t_"+sec+"_"+t.id]={group:"topic",tag:t.title,title:t.title,desc:t.intro,icon:t.icon,topic:{sec,id:t.id},build:n=>buildTopic(sec,[t.id],n)}; }));
+function openTopics(sec,id){ quiz=null; ts=id?{sec,screen:"learn",id}:{sec,screen:"list"}; render(); window.scrollTo(0,0); }
+function renderTopics(){
+  const S=SECS()[ts.sec], v=$("view"); const tp=state.tp||(state.tp={});
+  if(ts.screen==="list"){
+    const lv={Beginner:1,Intermediate:2,Advanced:3};
+    v.innerHTML=`<div class="sec-title"><div><span class="eyebrow" style="color:var(--accent)">Foundations</span><h2>${esc(S.title)}</h2></div><p class="sub">${esc(S.desc)}</p></div>
+      <div class="qfoot" style="justify-content:flex-start;margin:0 0 10px"><button class="btn play" id="tmix">▶ Play a mixed game · 20 questions</button></div>
+      ${S.topics.slice().sort((a,b)=>lv[a.level]-lv[b.level]).map(t=>{const k="t_"+ts.sec+"_"+t.id, best=state.vbest["g_"+k]||0, seen=tp[k];
+        return `<div class="stage"><div class="st-info"><b>${t.icon} ${esc(t.title)}</b><span>${esc(t.intro)}</span>
+        <span class="st-prog">${t.level}${seen?" · learned ✓":""}${best?` · best game ${best}/20`:""}</span></div>
+        <div class="st-btns"><button class="btn small" data-tl="${t.id}">Learn</button><button class="btn small play" data-tp="${t.id}">Play</button></div></div>`}).join("")}
+      <div class="qfoot"><button class="btn ghost" id="tback">Back to all skills</button></div>`;
+    v.querySelectorAll("[data-tl]").forEach(b=>b.onclick=()=>{ts={sec:ts.sec,screen:"learn",id:b.dataset.tl};render();window.scrollTo(0,0)});
+    v.querySelectorAll("[data-tp]").forEach(b=>b.onclick=()=>startPlay("t_"+ts.sec+"_"+b.dataset.tp));
+    $("tmix").onclick=()=>startPlay(ts.sec);
+    $("tback").onclick=()=>{ts=null;render()};
+    return;
+  }
+  const t=S.topics.find(x=>x.id===ts.id), k="t_"+ts.sec+"_"+t.id; tp[k]=1; save();
+  v.innerHTML=`<div class="quiz"><span class="eyebrow" style="color:var(--accent)">${esc(S.title)} · ${t.level}</span><h2>${t.icon} ${esc(t.title)}</h2><p class="sub">${esc(t.intro)}</p>
+    ${t.learn.map(([h,p,ex])=>`<div class="rule"><h3>${esc(h)}</h3><p>${esc(p)}</p>${ex.map(e=>`<p class="ex"><button class="say" data-say="${esc(e.replace(/\(.*?\)/g,""))}" aria-label="Listen">🔊</button> ${esc(e)}</p>`).join("")}</div>`).join("")}
+    <div class="qfoot" style="justify-content:center"><button class="btn ghost" id="tlist">All topics</button><button class="btn ghost" id="tquick">Quick check · 5</button><button class="btn" id="tplay">Play this topic · 20</button></div></div>`;
+  v.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>speak(b.dataset.say,pref()==="uk"?"en-GB":"en-US"));
+  $("tlist").onclick=()=>{ts={sec:ts.sec,screen:"list"};render();window.scrollTo(0,0)};
+  $("tquick").onclick=()=>{loadVoices();quiz={kind:k,qs:LESSONS[k].build(5),i:0,marks:[],answered:false,score:0};render();window.scrollTo(0,0)};
+  $("tplay").onclick=()=>startPlay(k);
+}
 let navPushed=false;
 function goBack(){
   stopScene(); clearInterval(gameTimer); try{ if(dict&&dict.active()) dict.stop(); }catch(e){}
   if(tab==="house") tab="learn";
   else if(quiz) quiz=null;
+  else if(ts){ ts=ts.screen==="learn"?{sec:ts.sec,screen:"list"}:null; }
   else if(vs){ if(vs.screen==="hub"||vs.screen==="setup") vs=null; else if(vs.screen==="placement") vs={screen:"setup"}; else if(vs.from==="home") vs=null; else vs={screen:state.vlevel?"hub":"setup"}; }
   render(); window.scrollTo(0,0);
 }
@@ -970,7 +1008,7 @@ function render(){
   $("tabLearn").setAttribute("aria-selected",tab==="learn");
   $("tabHouse").setAttribute("aria-selected",tab==="house");
   renderBar();
-  if(tab==="learn") vs?renderVocab():quiz?renderQuiz():renderLearn(); else renderHouse();
+  if(tab==="learn") vs?renderVocab():quiz?renderQuiz():ts?renderTopics():renderLearn(); else renderHouse();
 }
 
 function renderLearn(){
@@ -1005,7 +1043,7 @@ function renderLearn(){
   $("resetBtn").onclick=()=>{ if($("resetBtn").dataset.sure){state=fresh();save();render();toast("Progress reset")} else {$("resetBtn").dataset.sure=1;$("resetBtn").textContent="Tap again to erase everything"} };
 }
 
-function startQuiz(kind){ if(kind==="vocab") return openVocab(); loadVoices(); quiz={kind,qs:LESSONS[kind].build(5),i:0,marks:[],answered:false,score:0}; render(); window.scrollTo(0,0); }
+function startQuiz(kind){ if(kind==="vocab") return openVocab(); if(LESSONS[kind].sec) return openTopics(LESSONS[kind].sec); if(LESSONS[kind].topic) return openTopics(LESSONS[kind].topic.sec,LESSONS[kind].topic.id); loadVoices(); quiz={kind,qs:LESSONS[kind].build(5),i:0,marks:[],answered:false,score:0}; render(); window.scrollTo(0,0); }
 const PLAY_N=20;
 function startPlay(kind){
   if(kind==="vocab"){ if(!state.vlevel){ vs={screen:"setup",then:"play"}; render(); return; } return startGame(state.vlevel,-1,"home"); }
