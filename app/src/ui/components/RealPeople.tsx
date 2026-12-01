@@ -61,6 +61,7 @@ export function RealPeople({ w }: { w: Word }) {
   const speedRef = useRef(1);
   speedRef.current = speed;
   const box = useRef<HTMLDivElement>(null);
+  const outer = useRef<HTMLDivElement>(null);
   const boxId = `ygw-${w.id}`;
   const ex = accent === 'uk' && w.uk.length ? w.uk : w.examples;
   const accName = accent === 'uk' ? 'British' : 'American';
@@ -80,7 +81,8 @@ export function RealPeople({ w }: { w: Word }) {
         return setMode('scene');
       }
       try {
-        const wdt = Math.min(640, box.current?.parentElement?.clientWidth ?? 360);
+        // Measure the visible tab, not the player box: the box is still hidden here, so it measured 0 and the player had no size.
+        const wdt = Math.min(640, outer.current?.clientWidth || window.innerWidth - 32 || 360);
         const setRate = () => {
           try {
             wg.current?.setSpeed(speedRef.current);
@@ -145,7 +147,7 @@ export function RealPeople({ w }: { w: Word }) {
   );
 
   return (
-    <div className="tabbody real">
+    <div className="tabbody real" ref={outer}>
       {mode === 'loading' && (
         <div className="ygload">
           <div className="spin" />
