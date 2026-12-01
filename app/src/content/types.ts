@@ -101,7 +101,45 @@ export interface ContentFiles {
   'districts.json': District[];
   'words.json': Word[];
   'nuance.json': NuanceSet[];
+  'academies.json': { groups: AcademyGroup[]; academies: Academy[] };
+  'mansion.json': Mansion;
+  'games.json': { id: string; name: string; icon: string; color: string; desc: string }[];
   'lessons.json': LessonCourse[];
   'counts.json': ContentCounts;
   'placement.json': [LevelId, string, string[], string][]; // level, word, options, right answer (hand-written)
+}
+
+export interface AcademyGroup {
+  id: string;
+  title: string;
+  tagline: string;
+}
+
+/** A skill academy (registry). link = where its full content lives; starter = its first lesson when it has no course yet. */
+export interface Academy {
+  id: string;
+  title: string;
+  icon: string;
+  group: string;
+  contrast: string;
+  about: string;
+  link: { type: 'vocab' } | { type: 'course'; id: string } | { type: 'game'; id: string } | null;
+  starter: LessonTopic | null;
+}
+
+export interface MansionItem {
+  id: string;
+  room: string;
+  name: string;
+  price: number;
+  x: number;
+  y: number;
+  w: number;
+  svg: { viewBox: string; body: string };
+}
+export interface Mansion {
+  rooms: { id: string; name: string; unlock: number; wall: string; floor: string }[];
+  items: MansionItem[];
+  milestones: { id: string; label: string; reward: number }[];
+  libraryStages: string[];
 }

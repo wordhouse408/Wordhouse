@@ -40,6 +40,11 @@ const levels=LEVELS.map(id=>({id,title:id[0].toUpperCase()+id.slice(1),openByDef
   purpose:{starter:'Essential foundational English (optional)',basic:'Everyday vocabulary',intermediate:'Natural conversations and independent communication',advanced:'Precise, expressive communication',pro:'Professional and sophisticated language',expert:'Nuanced language, complex ideas and advanced expression',master:'Eloquence, rhetoric, persuasion and exceptional word choice'}[id],
   desc:(literal(V,'LEVEL_DESC')||{})[id]||''}));
 const nuance=win.NUANCE.map(n=>({id:n.id,idea:n.idea,words:n.words.map(([word,strength,tone,when,example])=>({word,strength,tone,when,example})),picks:(n.picks||[]).map(([situation,answer,why])=>({situation,answer,why}))}));
+// R1 additions: close words for tables that held only one word (content-src/nuance-r1.json, written for this app).
+{const add=JSON.parse(fs.readFileSync(path.join(__dirname,'../content-src/nuance-r1.json'),'utf8'));
+ for(const n of nuance){const a=add.tables[n.id];if(!a)continue;
+  n.words.push(...a.words.map(([word,strength,tone,when,example])=>({word,strength,tone,when,example,source:add.source})));
+  n.picks.push(...a.picks.map(([situation,answer,why])=>({situation,answer,why,source:add.source})));}}
 // Lessons: every course with its units and topics, as the current app shows them.
 const courses=Object.entries(win.SECTIONS).map(([id,s])=>({id,title:s.title,icon:s.icon,desc:s.desc,extra:s.extra||null,
   units:s.units.map(([title,ids])=>({title,topics:ids})), topics:s.topics}));

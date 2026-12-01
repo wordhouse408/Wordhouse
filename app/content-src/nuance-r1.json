@@ -1,0 +1,1087 @@
+{
+"_about": "Close words added in R1 for comparison tables that held one word. Written for this app. Merged into nuance.json by scripts/import-content.cjs.",
+"source": "Wordhouse R1 hand-written",
+"license": "original",
+"tables": {
+"n2_average": {
+"words": [
+[
+"ordinary",
+3,
+"everyday",
+"Not special in any way. Can sound a little negative.",
+"It was just an ordinary day."
+],
+[
+"typical",
+3,
+"neutral",
+"What you usually expect from this kind of person or thing.",
+"A typical breakfast here is bread and tea."
+]
+],
+"picks": [
+[
+"You worked out the middle number of all the test scores.",
+"average",
+"Average is the word for the middle number, as well as for normal."
+],
+[
+"You want to say your weekend was nothing special.",
+"ordinary",
+"Ordinary means not special, which fits a plain weekend."
+]
+]
+},
+"n2_blood": {
+"words": [
+[
+"vein",
+3,
+"neutral",
+"A tube that carries blood back to your heart. You can often see them on your arm.",
+"The nurse found a vein in my arm."
+],
+[
+"bleed",
+3,
+"everyday",
+"The verb: blood comes out of your body.",
+"My finger is bleeding."
+]
+],
+"picks": [
+[
+"You cut your finger and red liquid is coming out. You say: It's…",
+"bleed",
+"Bleed is the action; blood is the liquid."
+],
+[
+"The doctor wants to check the red liquid in your body.",
+"blood",
+"Blood is the liquid itself, so it is a blood test."
+]
+]
+},
+"n2_material": {
+"words": [
+[
+"fabric",
+3,
+"neutral",
+"Material made by weaving or knitting, used for clothes and curtains.",
+"This fabric is soft and light."
+],
+[
+"substance",
+3,
+"formal",
+"Any solid, liquid or gas, often one you don't name. Common in science and safety signs.",
+"A sticky substance was on the floor."
+]
+],
+"picks": [
+[
+"You are in a clothes shop asking what a shirt is made of.",
+"fabric",
+"For cloth, fabric is the precise word."
+],
+[
+"A sign warns about a dangerous liquid in a lab.",
+"substance",
+"Substance covers any solid, liquid or gas, which suits science."
+]
+]
+},
+"n2_seriously": {
+"words": [
+[
+"really",
+3,
+"everyday",
+"Shows you mean it, or adds strength. The most common choice.",
+"I really like it."
+],
+[
+"honestly",
+3,
+"everyday",
+"Shows you are telling the truth, or that you are a bit annoyed.",
+"Honestly, I don't mind."
+]
+],
+"picks": [
+[
+"Your friend tells a surprising story and you can't believe it.",
+"seriously",
+"Seriously? shows surprise and asks if they mean it."
+],
+[
+"You want to show you are telling the truth.",
+"honestly",
+"Honestly puts the focus on truth."
+]
+]
+},
+"n2_direct": {
+"words": [
+[
+"non-stop",
+3,
+"everyday",
+"With no stops at all on the way. Used for flights, trains and buses.",
+"We took a non-stop train to the coast."
+],
+[
+"straight",
+3,
+"everyday",
+"In a line, or without going anywhere else first.",
+"Go straight home after school."
+]
+],
+"picks": [
+[
+"Your mum tells you not to go anywhere else after school.",
+"straight",
+"Go straight home is the natural way to say it."
+],
+[
+"You booked a plane that goes from London to Delhi without landing on the way.",
+"non-stop",
+"Non-stop makes clear there are no stops. Direct can still have a stop with the same plane."
+]
+]
+},
+"n2_flight": {
+"words": [
+[
+"trip",
+3,
+"everyday",
+"A journey to a place and back, often short.",
+"We took a trip to the beach."
+],
+[
+"journey",
+3,
+"neutral",
+"Travelling from one place to another, often a long way. More common in British English.",
+"The journey took six hours."
+]
+],
+"picks": [
+[
+"You are at the airport and ask what time the plane leaves.",
+"flight",
+"Flight is the word for one plane trip."
+],
+[
+"You describe a long ride across the country by bus.",
+"journey",
+"Journey fits long travel from one place to another."
+]
+]
+},
+"n2_freedom": {
+"words": [
+[
+"liberty",
+4,
+"formal",
+"Freedom given by law, especially from government control. Used in politics and history.",
+"They fought for liberty."
+],
+[
+"independence",
+4,
+"neutral",
+"Not being controlled by others; a country ruling itself, or a person living without help.",
+"She values her independence."
+]
+],
+"picks": [
+[
+"You talk about a country that stopped being ruled by another country.",
+"independence",
+"Independence is the word for a country ruling itself."
+],
+[
+"You talk about being able to say what you think.",
+"freedom",
+"Freedom of speech is the usual phrase."
+]
+]
+},
+"n2_heat": {
+"words": [
+[
+"warmth",
+3,
+"positive",
+"A pleasant amount of heat. Also used for kindness.",
+"I love the warmth of the sun."
+],
+[
+"temperature",
+3,
+"neutral",
+"How hot or cold something is, as a number.",
+"The temperature is 30 degrees."
+]
+],
+"picks": [
+[
+"You enjoy sitting near the fire on a cold night.",
+"warmth",
+"Warmth is pleasant heat."
+],
+[
+"The weather report gives a number for today.",
+"temperature",
+"Temperature is the measured number."
+]
+]
+},
+"n2_mobile": {
+"words": [
+[
+"cell phone",
+3,
+"everyday",
+"American word for a mobile phone.",
+"My cell phone is in my bag."
+],
+[
+"portable",
+3,
+"neutral",
+"Small and light enough to carry around.",
+"A portable speaker."
+]
+],
+"picks": [
+[
+"You are in New York and want to say your phone battery is dead.",
+"cell phone",
+"Americans say cell phone. Mobile is British."
+],
+[
+"You describe a small speaker you can carry to the park.",
+"portable",
+"Portable means easy to carry."
+]
+]
+},
+"n2_serve": {
+"words": [
+[
+"wait on",
+3,
+"everyday",
+"To bring food to people at their table, as a job.",
+"He waits on tables at a café."
+],
+[
+"offer",
+3,
+"neutral",
+"To ask someone if they would like something.",
+"She offered me a cup of tea."
+]
+],
+"picks": [
+[
+"A restaurant brings food to the guests.",
+"serve",
+"Restaurants serve food."
+],
+[
+"You ask a guest if they would like a drink.",
+"offer",
+"Offer is asking if they want it."
+]
+]
+},
+"n2_traffic": {
+"words": [
+[
+"traffic jam",
+3,
+"everyday",
+"A long line of cars that cannot move.",
+"We were stuck in a traffic jam for an hour."
+],
+[
+"rush hour",
+3,
+"everyday",
+"The busy times when people travel to and from work.",
+"Avoid the roads at rush hour."
+]
+],
+"picks": [
+[
+"Cars on the motorway have stopped completely.",
+"traffic jam",
+"A traffic jam is when cars cannot move."
+],
+[
+"You explain why 8 a.m. is a bad time to drive.",
+"rush hour",
+"Rush hour is the busy time of day."
+]
+]
+},
+"n2_structure": {
+"words": [
+[
+"shape",
+3,
+"everyday",
+"The outside form of something.",
+"The cake is in the shape of a heart."
+],
+[
+"framework",
+4,
+"formal",
+"The basic structure that supports something, or a set of ideas or rules.",
+"A framework for the new plan."
+]
+],
+"picks": [
+[
+"You describe how a heart cake looks from the outside.",
+"shape",
+"Shape is the outside form."
+],
+[
+"Your manager gives a set of rules for a new project.",
+"framework",
+"Framework fits a set of supporting rules or ideas."
+]
+]
+},
+"n2_worry": {
+"words": [
+[
+"anxious",
+4,
+"neutral",
+"To feel very nervous and worried, sometimes for a long time.",
+"He is anxious about the exam."
+],
+[
+"concerned",
+3,
+"formal",
+"To be worried, said in a polite or serious way.",
+"We are concerned about your health."
+]
+],
+"picks": [
+[
+"A doctor speaks politely about your test result.",
+"concerned",
+"Concerned is the polite, serious way to say worried."
+],
+[
+"You tell your friend not to think about a small problem.",
+"worry",
+"Don't worry is the everyday phrase."
+]
+]
+},
+"n2_budget": {
+"words": [
+[
+"cost",
+3,
+"everyday",
+"The money you need to pay for something.",
+"The cost of the trip is high."
+],
+[
+"savings",
+3,
+"everyday",
+"Money you have kept and not spent.",
+"I used my savings to buy a car."
+]
+],
+"picks": [
+[
+"You plan how much you can spend each month.",
+"budget",
+"A budget is a spending plan."
+],
+[
+"You use money you put away over the years.",
+"savings",
+"Savings is money you kept."
+]
+]
+},
+"n2_feature": {
+"words": [
+[
+"detail",
+3,
+"neutral",
+"A small part or fact.",
+"Tell me every detail."
+],
+[
+"function",
+3,
+"neutral",
+"What something is used for, or a job it can do.",
+"The main function of the heart is to pump blood."
+]
+],
+"picks": [
+[
+"You describe what a new phone can do that the old one couldn't.",
+"feature",
+"A feature is an important part, often new."
+],
+[
+"Your friend asks for small facts about your holiday.",
+"detail",
+"Details are small facts."
+]
+]
+},
+"n2_apply": {
+"words": [
+[
+"request",
+4,
+"formal",
+"To ask for something politely or officially.",
+"Please request a form at the desk."
+],
+[
+"sign up",
+3,
+"everyday",
+"To put your name down to join a class, club or service.",
+"I signed up for a yoga class."
+]
+],
+"picks": [
+[
+"You want to join a free yoga class at the gym.",
+"sign up",
+"Sign up is the everyday way to join something."
+],
+[
+"You send a form and CV for a job.",
+"apply",
+"You apply for jobs officially."
+]
+]
+},
+"n2_produce": {
+"words": [
+[
+"make",
+3,
+"everyday",
+"The general word for creating something.",
+"I made a cake."
+],
+[
+"manufacture",
+4,
+"formal",
+"To make large numbers of things in a factory.",
+"They manufacture cars in Japan."
+]
+],
+"picks": [
+[
+"A company makes thousands of phones in a factory.",
+"manufacture",
+"Manufacture is factory production."
+],
+[
+"You baked a cake at home.",
+"make",
+"Make is the everyday word."
+]
+]
+},
+"n2_influence": {
+"words": [
+[
+"affect",
+3,
+"neutral",
+"The verb: to change something or someone.",
+"The weather affects my mood."
+],
+[
+"persuade",
+3,
+"neutral",
+"To make someone agree by giving reasons.",
+"She persuaded me to come."
+]
+],
+"picks": [
+[
+"You gave your friend good reasons and they agreed to come.",
+"persuade",
+"Persuade is changing someone's mind with reasons."
+],
+[
+"Rain changes how you feel.",
+"affect",
+"Affect is the verb for changing something."
+]
+]
+},
+"n2_proper": {
+"words": [
+[
+"suitable",
+3,
+"neutral",
+"Right for a particular person, purpose or situation.",
+"Is this film suitable for children?"
+],
+[
+"appropriate",
+4,
+"formal",
+"Right for the situation, especially socially.",
+"Jeans are not appropriate for the meeting."
+]
+],
+"picks": [
+[
+"A teacher says your clothes are not right for a formal event.",
+"appropriate",
+"Appropriate is about what is socially right."
+],
+[
+"You ask if a film is OK for children.",
+"suitable",
+"Suitable for children is the usual phrase."
+]
+]
+},
+"n2_somewhere": {
+"words": [
+[
+"anywhere",
+3,
+"everyday",
+"Any place at all. Used in questions and negatives.",
+"I can't find my keys anywhere."
+],
+[
+"everywhere",
+3,
+"everyday",
+"In all places.",
+"There were people everywhere."
+]
+],
+"picks": [
+[
+"You looked in every place and your keys aren't there.",
+"anywhere",
+"Anywhere is used after not."
+],
+[
+"The beach was full of people in all places.",
+"everywhere",
+"Everywhere means in all places."
+]
+]
+},
+"n2_electric": {
+"words": [
+[
+"electrical",
+3,
+"neutral",
+"Connected with electricity in general.",
+"An electrical problem."
+],
+[
+"electronic",
+3,
+"neutral",
+"Using small parts like chips, as in phones and computers.",
+"Electronic devices must be off."
+]
+],
+"picks": [
+[
+"The pilot asks you to turn off phones and laptops.",
+"electronic",
+"Phones and laptops are electronic devices."
+],
+[
+"A car that runs on batteries, not petrol.",
+"electric",
+"An electric car runs on electricity."
+]
+]
+},
+"n2_people": {
+"words": [
+[
+"person",
+3,
+"everyday",
+"One human. The plural is usually people.",
+"She is a kind person."
+],
+[
+"crowd",
+3,
+"everyday",
+"A large group of people in one place.",
+"A huge crowd watched the match."
+]
+],
+"picks": [
+[
+"Thousands of fans are in the stadium together.",
+"crowd",
+"A crowd is a big group in one place."
+],
+[
+"You describe one kind man.",
+"person",
+"Person is for one human."
+]
+]
+},
+"n2_repeat": {
+"words": [
+[
+"say again",
+2,
+"everyday",
+"A friendly, simple way to ask someone to repeat.",
+"Sorry, can you say that again?"
+],
+[
+"practise",
+3,
+"neutral",
+"To do something again and again to get better. Spelled practice in American English.",
+"Practise your English every day."
+]
+],
+"picks": [
+[
+"You play the piano every day to get better.",
+"practise",
+"Practise is repeating to improve."
+],
+[
+"On the phone you didn't hear a word and ask politely.",
+"repeat",
+"Could you repeat that? is polite and clear."
+]
+]
+},
+"n2_invite": {
+"words": [
+[
+"ask",
+2,
+"everyday",
+"The simple word. Ask someone to come, or ask someone out.",
+"I asked her to the party."
+],
+[
+"welcome",
+3,
+"positive",
+"To greet someone in a friendly way when they arrive.",
+"They welcomed us with tea."
+]
+],
+"picks": [
+[
+"You send a card asking friends to come to your wedding.",
+"invite",
+"Invite is the right word for events."
+],
+[
+"Your host greets you warmly at the door.",
+"welcome",
+"Welcome is what you do when guests arrive."
+]
+]
+},
+"n2_joke": {
+"words": [
+[
+"kid",
+2,
+"informal",
+"To say something that is not true, for fun.",
+"I'm just kidding!"
+],
+[
+"tease",
+3,
+"everyday",
+"To laugh at someone in a playful way. Can hurt if done too much.",
+"My brother always teases me."
+]
+],
+"picks": [
+[
+"You said something untrue for fun and want to make it clear.",
+"kid",
+"I'm kidding is the usual phrase."
+],
+[
+"Your brother laughs at your new haircut in a playful way.",
+"tease",
+"Tease means playful laughing at someone."
+]
+]
+},
+"n2_fire": {
+"words": [
+[
+"flame",
+3,
+"neutral",
+"The bright, hot part of a fire that you see.",
+"The candle flame moved in the wind."
+],
+[
+"blaze",
+5,
+"formal",
+"A large, dangerous fire. Used in news.",
+"Firefighters fought the blaze all night."
+]
+],
+"picks": [
+[
+"A news report about a huge fire in a factory.",
+"blaze",
+"Blaze is a big fire, often in news."
+],
+[
+"You look at the little light on a candle.",
+"flame",
+"A flame is the burning light you see."
+]
+]
+},
+"n2_luck": {
+"words": [
+[
+"chance",
+3,
+"neutral",
+"The way things happen with no plan; or a possibility.",
+"We met by chance."
+],
+[
+"fortune",
+4,
+"formal",
+"Luck, especially good luck; or a large amount of money.",
+"She had the good fortune to win."
+]
+],
+"picks": [
+[
+"You met an old friend with no plan, in the street.",
+"chance",
+"By chance means with no plan."
+],
+[
+"Someone wins a big prize.",
+"luck",
+"What luck! is the everyday reaction."
+]
+]
+},
+"n2_gold": {
+"words": [
+[
+"silver",
+4,
+"neutral",
+"A shiny grey-white metal, worth less than gold.",
+"A silver necklace."
+],
+[
+"golden",
+4,
+"positive",
+"Gold in colour, or very good and special.",
+"A golden opportunity."
+]
+],
+"picks": [
+[
+"A chance that is very good and may not come again.",
+"golden",
+"Golden means special here, not made of gold."
+],
+[
+"A ring made of the yellow metal.",
+"gold",
+"Gold is the metal itself."
+]
+]
+},
+"n2_keep": {
+"words": [
+[
+"hold",
+3,
+"everyday",
+"To have something in your hand or arms for a time.",
+"Can you hold my bag?"
+],
+[
+"save",
+3,
+"everyday",
+"To keep something to use later.",
+"Save some cake for me."
+]
+],
+"picks": [
+[
+"You ask your friend to have your bag in their hands for a minute.",
+"hold",
+"Hold is for a short time in your hands."
+],
+[
+"You want your sister to keep some cake for you to eat later.",
+"save",
+"Save means keep for later."
+]
+]
+},
+"n2_turn": {
+"words": [
+[
+"spin",
+3,
+"everyday",
+"To turn round and round fast.",
+"The wheel was spinning."
+],
+[
+"rotate",
+4,
+"formal",
+"To turn around a centre point. Common in science and machines.",
+"The Earth rotates once a day."
+]
+],
+"picks": [
+[
+"A science book describes the Earth moving round its centre.",
+"rotate",
+"Rotate is the scientific word."
+],
+[
+"A driver needs to change direction at the corner.",
+"turn",
+"Turn left or right is the everyday phrase."
+]
+]
+},
+"n2_cut": {
+"words": [
+[
+"chop",
+3,
+"everyday",
+"To cut into pieces with strong, quick moves.",
+"Chop the onions."
+],
+[
+"slice",
+3,
+"everyday",
+"To cut into thin, flat pieces.",
+"Slice the bread thinly."
+]
+],
+"picks": [
+[
+"A recipe asks for thin, flat pieces of tomato.",
+"slice",
+"Slice means thin, flat pieces."
+],
+[
+"A recipe asks for small pieces of onion, cut quickly.",
+"chop",
+"Chop means cutting into small pieces."
+]
+]
+},
+"n2_build": {
+"words": [
+[
+"construct",
+4,
+"formal",
+"To build something big, like a bridge or road. Used in news and work.",
+"They are constructing a new bridge."
+],
+[
+"create",
+3,
+"neutral",
+"To make something new that did not exist before.",
+"She created a new app."
+]
+],
+"picks": [
+[
+"A news report about a company building a new road.",
+"construct",
+"Construct is the formal word for big building work."
+],
+[
+"You made a new website idea from nothing.",
+"create",
+"Create means making something new."
+]
+]
+},
+"n2_grow": {
+"words": [
+[
+"increase",
+3,
+"neutral",
+"To get bigger in number or amount.",
+"Prices have increased."
+],
+[
+"develop",
+4,
+"neutral",
+"To grow and change over time, becoming more advanced.",
+"The town developed into a city."
+]
+],
+"picks": [
+[
+"Prices go up from $10 to $12.",
+"increase",
+"Increase is for numbers and amounts."
+],
+[
+"A small town changed over many years into a big city.",
+"develop",
+"Develop shows growth with change."
+]
+]
+},
+"n2_proud": {
+"words": [
+[
+"pleased",
+3,
+"neutral",
+"Happy about something, a bit more calm than proud.",
+"I'm pleased with my results."
+],
+[
+"arrogant",
+4,
+"negative",
+"Thinking you are better than others. Always negative.",
+"He's too arrogant to say sorry."
+]
+],
+"picks": [
+[
+"Your child won a prize at school.",
+"proud",
+"Proud is the feeling you have about someone you love."
+],
+[
+"A man thinks he is better than everyone.",
+"arrogant",
+"Arrogant is the negative word."
+]
+]
+},
+"n2_date": {
+"words": [
+[
+"day",
+3,
+"everyday",
+"One 24-hour period, or the name like Monday.",
+"What day is it today?"
+],
+[
+"appointment",
+3,
+"neutral",
+"A fixed time to meet someone, like a doctor.",
+"I have a dentist appointment."
+]
+],
+"picks": [
+[
+"You need the number, like 12 March.",
+"date",
+"Date is the number and month."
+],
+[
+"You booked a time to see the doctor.",
+"appointment",
+"Appointment is for planned meetings like the doctor."
+]
+]
+},
+"n2_million": {
+"words": [
+[
+"thousand",
+3,
+"neutral",
+"1,000.",
+"A thousand people came."
+],
+[
+"billion",
+3,
+"neutral",
+"1,000,000,000, a thousand million.",
+"The world has about eight billion people."
+]
+],
+"picks": [
+[
+"The number of people in the world.",
+"billion",
+"About eight billion people."
+],
+[
+"A small town might have this many people: 1,000,000.",
+"million",
+"1,000,000 is a million."
+]
+]
+}
+}
+}

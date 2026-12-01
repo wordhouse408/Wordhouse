@@ -3,6 +3,7 @@ import type { WordRecord } from '../engine/mastery';
 import { emptyWallet, type Wallet } from '../engine/rewards';
 import type { Session } from '../engine/session';
 import type { MissionRun } from '../engine/mission';
+import type { Flow } from '../engine/flow';
 
 // The one learner profile: everything the app knows about a learner, saved under one key.
 export const PROFILE_KEY = 'skillmansion-app-v2';
@@ -12,7 +13,7 @@ export interface Profile {
   version: number;
   rev: number; // increases on every save; used to settle writes from two open tabs
   createdAt: string;
-  settings: { accent: 'us' | 'uk'; dailyGoal: number; missionSize: number };
+  settings: { accent: 'us' | 'uk'; dailyGoal: number; missionSize: number; sound: boolean; autoSpeak: boolean };
   wallet: Wallet;
   words: Record<string, WordRecord>; // by sense id
   lessons: Record<string, { passed: boolean; best: number; attempts: number }>; // by "course/topic"
@@ -24,6 +25,7 @@ export interface Profile {
   daily: { day: string | null; right: number };
   sessions: Record<string, Session>; // lessons and challenges in progress
   runs: Record<string, MissionRun>; // missions in progress, by mission id
+  flows: Record<string, Flow>; // other full-screen sessions in progress (review, lessons, challenges), by ref
   activeSession: string | null;
   lastRoute: string | null;
   migration: { done: boolean; from: string[]; notes: string[] };
@@ -34,7 +36,7 @@ export function newProfile(now: string): Profile {
     version: PROFILE_VERSION,
     rev: 0,
     createdAt: now,
-    settings: { accent: 'us', dailyGoal: 10, missionSize: 10 },
+    settings: { accent: 'us', dailyGoal: 10, missionSize: 10, sound: true, autoSpeak: true },
     wallet: emptyWallet(),
     words: {},
     lessons: {},
@@ -46,6 +48,7 @@ export function newProfile(now: string): Profile {
     daily: { day: null, right: 0 },
     sessions: {},
     runs: {},
+    flows: {},
     activeSession: null,
     lastRoute: null,
     migration: { done: false, from: [], notes: [] },
@@ -67,6 +70,9 @@ export function upgradeProfile(saved: unknown, now: string): Profile {
     streak: { ...base.streak, ...(s.streak ?? {}) },
     daily: { ...base.daily, ...(s.daily ?? {}) },
     migration: { ...base.migration, ...(s.migration ?? {}) },
+    // Missions saved by the first test build had a different shape; they restart cleanly.
+    runs: Object.fromEntries(Object.entries(s.runs ?? {}).filter(([, r]) => r && typeof r === 'object' && 'flow' in r)),
+    flows: { ...(s.flows ?? {}) },
     version: PROFILE_VERSION,
   };
 }

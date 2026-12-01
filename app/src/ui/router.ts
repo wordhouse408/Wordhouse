@@ -10,12 +10,12 @@ export interface Route {
 }
 
 export function parse(hash: string): Route {
-  const raw = hash.replace(/^#/, '') || '/today';
+  const raw = hash.replace(/^#/, '') || '/home';
   const [p, q = ''] = raw.split('?');
   const path = p.split('/').filter(Boolean).map(decodeURIComponent);
   const query: Record<string, string> = {};
   new URLSearchParams(q).forEach((v, k) => (query[k] = v));
-  return { path: path.length ? path : ['today'], query, raw };
+  return { path: path.length ? path : ['home'], query, raw };
 }
 
 export function href(path: string[], query: Record<string, string | undefined> = {}): string {

@@ -1,11 +1,13 @@
-import type { District, Word } from '../content/types';
+import type { District, NuanceSet, Word } from '../content/types';
+import { scoreMission, type TestResult } from './assessment';
+import { firstTries, startFlow, type Flow, type Step } from './flow';
+import type { QuestionKind } from './mastery';
 import { MISSION_SIZE } from './rules';
-import { wordSet, rng } from './questions';
+import { compareQuestion, rng, wordQuestion } from './questions';
 import { shuffle, startSession, type Session } from './session';
 
-// A mission: learn a small chunk, play a mini-game on it, repeat, then a final challenge (80%), then the reward.
-
-export const CHUNK = 5;
+// A mission: learn each word and use it at once (learn flow), then a short check (80% on new words and
+// 80% overall, with a few earlier words mixed in), then the reward and the bricks for your house.
 
 export interface MissionDef {
   id: string; // "<district>/<n>", n from 1
@@ -29,52 +31,81 @@ export function missionsFor(d: District, words: Word[], size: number = MISSION_S
   return out;
 }
 
-export type Phase = 'learn' | 'game' | 'final' | 'done';
-
 export interface MissionRun {
-  id: string; // run id
+  id: string;
   mission: MissionDef;
   title: string;
-  phase: Phase;
-  chunk: number; // which chunk of CHUNK words
-  card: number; // which card inside the chunk while learning
-  game: Session | null;
-  final: Session | null;
+  phase: 'learn' | 'check';
+  flow: Flow;
   startedAt: string;
 }
 
-export const chunks = (m: MissionDef) => {
-  const out: string[][] = [];
-  for (let i = 0; i < m.senses.length; i += CHUNK) out.push(m.senses.slice(i, i + CHUNK));
-  return out;
-};
+const HARDER: QuestionKind[] = ['fill-gap', 'best-word', 'pick-word'];
 
-export function startMission(m: MissionDef, title: string, now: string): MissionRun {
-  return { id: `run:${m.id}:${now}`, mission: m, title, phase: 'learn', chunk: 0, card: 0, game: null, final: null, startedAt: now };
+/**
+ * Learn flow: meet a word, recognise it straight away, then use it in a harder way one word later
+ * (in a sentence, against close words, or from its meaning). Spacing inside the session helps memory.
+ */
+export function learnSteps(words: Word[], pool: Word[], seed: string, nuance?: Map<string, NuanceSet>): Step[] {
+  const steps: Step[] = [];
+  const harder = (w: Word, i: number): Step => {
+    let kind = HARDER[i % HARDER.length];
+    if (kind === 'best-word' && !compareQuestion(w, nuance?.get(w.nuance), 'probe')) kind = 'fill-gap';
+    return { type: 'ask', q: wordQuestion(w, kind, pool, `${seed}:h:${w.sense}`, nuance) };
+  };
+  words.forEach((w, i) => {
+    steps.push({ type: 'teach', teach: { kind: 'word', sense: w.sense } });
+    steps.push({ type: 'ask', q: wordQuestion(w, 'pick-meaning', pool, `${seed}:r:${w.sense}`, nuance) });
+    if (i > 0) steps.push(harder(words[i - 1], i - 1));
+  });
+  if (words.length) steps.push(harder(words[words.length - 1], words.length - 1));
+  return steps;
 }
 
-/** After the last card of a chunk: a practice mini-game on that chunk (meaning, then recall or context). */
-export function chunkGame(run: MissionRun, bySense: Map<string, Word>, pool: Word[], now: string): Session {
-  const ws = chunks(run.mission)[run.chunk].map((s) => bySense.get(s)!).filter(Boolean);
-  const qs = wordSet(ws, pool, `${run.id}:g${run.chunk}`, ['pick-meaning', 'fill-gap']);
-  return startSession({ id: `${run.id}:g${run.chunk}`, title: `${run.title}: practice`, mode: 'practice', ref: run.mission.id, questions: qs }, now);
-}
+const CHECK_KINDS: QuestionKind[] = ['fill-gap', 'pick-word', 'best-word'];
+/** How many earlier words join the check: half the new words, at most 5. */
+export const reviewCount = (newWords: number) => Math.min(5, Math.ceil(newWords / 2));
 
-/** Final challenge: every word once, by recall or context, in mixed order. Scored at 80%. */
-export function finalChallenge(run: MissionRun, bySense: Map<string, Word>, pool: Word[], now: string): Session {
-  const ws = run.mission.senses.map((s) => bySense.get(s)!).filter(Boolean);
-  const rand = rng(`${run.id}:final`);
-  const qs = shuffle(
-    ws.map((w, i) => wordSet([w], pool, `${run.id}:f`, [i % 2 ? 'pick-word' : 'fill-gap'])[0]),
+/** Check: every new word once plus a few earlier words from the same district, mixed. */
+export function checkSteps(words: Word[], earlier: Word[], pool: Word[], seed: string, nuance?: Map<string, NuanceSet>): Step[] {
+  const rand = rng(`${seed}:check`);
+  const old = shuffle(earlier.filter((w) => !words.includes(w)), rand).slice(0, reviewCount(words.length));
+  return shuffle(
+    [...words, ...old].map((w, i) => ({ type: 'ask' as const, q: wordQuestion(w, CHECK_KINDS[i % CHECK_KINDS.length], pool, `${seed}:c:${w.sense}`, nuance) })),
     rand,
   );
-  return startSession({ id: `${run.id}:final`, title: `${run.title}: final challenge`, mode: 'test', ref: run.mission.id, questions: qs }, now);
+}
+
+export function startMission(m: MissionDef, title: string, words: Word[], pool: Word[], now: string, earned: Flow['earnedAtStart'], nuance?: Map<string, NuanceSet>): MissionRun {
+  const id = `run:${m.id}:${now}`;
+  const flow = startFlow({ id: `${id}:learn`, title, ref: m.id, mode: 'learn', steps: learnSteps(words, pool, id, nuance) }, now, earned);
+  return { id, mission: m, title, phase: 'learn', flow, startedAt: now };
+}
+
+export function toCheck(run: MissionRun, words: Word[], earlier: Word[], pool: Word[], now: string, earned: Flow['earnedAtStart'], nuance?: Map<string, NuanceSet>): MissionRun {
+  const flow = startFlow({ id: `${run.id}:check`, title: `${run.title}: check`, ref: run.mission.id, mode: 'check', steps: checkSteps(words, earlier, pool, run.id, nuance) }, now, earned);
+  return { ...run, phase: 'check', flow };
+}
+
+/** Score a finished check: new words and everything must each reach the mission pass mark. */
+export function scoreCheck(f: Flow, newSenses: string[]): TestResult {
+  const t = firstTries(f);
+  const fresh = t.filter((x) => x.q.sense && newSenses.includes(x.q.sense));
+  return scoreMission(fresh.filter((x) => x.ok).length, fresh.length, t.filter((x) => x.ok).length, t.length);
 }
 
 /** A district or level challenge: a sample of its words, scored with the matching pass mark. */
 export function challenge(id: string, title: string, words: Word[], pool: Word[], count: number, now: string): Session {
   const rand = rng(`${id}:${now}`);
   const pick = shuffle(words, rand).slice(0, count);
-  const qs = pick.map((w, i) => wordSet([w], pool, `${id}:${now}`, [i % 2 ? 'pick-word' : 'fill-gap'])[0]);
+  const qs = pick.map((w, i) => wordQuestion(w, i % 2 ? 'pick-word' : 'fill-gap', pool, `${id}:${now}:${w.sense}`));
   return startSession({ id: `${id}:${now}`, title, mode: 'test', ref: id, questions: qs }, now);
+}
+
+/** The same challenge as flow steps, for the full-screen player. */
+export function challengeSteps(words: Word[], pool: Word[], count: number, seed: string): Step[] {
+  const rand = rng(seed);
+  return shuffle(words, rand)
+    .slice(0, count)
+    .map((w, i) => ({ type: 'ask' as const, q: wordQuestion(w, i % 2 ? 'pick-word' : 'fill-gap', pool, `${seed}:${w.sense}`) }));
 }

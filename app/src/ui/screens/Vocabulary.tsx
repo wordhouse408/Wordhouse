@@ -2,18 +2,17 @@ import { useState } from 'react';
 import { useContent } from '../../content/load';
 import { recommendLevel } from '../../engine/assessment';
 import { wordQuestion } from '../../engine/questions';
-import { startSession } from '../../engine/session';
 import { LEVEL_IDS } from '../../content/types';
 import type { District, LevelId, Word } from '../../content/types';
 import { passMark, scoreTest, type TestResult } from '../../engine/assessment';
 import { BRICK_LABEL, isProven, newRecord, type QuestionKind } from '../../engine/mastery';
-import { chunks, chunkGame, challenge, finalChallenge, startMission, type MissionRun } from '../../engine/mission';
-import { rightCount, type Session } from '../../engine/session';
+import { challengeSteps, reviewCount, scoreCheck, startMission, toCheck, type MissionRun } from '../../engine/mission';
+import { firstTries, isDone, score, startFlow, type Flow } from '../../engine/flow';
+import { FlowPlayer } from '../components/FlowPlayer';
+import { Finish } from '../components/Finish';
 import { useLearner } from '../../store/learner';
 import { Crumbs, type Crumb } from '../components/Crumbs';
-import { QuestionPlayer } from '../components/QuestionPlayer';
 import { Empty, ErrorBox } from '../components/Status';
-import { WordCard } from '../components/WordCard';
 import { districtChallengeId, districtDone, levelChallengeId, missionList, openLevelIds, provenCount } from '../progress';
 import { go, href, withWord, type Route } from '../router';
 import type { WordIndex } from '../useWords';
@@ -153,7 +152,7 @@ function DistrictView({ ix, district: d, route }: { ix: WordIndex; district: Dis
       <Crumbs items={crumbsFor(ix, d.level, d)} />
       <h1>{d.title}</h1>
       <p className="lead">
-        {words.length} words in {ms.length} missions. Each mission: learn 5 words, play a short game, repeat, then a final challenge ({passMark('mission')} to pass).
+        {words.length} words in {ms.length} missions. Each mission: learn the words one at a time and use them straight away, then a short check ({passMark('mission')} to pass).
       </p>
       <div className="missions">
         {ms.map((m) => {
@@ -209,117 +208,124 @@ function Mission({ ix, route, district: d, n }: { ix: WordIndex; route: Route; d
   const endRun = useLearner((s) => s.endRun);
   const answerWord = useLearner((s) => s.answerWord);
   const recordMission = useLearner((s) => s.recordMission);
-  const [result, setResult] = useState<TestResult | null>(null);
-  const m = missionList(p, ix, d).find((x) => x.n === n);
+  const milestone = useLearner((s) => s.milestone);
+  const [checked, setChecked] = useState<{ flow: Flow; result: TestResult } | null>(null);
+  const list = missionList(p, ix, d);
+  const m = list.find((x) => x.n === n);
   if (!m) return <ErrorBox message="This mission does not exist." />;
   if (!m.open) return <ErrorBox message={`Pass mission ${n - 1} first.`} />;
   const now = () => new Date().toISOString();
   const title = `${d.title} · Mission ${n}`;
   const crumbs = crumbsFor(ix, d.level, d, `Mission ${n}`);
   const openWord = (s: string) => (location.hash = withWord(route, s));
+  const words = m.senses.map((s) => ix.bySense.get(s)!).filter(Boolean);
+  const earlier = list.filter((x) => x.n < n).flatMap((x) => x.senses.map((s) => ix.bySense.get(s)!).filter(Boolean));
+  const back = () => go(['learn', 'vocab', d.level, d.id]);
+  const nextM = list.find((x) => x.n === n + 1);
+  const run: MissionRun | undefined = p.runs[m.id];
+  const earned = () => useLearner.getState().profile.wallet.earned;
 
-  if (result) {
+  if (checked) {
     return (
-      <>
-        <Crumbs items={crumbs} />
-        <Result result={result} kind="mission" again={() => setResult(null)} back={['learn', 'vocab', d.level, d.id]} />
-      </>
+      <Finish
+        flow={checked.flow}
+        result={checked.result}
+        title={checked.result.passed ? 'Mission passed!' : undefined}
+        note={checked.result.passed ? 'Your new bricks are in the wall. These words come back for review tomorrow.' : 'Your answers still count, and missed words come back for review. Try the check again when ready.'}
+        primary={
+          checked.result.passed && nextM
+            ? { label: `Next: Mission ${n + 1}`, go: () => (setChecked(null), go(['learn', 'vocab', d.level, d.id, 'm', String(n + 1)])) }
+            : checked.result.passed
+              ? { label: 'Continue', go: () => (setChecked(null), back()) }
+              : { label: 'Try the check again', go: () => (setChecked(null), run && putRun(toCheck(run, words, earlier, ix.words, now(), earned(), ix.nuance))) }
+        }
+        secondary={checked.result.passed ? { label: 'Back to district', go: () => (setChecked(null), back()) } : { label: 'Learn the words again', go: () => (setChecked(null), endRun(m.id)) }}
+      />
     );
   }
 
-  const run: MissionRun | undefined = p.runs[m.id];
   if (!run) {
-    const words = m.senses.map((s) => ix.bySense.get(s)!).filter(Boolean);
     return (
       <>
         <Crumbs items={crumbs} />
         <h1>{title}</h1>
         <p className="lead">
-          {words.length} words in {chunks(m).length} rounds of up to 5. Learn them, play a short game after each round, then the final challenge.
+          Learn {words.length} words one at a time and use each one straight away. Then a short check: {passMark('mission')} on the new words to pass.
         </p>
-        <p className="muted">{words.map((w) => w.word).join(' · ')}</p>
-        <button className="btn" onClick={() => putRun(startMission(m, title, now()))}>
-          Start the mission
+        <BrickWall ix={ix} senses={m.senses} />
+        <button className="btn big" onClick={() => putRun(startMission(m, title, words, ix.words, now(), earned(), ix.nuance))}>
+          Start
         </button>
       </>
     );
   }
 
-  const cs = chunks(run.mission);
-  const save = (r: MissionRun) => putRun(r);
-  const kindOf = (s: Session, i: number): QuestionKind => s.questions[i].kind as QuestionKind;
-  const step = run.phase === 'final' ? 'Final challenge' : `Round ${run.chunk + 1} of ${cs.length} · ${run.phase === 'learn' ? 'learn' : 'practice'}`;
-
-  let body;
-  if (run.phase === 'learn') {
-    const sense = cs[run.chunk][run.card];
-    const w = ix.bySense.get(sense);
-    body = w ? (
-      <WordCard
-        word={w}
-        district={d.title}
-        position={{ index: run.card, total: cs[run.chunk].length }}
-        onNext={() =>
-          run.card + 1 < cs[run.chunk].length
-            ? save({ ...run, card: run.card + 1 })
-            : save({ ...run, phase: 'game', game: chunkGame(run, ix.bySense, ix.words, now()) })
-        }
-      />
-    ) : (
-      <ErrorBox message="A word in this mission is missing." />
-    );
-  } else if (run.phase === 'game' && run.game) {
-    body = (
-      <QuestionPlayer
-        session={run.game}
-        onChange={(g) => save({ ...run, game: g })}
-        onAnswer={(g, i, ok) => answerWord(g.questions[i].sense!, kindOf(g, i), ok, `${g.id}:${i}`)}
-        openWord={openWord}
-        onDone={() =>
-          run.chunk + 1 < cs.length
-            ? save({ ...run, phase: 'learn', chunk: run.chunk + 1, card: 0, game: null })
-            : save({ ...run, phase: 'final', game: null, final: finalChallenge(run, ix.bySense, ix.words, now()) })
-        }
+  // Learning finished: celebrate, then the check.
+  if (isDone(run.flow) && run.phase === 'learn') {
+    return (
+      <Finish
+        flow={run.flow}
+        title="Words learned!"
+        note={`Now a quick check: ${words.length + Math.min(reviewCount(words.length), earlier.length)} questions${earlier.length ? ', with a few words from earlier missions' : ''}.`}
+        primary={{ label: 'Start the check', go: () => putRun(toCheck(run, words, earlier, ix.words, now(), earned(), ix.nuance)) }}
+        secondary={{ label: 'Later', go: back }}
       />
     );
-  } else if (run.phase === 'final' && run.final) {
-    body = (
-      <QuestionPlayer
-        session={run.final}
-        passMark={passMark('mission')}
-        onChange={(f) => save({ ...run, final: f })}
-        openWord={openWord}
-        onDone={(f) => {
-          f.questions.forEach((q, i) => answerWord(q.sense!, kindOf(f, i), f.answers[i] === q.answer, `${f.id}:${i}`));
-          const r = scoreTest('mission', rightCount(f), f.questions.length);
-          recordMission(m.id, r.score, r.passed, `mission-pass:${m.id}`);
-          endRun(m.id);
-          setResult(r);
-        }}
-      />
-    );
-  } else body = <ErrorBox message="This mission could not continue." retry={() => endRun(m.id)} />;
+  }
+  if (isDone(run.flow)) {
+    // A finished check left from before a reload: score it again (rewards are paid once).
+    const result = scoreCheck(run.flow, m.senses);
+    return <Finish flow={run.flow} result={result} primary={{ label: 'Continue', go: () => (endRun(m.id), back()) }} />;
+  }
 
   return (
-    <>
-      <Crumbs items={crumbs} />
-      <div className="row">
-        <h1 className="grow">{title}</h1>
-        <span className="tag">{step}</span>
-      </div>
-      {body}
-    </>
+    <FlowPlayer
+      flow={run.flow}
+      ix={ix}
+      onChange={(f) => putRun({ ...run, flow: f })}
+      onAnswer={(q, ok, firstTry, eventId) => firstTry && q.sense && answerWord(q.sense, q.kind as QuestionKind, ok, eventId)}
+      openWord={openWord}
+      onExit={back}
+      onFinish={(f) => {
+        if (run.phase === 'learn') return putRun({ ...run, flow: f });
+        const result = scoreCheck(f, m.senses);
+        recordMission(m.id, result.score, result.passed, `mission-pass:${m.id}`);
+        if (result.passed) {
+          milestone('first', 20); // first finished mission: first mansion reward
+          endRun(m.id);
+        } else putRun({ ...run, flow: f });
+        setChecked({ flow: f, result });
+      }}
+    />
+  );
+}
+
+/** The mission's brick wall: one brick per word, coloured by how well you know it. */
+function BrickWall({ ix, senses }: { ix: WordIndex; senses: string[] }) {
+  const words = useLearner((s) => s.profile.words);
+  return (
+    <div className="wall" aria-label="Brick wall for this mission">
+      {senses.map((s) => {
+        const st = (words[s] ?? newRecord()).state;
+        const w = ix.bySense.get(s);
+        return (
+          <span key={s} className={`wb b-${st}`} title={`${w?.word}: ${BRICK_LABEL[st]}`}>
+            {w?.word}
+          </span>
+        );
+      })}
+    </div>
   );
 }
 
 function Challenge({ ix, route, kind, level, district }: { ix: WordIndex; route: Route; kind: 'level' | 'district'; level: LevelId; district?: District }) {
   const p = useLearner((s) => s.profile);
-  const putSession = useLearner((s) => s.putSession);
-  const endSession = useLearner((s) => s.endSession);
+  const putFlow = useLearner((s) => s.putFlow);
+  const endFlow = useLearner((s) => s.endFlow);
   const answerWord = useLearner((s) => s.answerWord);
   const recordMission = useLearner((s) => s.recordMission);
   const passLevel = useLearner((s) => s.passLevelChallenge);
-  const [result, setResult] = useState<TestResult | null>(null);
+  const [done, setDone] = useState<{ flow: Flow; result: TestResult } | null>(null);
   const id = kind === 'level' ? levelChallengeId(level) : districtChallengeId(district!.id);
   const words: Word[] = ix.words.filter((w) => (kind === 'level' ? w.level === level : w.district === district!.id));
   const lt = ix.levels.find((l) => l.id === level)!.title;
@@ -327,94 +333,71 @@ function Challenge({ ix, route, kind, level, district }: { ix: WordIndex; route:
   const size = Math.min(kind === 'level' ? LEVEL_CHALLENGE_SIZE : DISTRICT_CHALLENGE_SIZE, words.length);
   const crumbs = crumbsFor(ix, level, district, kind === 'level' ? 'Fast-track test' : 'Challenge');
   const back = kind === 'level' ? ['learn', 'vocab'] : ['learn', 'vocab', level, district!.id];
-  const session = Object.values(p.sessions).find((s) => s.ref === id);
+  const flow = p.flows[id];
 
-  if (result) {
+  if (done) {
     return (
-      <>
-        <Crumbs items={crumbs} />
-        <Result result={result} kind={kind} again={() => setResult(null)} back={back} />
-      </>
+      <Finish
+        flow={done.flow}
+        result={done.result}
+        title={done.result.passed ? (kind === 'level' ? 'Next level open!' : 'District finished!') : undefined}
+        note={`${done.result.right} of ${done.result.total} right. Pass mark ${passMark(kind)}.`}
+        primary={{ label: 'Continue', go: () => (setDone(null), go(back)) }}
+        secondary={done.result.passed ? undefined : { label: 'Try again', go: () => setDone(null) }}
+      />
     );
   }
   if (!words.length) return <Empty>No words here yet.</Empty>;
 
-  if (!session) {
+  if (!flow) {
     return (
       <>
         <Crumbs items={crumbs} />
         <h1>{name}</h1>
         <p className="lead">
-          {size} questions. Pass mark {passMark(kind)}. You see the answers and explanations after you submit.
+          {size} questions. Pass mark {passMark(kind)}. Each answer shows Correct, or the right answer and why. Only your first answer counts.
         </p>
         {kind === 'level' && (
           <p className="muted">
             Passing opens the next level. The {lt} words you were not tested on are marked as skipped by test, not as learned, and stay available to study.
           </p>
         )}
-        <button className="btn" onClick={() => putSession(challenge(id, name, words, ix.words, size, new Date().toISOString()))}>
+        <button
+          className="btn big"
+          onClick={() => {
+            const t = new Date().toISOString();
+            putFlow(startFlow({ id: `${id}:${t}`, title: name, ref: id, mode: 'check', steps: challengeSteps(words, ix.words, size, `${id}:${t}`) }, t, p.wallet.earned));
+          }}
+        >
           Start the test
         </button>
       </>
     );
   }
 
-  return (
-    <>
-      <Crumbs items={crumbs} />
-      <h1>{name}</h1>
-      <QuestionPlayer
-        session={session}
-        passMark={passMark(kind)}
-        onChange={putSession}
-        openWord={session.submitted ? (s) => (location.hash = withWord(route, s)) : undefined}
-        onDone={(s) => {
-          s.questions.forEach((q, i) => answerWord(q.sense!, q.kind as QuestionKind, s.answers[i] === q.answer, `${s.id}:${i}`));
-          const r = scoreTest(kind, rightCount(s), s.questions.length);
-          if (kind === 'district') recordMission(id, r.score, r.passed, `district-pass:${id}`);
-          if (kind === 'level' && r.passed) {
-            const tested = new Set(s.questions.map((q) => q.sense));
-            passLevel(level, words.filter((w) => !tested.has(w.sense) && !isProven((p.words[w.sense] ?? newRecord()).state)).map((w) => w.sense), `level-pass:${level}`);
-          }
-          endSession(s.id);
-          setResult(r);
-        }}
-      />
-    </>
-  );
-}
+  const finish = (f: Flow) => {
+    const sc = score(f);
+    const r = scoreTest(kind, sc.right, sc.total);
+    if (kind === 'district') recordMission(id, r.score, r.passed, `district-pass:${id}`);
+    if (kind === 'level' && r.passed) {
+      const tested = new Set(f.steps.map((s) => (s.type === 'ask' ? s.q.sense : undefined)));
+      passLevel(level, words.filter((w) => !tested.has(w.sense) && !isProven((p.words[w.sense] ?? newRecord()).state)).map((w) => w.sense), `level-pass:${level}`);
+    }
+    endFlow(id);
+    setDone({ flow: f, result: r });
+  };
+  if (isDone(flow)) return <Finish flow={flow} primary={{ label: 'See result', go: () => finish(flow) }} />;
 
-function Result({ result: r, kind, again, back }: { result: TestResult; kind: 'mission' | 'district' | 'level'; again: () => void; back: string[] }) {
-  const pct = Math.round(r.score * 100);
   return (
-    <div className={`card result ${r.passed ? 'ok' : ''}`} role="status">
-      <h1>{r.passed ? 'Passed' : 'Not yet'}</h1>
-      <p className="big">
-        {r.right} of {r.total} right ({pct}%)
-      </p>
-      <p>
-        {r.passed
-          ? kind === 'mission'
-            ? 'The next mission is open. These words come back for review tomorrow.'
-            : kind === 'district'
-              ? 'District finished.'
-              : 'The next level is open.'
-          : `You need ${Math.round(r.needed * 100)}%. Your answers still count toward each word, and the words you missed come back for review.`}
-      </p>
-      <div className="row">
-        <a className="btn" href={href(back)}>
-          Continue
-        </a>
-        {!r.passed && (
-          <button className="btn ghost" onClick={again}>
-            Try again
-          </button>
-        )}
-        <button className="btn ghost" onClick={() => go(['today'])}>
-          Today
-        </button>
-      </div>
-    </div>
+    <FlowPlayer
+      flow={flow}
+      ix={ix}
+      onChange={putFlow}
+      onAnswer={(q, ok, firstTry, eventId) => firstTry && q.sense && answerWord(q.sense, q.kind as QuestionKind, ok, eventId)}
+      openWord={(s) => (location.hash = withWord(route, s))}
+      onExit={() => go(back)}
+      onFinish={finish}
+    />
   );
 }
 
@@ -424,13 +407,13 @@ const PLACEMENT_REF = 'placement';
 function Placement({ ix, route }: { ix: WordIndex; route: Route }) {
   const p = useLearner((s) => s.profile);
   const items = useContent('placement.json');
-  const putSession = useLearner((s) => s.putSession);
-  const endSession = useLearner((s) => s.endSession);
+  const putFlow = useLearner((s) => s.putFlow);
+  const endFlow = useLearner((s) => s.endFlow);
   const answerWord = useLearner((s) => s.answerWord);
   const passLevel = useLearner((s) => s.passLevelChallenge);
   const setLevel = useLearner((s) => s.setLevel);
   const [result, setResult] = useState<{ level: LevelId; byLevel: Partial<Record<LevelId, { right: number; total: number }>> } | null>(null);
-  const session = Object.values(p.sessions).find((s) => s.ref === PLACEMENT_REF);
+  const flow = p.flows[PLACEMENT_REF];
   const crumbs = crumbsFor(ix, undefined, undefined, 'Find my level');
   if (items.error) return <ErrorBox message={items.error} retry={items.retry} />;
   if (!items.data) return <Empty>Loading the test…</Empty>;
@@ -464,13 +447,13 @@ function Placement({ ix, route }: { ix: WordIndex; route: Route }) {
     );
   }
 
-  if (!session) {
+  if (!flow) {
     return (
       <>
         <Crumbs items={crumbs} />
         <h1>Find my level</h1>
         <p className="lead">
-          {levelsWithWords.length * 4} quick questions, 4 per level, from easy to hard. You start at the first level where you get fewer than 3 of 4 right ({passMark('level')}). Answers and explanations come after you submit.
+          {levelsWithWords.length * 4} quick questions, 4 per level, from easy to hard. You start at the first level where you get fewer than 3 of 4 right ({passMark('level')}).
         </p>
         <button
           className="btn"
@@ -485,7 +468,7 @@ function Placement({ ix, route }: { ix: WordIndex; route: Route }) {
               const extra = hand.length < 4 && pool.length ? [pool[Math.floor(pool.length / 2)]] : [];
               return [...hand, ...extra.map((w) => wordQuestion(w, 'pick-meaning', ix.words, `${id}:${w.sense}`))];
             });
-            putSession(startSession({ id, title: 'Find my level', mode: 'test', ref: PLACEMENT_REF, questions: qs }, new Date().toISOString()));
+            putFlow(startFlow({ id, title: 'Find my level', ref: PLACEMENT_REF, mode: 'check', steps: qs.map((q) => ({ type: 'ask' as const, q })) }, new Date().toISOString(), p.wallet.earned));
           }}
         >
           Start
@@ -494,35 +477,35 @@ function Placement({ ix, route }: { ix: WordIndex; route: Route }) {
     );
   }
 
+  const finish = (f: Flow) => {
+    const byLevel: Partial<Record<LevelId, { right: number; total: number }>> = {};
+    firstTries(f).forEach(({ q, ok }) => {
+      const l = q.id.split(':')[2] as LevelId;
+      const lv = (q.sense && ix.bySense.get(q.sense)?.level) || l;
+      const r = (byLevel[lv] ??= { right: 0, total: 0 });
+      r.total++;
+      if (ok) r.right++;
+    });
+    const level = recommendLevel(byLevel);
+    for (const l of LEVEL_IDS.slice(0, LEVEL_IDS.indexOf(level))) {
+      if (l === 'starter' || ix.emptyLevels.includes(l)) continue;
+      passLevel(l, ix.words.filter((w) => w.level === l && !isProven((p.words[w.sense] ?? newRecord()).state)).map((w) => w.sense), `placement:${l}`);
+    }
+    setLevel(level);
+    endFlow(PLACEMENT_REF);
+    setResult({ level, byLevel });
+  };
+  if (isDone(flow)) return <Finish flow={flow} title="Test finished" primary={{ label: 'See my level', go: () => finish(flow) }} />;
+
   return (
-    <>
-      <Crumbs items={crumbs} />
-      <h1>Find my level</h1>
-      <QuestionPlayer
-        session={session}
-        passMark={passMark('level')}
-        onChange={putSession}
-        openWord={session.submitted ? (s) => (location.hash = withWord(route, s)) : undefined}
-        onDone={(s) => {
-          const byLevel: Partial<Record<LevelId, { right: number; total: number }>> = {};
-          s.questions.forEach((q, i) => {
-            const l = q.id.split(':')[2] as LevelId;
-            const lv = (q.sense && ix.bySense.get(q.sense)?.level) || l;
-            const r = (byLevel[lv] ??= { right: 0, total: 0 });
-            r.total++;
-            if (s.answers[i] === q.answer) r.right++;
-            if (q.sense) answerWord(q.sense, 'pick-meaning', s.answers[i] === q.answer, `${s.id}:${i}`);
-          });
-          const level = recommendLevel(byLevel);
-          for (const l of LEVEL_IDS.slice(0, LEVEL_IDS.indexOf(level))) {
-            if (l === 'starter' || ix.emptyLevels.includes(l)) continue;
-            passLevel(l, ix.words.filter((w) => w.level === l && !isProven((p.words[w.sense] ?? newRecord()).state)).map((w) => w.sense), `placement:${l}`);
-          }
-          setLevel(level);
-          endSession(s.id);
-          setResult({ level, byLevel });
-        }}
-      />
-    </>
+    <FlowPlayer
+      flow={flow}
+      ix={ix}
+      onChange={putFlow}
+      onAnswer={(q, ok, firstTry, eventId) => firstTry && q.sense && answerWord(q.sense, 'pick-meaning', ok, eventId)}
+      openWord={(s) => (location.hash = withWord(route, s))}
+      onExit={() => go(['learn', 'vocab'])}
+      onFinish={finish}
+    />
   );
 }

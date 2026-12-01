@@ -5,21 +5,24 @@ import { href, parse, useRoute, withWord } from './router';
 import { useWords } from './useWords';
 import { WordCard } from './components/WordCard';
 import { ErrorBox, Loading } from './components/Status';
-import { Today } from './screens/Today';
-import { Learn } from './screens/Learn';
+import { Home, Review } from './screens/Home';
 import { Vocabulary } from './screens/Vocabulary';
 import { Lessons } from './screens/Lessons';
-import { World } from './screens/World';
-import { Skilly } from './screens/Skilly';
+import { Skills } from './screens/Skills';
+import { Games } from './screens/Games';
+import { Estate } from './screens/Estate';
 import { Progress } from './screens/Progress';
 
+// The bottom bar has three places, as planned from the start: Home, Games, My estate.
+// Learning lives under Home (Grammar, Vocabulary, All skills). Your progress and settings are under "Me".
 const TABS = [
-  ['today', 'Today', '☀️'],
-  ['learn', 'Learn', '📚'],
-  ['world', 'World', '🏰'],
-  ['skilly', 'Skilly', '🤖'],
-  ['progress', 'Progress', '📈'],
+  ['home', 'Home', '🏠'],
+  ['games', 'Games', '🎮'],
+  ['estate', 'My estate', '🏡'],
 ] as const;
+const TAB_OF: Record<string, string> = { home: 'home', learn: 'home', skills: 'home', review: 'home', games: 'games', estate: 'estate' };
+// Old addresses from the first test build keep working.
+const ALIAS: Record<string, string> = { today: 'home', world: 'estate', progress: 'me', skilly: 'home' };
 
 export function App() {
   const route = useRoute();
@@ -49,21 +52,29 @@ export function App() {
     window.scrollTo(0, 0);
   }, [route.path.join('/'), setRoute]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const tab = route.path[0];
+  useEffect(() => {
+    const a = ALIAS[route.path[0]];
+    if (a) location.replace('#/' + a);
+  }, [route.path[0]]); // eslint-disable-line react-hooks/exhaustive-deps
+  const tab = TAB_OF[route.path[0]] ?? '';
   const word = route.query.word && index ? index.bySense.get(route.query.word) : undefined;
   const closeWord = () => (location.hash = withWord(parse(location.hash), null));
 
   let screen;
   if (error && !index) screen = <ErrorBox message={error} retry={retry} />;
   else if (!index) screen = <Loading what="Opening SkillMansion" />;
-  else if (tab === 'today') screen = <Today index={index} />;
-  else if (tab === 'learn' && route.path[1] === 'vocab') screen = <Vocabulary index={index} route={route} />;
-  else if (tab === 'learn' && route.path[1] === 'lessons') screen = <Lessons route={route} />;
-  else if (tab === 'learn') screen = <Learn index={index} />;
-  else if (tab === 'world') screen = <World />;
-  else if (tab === 'skilly') screen = <Skilly />;
-  else if (tab === 'progress') screen = <Progress index={index} />;
-  else screen = <ErrorBox message="This page does not exist." />;
+  else {
+    const [a, b] = route.path;
+    if (a === 'home' || ALIAS[a] === 'home') screen = <Home index={index} />;
+    else if (a === 'review') screen = <Review index={index} route={route} />;
+    else if (a === 'learn' && b === 'vocab') screen = <Vocabulary index={index} route={route} />;
+    else if (a === 'learn' && b === 'lessons') screen = <Lessons route={route} />;
+    else if (a === 'learn' || a === 'skills') screen = <Skills route={route} />;
+    else if (a === 'games') screen = <Games index={index} route={route} />;
+    else if (a === 'estate' || a === 'world') screen = <Estate />;
+    else if (a === 'me' || a === 'progress') screen = <Progress index={index} />;
+    else screen = <ErrorBox message="This page does not exist." />;
+  }
 
   return (
     <div className="app">
@@ -71,15 +82,18 @@ export function App() {
         Skip to content
       </a>
       <header className="top">
-        <a className="brand" href="#/today">
+        <a className="brand" href="#/home">
           SkillMansion <span className="beta">test</span>
         </a>
         <div className="wallet" aria-label="Your wallet">
-          <span title="Coins">🪙 {wallet.coins}</span>
-          <span title="Skill bricks">🧱 {wallet.bricks}</span>
-          <span title="XP level">⭐ Lv {xpLevel(wallet.xp)}</span>
           <span title="Day streak">🔥 {streak}</span>
+          <span title="Coins">🪙 {wallet.coins}</span>
+          <span title="Bricks">🧱 {wallet.bricks}</span>
+          <span title="XP level" className="hide-xs">⭐ {xpLevel(wallet.xp)}</span>
         </div>
+        <a className={`me ${route.path[0] === 'me' ? 'on' : ''}`} href="#/me" aria-label="Me: progress and settings">
+          👤
+        </a>
       </header>
       {recovered && <div className="notice">Your saved progress could not be read, so it was kept aside and the app started fresh.</div>}
       {saveStatus === 'failed' && <div className="notice">Progress can't be saved on this device right now (storage is full or blocked). Export it from Progress to keep it.</div>}

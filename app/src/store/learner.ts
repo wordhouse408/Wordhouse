@@ -6,6 +6,7 @@ import { pay, spend, type Amount } from '../engine/rewards';
 import { REWARDS } from '../engine/rules';
 import type { Session } from '../engine/session';
 import type { MissionRun } from '../engine/mission';
+import type { Flow } from '../engine/flow';
 import { LEGACY_KEYS, migrateLegacy } from './legacy';
 import { PROFILE_KEY, newProfile, upgradeProfile, type Profile } from './profile';
 import { backupOnce, localAdapter, type StorageAdapter } from './storage';
@@ -38,6 +39,8 @@ interface Actions {
   reward(eventId: string, amount: Amount): boolean;
   putSession(s: Session): void;
   putRun(r: MissionRun): void;
+  putFlow(f: Flow): void;
+  endFlow(ref: string): void;
   endRun(missionId: string): void;
   setActive(id: string | null): void;
   endSession(id: string): void;
@@ -45,6 +48,7 @@ interface Actions {
   recordMission(id: string, score: number, passed: boolean, eventId: string): void;
   passLevelChallenge(level: LevelId, skippedSenses: string[], eventId: string): void;
   setLevel(level: LevelId): void;
+  milestone(id: string, coins: number): boolean;
   toggleBookmark(sense: string): void;
   setSettings(s: Partial<Profile['settings']>): void;
   setRoute(r: string): void;
@@ -108,6 +112,13 @@ export const useLearner = create<LearnerState>((set, get) => {
         delete runs[missionId];
         return { ...p, runs };
       }),
+    putFlow: (f) => update((p) => ({ ...p, flows: { ...p.flows, [f.ref]: f } })),
+    endFlow: (ref) =>
+      update((p) => {
+        const flows = { ...p.flows };
+        delete flows[ref];
+        return { ...p, flows };
+      }),
     setActive: (id) => update((p) => ({ ...p, activeSession: id })),
     endSession: (id) =>
       update((p) => {
@@ -130,6 +141,13 @@ export const useLearner = create<LearnerState>((set, get) => {
         const wallet = passed ? pay(p.wallet, eventId, REWARDS.missionPassed).wallet : p.wallet;
         return { ...p, wallet, missions: { ...p.missions, [id]: { passed: old.passed || passed, best: Math.max(old.best, score) } } };
       });
+    },
+
+    /** A mansion milestone (e.g. first mission): recorded once, paid once. */
+    milestone(id, coins) {
+      if (get().profile.mansion.milestones.includes(id)) return false;
+      update((p) => ({ ...p, wallet: pay(p.wallet, `milestone:${id}`, { coins }).wallet, mansion: { ...p.mansion, milestones: [...p.mansion.milestones, id] } }));
+      return true;
     },
 
     /** Fast-track: opens the next level. Skipped words become Placement exempt, never mastered. */

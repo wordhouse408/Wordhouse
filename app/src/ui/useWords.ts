@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useContent } from '../content/load';
-import type { District, Level, Word } from '../content/types';
+import type { District, Level, NuanceSet, Word } from '../content/types';
 
 export interface WordIndex {
   words: Word[];
@@ -8,6 +8,7 @@ export interface WordIndex {
   levels: Level[];
   districts: District[];
   districtById: Map<string, District>;
+  nuance: Map<string, NuanceSet>;
   emptyLevels: Level['id'][];
 }
 
@@ -16,8 +17,9 @@ export function useWords() {
   const w = useContent('words.json');
   const l = useContent('levels.json');
   const d = useContent('districts.json');
+  const n = useContent('nuance.json');
   const index = useMemo<WordIndex | null>(() => {
-    if (!w.data || !l.data || !d.data) return null;
+    if (!w.data || !l.data || !d.data || !n.data) return null;
     const ids = new Set(d.data.map((x) => x.level));
     const live = w.data.filter((x) => x.review === 'published'); // drafts and retired words never reach learners
     return {
@@ -26,16 +28,18 @@ export function useWords() {
       levels: l.data,
       districts: d.data,
       districtById: new Map(d.data.map((x) => [x.id, x])),
+      nuance: new Map(n.data.map((x) => [x.id, x])),
       emptyLevels: l.data.filter((x) => !ids.has(x.id)).map((x) => x.id),
     };
-  }, [w.data, l.data, d.data]);
+  }, [w.data, l.data, d.data, n.data]);
   return {
     index,
-    error: w.error || l.error || d.error,
+    error: w.error || l.error || d.error || n.error,
     retry: () => {
       w.retry();
       l.retry();
       d.retry();
+      n.retry();
     },
   };
 }

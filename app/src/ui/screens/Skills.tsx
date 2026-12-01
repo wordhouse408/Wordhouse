@@ -1,0 +1,94 @@
+import { useContent } from '../../content/load';
+import type { Academy } from '../../content/types';
+import { useLearner } from '../../store/learner';
+import { Crumbs } from '../components/Crumbs';
+import { ErrorBox, Loading } from '../components/Status';
+import { href, type Route } from '../router';
+import { LessonFlow } from './Lessons';
+
+// Every skill academy in one place, grouped, with an honest label for how much is ready.
+
+const status = (a: Academy) => (a.link ? 'Ready' : a.starter ? 'First lesson · more coming' : 'Coming soon');
+
+const linkHref = (a: Academy) =>
+  !a.link ? null : a.link.type === 'vocab' ? href(['learn', 'vocab']) : a.link.type === 'course' ? href(['learn', 'lessons', a.link.id]) : href(['games', a.link.id]);
+
+export function Skills({ route }: { route: Route }) {
+  const c = useContent('academies.json');
+  const lessons = useLearner((s) => s.profile.lessons);
+  if (c.error) return <ErrorBox message={c.error} retry={c.retry} />;
+  if (!c.data) return <Loading what="Loading skills" />;
+  const [, id, sub] = route.path;
+  const a = c.data.academies.find((x) => x.id === id);
+  if (id && !a) return <ErrorBox message="This skill does not exist." />;
+  if (a && sub === 'lesson' && a.starter) {
+    const r = lessons[`academy:${a.id}/${a.starter.id}`];
+    return <LessonFlow course={`academy:${a.id}`} topic={a.starter} crumbs={[{ label: 'All skills', path: ['skills'] }, { label: a.title, path: ['skills', a.id] }, { label: a.starter.title }]} back={['skills', a.id]} best={r?.best} passed={r?.passed} />;
+  }
+  if (a) {
+    const to = linkHref(a);
+    const r = a.starter ? lessons[`academy:${a.id}/${a.starter.id}`] : undefined;
+    return (
+      <>
+        <Crumbs items={[{ label: 'All skills', path: ['skills'] }, { label: a.title }]} />
+        <div className="academy-head">
+          <span className="icon-hero" aria-hidden="true">
+            {a.icon}
+          </span>
+          <div>
+            <h1>{a.title}</h1>
+            <span className={`tag ${a.link ? 'ok' : ''}`}>{status(a)}</span>
+          </div>
+        </div>
+        <p className="lead">{a.about}</p>
+        <div className="contrast-card">
+          <span className="muted">Learn by contrast</span>
+          <b>{a.contrast}</b>
+        </div>
+        {to && (
+          <a className="btn big" href={to}>
+            Open {a.title}
+          </a>
+        )}
+        {a.starter && (
+          <a className="lesson-row" href={href(['skills', a.id, 'lesson'])}>
+            <span aria-hidden="true" className="lr-icon">
+              {a.starter.icon}
+            </span>
+            <span className="grow">
+              <b>{a.starter.title}</b>
+              <span className="muted"> · {a.starter.qs.length} questions</span>
+            </span>
+            {r?.passed ? <span className="tag ok">Passed</span> : <span className="tag">Start ▶</span>}
+          </a>
+        )}
+        {!a.link && <p className="muted">This academy starts with one lesson. Its full levels, missions and practice are being written and will appear here as they are ready.</p>}
+      </>
+    );
+  }
+  return (
+    <>
+      <h1>All skills</h1>
+      <p className="lead">Everything you need to communicate with confidence, anywhere.</p>
+      {c.data.groups.map((g) => (
+        <section key={g.id} className="skill-group">
+          <h2>{g.title}</h2>
+          <p className="muted">{g.tagline}</p>
+          <div className="skill-grid">
+            {c.data!.academies
+              .filter((x) => x.group === g.id)
+              .map((x) => (
+                <a key={x.id} className="skill-tile" href={href(['skills', x.id])}>
+                  <span className="st-icon" aria-hidden="true">
+                    {x.icon}
+                  </span>
+                  <b>{x.title}</b>
+                  <span className={`st-status ${x.link ? 'ok' : ''}`}>{status(x)}</span>
+                </a>
+              ))}
+          </div>
+        </section>
+      ))}
+    </>
+  );
+}

@@ -2,14 +2,14 @@ import { useState } from 'react';
 import { useContent } from '../../content/load';
 import type { LessonCourse, LessonTopic } from '../../content/types';
 import { passMark, scoreTest, type TestResult } from '../../engine/assessment';
-import { lessonQuestions } from '../../engine/questions';
-import { rightCount, startSession } from '../../engine/session';
+import { lessonSteps } from '../../engine/questions';
+import { isDone, score, startFlow, type Flow } from '../../engine/flow';
 import { useLearner } from '../../store/learner';
 import { Crumbs, type Crumb } from '../components/Crumbs';
-import { QuestionPlayer } from '../components/QuestionPlayer';
+import { FlowPlayer } from '../components/FlowPlayer';
+import { Finish } from '../components/Finish';
 import { ErrorBox, Loading } from '../components/Status';
-import { href, type Route } from '../router';
-import { canSpeak, speak } from '../speech';
+import { go, href, type Route } from '../router';
 
 // Every lesson course from the current app (grammar, sentences, pronunciation, phrasal verbs, mistakes,
 // spelling, writing, accents, Say it better), kept word for word, played in the shared player.
@@ -88,154 +88,68 @@ function CourseView({ course: c }: { course: LessonCourse }) {
   );
 }
 
-function Lesson({ course: c, topic: t, route }: { course: LessonCourse; topic: LessonTopic; route: Route }) {
-  const p = useLearner((s) => s.profile);
-  const putSession = useLearner((s) => s.putSession);
-  const endSession = useLearner((s) => s.endSession);
-  const recordLesson = useLearner((s) => s.recordLesson);
-  const [result, setResult] = useState<TestResult | null>(null);
-  const key = `${c.id}/${t.id}`;
-  const ref = `lesson:${key}`;
-  const session = Object.values(p.sessions).find((s) => s.ref === ref);
-  const step = route.query.step ? Number(route.query.step) : 0; // 0 = intro, 1..n = learn pages
+function Lesson({ course: c, topic: t }: { course: LessonCourse; topic: LessonTopic; route: Route }) {
+  const lessons = useLearner((s) => s.profile.lessons);
+  const r = lessons[`${c.id}/${t.id}`];
   const crumbs: Crumb[] = [...base, { label: 'Lessons', path: ['learn', 'lessons'] }, { label: c.title, path: ['learn', 'lessons', c.id] }, { label: t.title }];
-  const accent = p.settings.accent;
+  return <LessonFlow course={c.id} topic={t} crumbs={crumbs} back={['learn', 'lessons', c.id]} best={r?.best} passed={r?.passed} />;
+}
 
-  if (result) {
+/** Any lesson (course lessons and academy starter lessons) in the full-screen player. */
+export function LessonFlow({ course, topic: t, crumbs, back, best, passed }: { course: string; topic: LessonTopic; crumbs: Crumb[]; back: string[]; best?: number; passed?: boolean }) {
+  const p = useLearner((s) => s.profile);
+  const putFlow = useLearner((s) => s.putFlow);
+  const endFlow = useLearner((s) => s.endFlow);
+  const recordLesson = useLearner((s) => s.recordLesson);
+  const [done, setDone] = useState<{ flow: Flow; result: TestResult } | null>(null);
+  const key = `${course}/${t.id}`;
+  const ref = `lesson:${key}`;
+  const flow = p.flows[ref];
+
+  const finish = (f: Flow) => {
+    const sc = score(f);
+    const r = scoreTest('mission', sc.right, sc.total);
+    recordLesson(key, r.score, r.passed, `lesson-pass:${key}`);
+    endFlow(ref);
+    setDone({ flow: f, result: r });
+  };
+
+  if (done) {
     return (
-      <>
-        <Crumbs items={crumbs} />
-        <div className={`card result ${result.passed ? 'ok' : ''}`} role="status">
-          <h1>{result.passed ? 'Passed' : 'Not yet'}</h1>
-          <p className="big">
-            {result.right} of {result.total} right ({Math.round(result.score * 100)}%)
-          </p>
-          <p>{result.passed ? 'Well done. This lesson is marked as passed.' : `You need ${passMark('mission')}. Read the lesson again or try once more.`}</p>
-          <div className="row">
-            <a className="btn" href={href(['learn', 'lessons', c.id])}>
-              Back to {c.title}
-            </a>
-            {!result.passed && (
-              <button className="btn ghost" onClick={() => setResult(null)}>
-                Try again
-              </button>
-            )}
-          </div>
-        </div>
-      </>
+      <Finish
+        flow={done.flow}
+        result={done.result}
+        title={done.result.passed ? 'Lesson passed!' : undefined}
+        note={`${done.result.right} of ${done.result.total} right first time. ${done.result.passed ? '' : `You need ${passMark('mission')}.`}`}
+        primary={{ label: 'Continue', go: () => (setDone(null), go(back)) }}
+        secondary={done.result.passed ? undefined : { label: 'Try again', go: () => setDone(null) }}
+      />
     );
   }
+  if (flow && isDone(flow)) return <Finish flow={flow} primary={{ label: 'See result', go: () => finish(flow) }} />;
+  if (flow) return <FlowPlayer flow={flow} onChange={putFlow} onFinish={finish} onExit={() => go(back)} />;
 
-  if (session) {
-    return (
-      <>
-        <Crumbs items={crumbs} />
-        <h1>{t.title}: practice</h1>
-        <QuestionPlayer
-          session={session}
-          onChange={putSession}
-          onDone={(s) => {
-            const r = scoreTest('mission', rightCount(s), s.questions.length);
-            recordLesson(key, r.score, r.passed, `lesson-pass:${key}`);
-            endSession(s.id);
-            setResult(r);
-          }}
-        />
-      </>
-    );
-  }
-
-  const startPractice = () => putSession(startSession({ id: `${ref}:${Date.now()}`, title: t.title, mode: 'practice', ref, questions: lessonQuestions(c.id, t, `${ref}:${Date.now()}`) }, new Date().toISOString()));
-  const page = t.learn[step - 1];
-  const total = t.learn.length;
+  const start = () => {
+    const now = new Date().toISOString();
+    putFlow(startFlow({ id: `${ref}:${now}`, title: t.title, ref, mode: 'learn', steps: lessonSteps(course, t, `${ref}:${now}`) }, now, p.wallet.earned));
+  };
   return (
     <>
       <Crumbs items={crumbs} />
-      <h1>
-        <span aria-hidden="true">{t.icon}</span> {t.title}
-      </h1>
-      {step === 0 || !page ? (
-        <div className="card">
-          <p className="lead">{t.intro}</p>
-          <p className="muted">
-            {total} short pages, then {t.qs.length} practice questions ({passMark('mission')} to pass).
-          </p>
-          <div className="row">
-            <a className="btn" href={href(route.path, { step: '1' })}>
-              Start learning
-            </a>
-            <button className="btn ghost" onClick={startPractice}>
-              Go straight to practice
-            </button>
-          </div>
-        </div>
-      ) : (
-        <div className="card learnpage">
-          <span className="muted">
-            Page {step} of {total}
-          </span>
-          <h2>{page[0]}</h2>
-          <LearnText text={page[1]} />
-          {page[2].length > 0 && (
-            <ul className="examples">
-              {page[2].map((e) => (
-                <li key={e}>
-                  {e}{' '}
-                  {canSpeak() && (
-                    <button className="link" onClick={() => speak(e, accent)} aria-label={`Hear: ${e}`}>
-                      🔊
-                    </button>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
-          <div className="row">
-            <a className="btn ghost" href={href(route.path, { step: String(step - 1) })}>
-              Back
-            </a>
-            <span className="grow" />
-            {step < total ? (
-              <a className="btn" href={href(route.path, { step: String(step + 1) })}>
-                Next
-              </a>
-            ) : (
-              <button className="btn" onClick={startPractice}>
-                Practice now
-              </button>
-            )}
-          </div>
-        </div>
-      )}
+      <div className="lesson-intro">
+        <span className="icon-hero" aria-hidden="true">
+          {t.icon}
+        </span>
+        <h1>{t.title}</h1>
+        <p className="lead">{t.intro}</p>
+        <p className="muted">
+          {t.learn.length} short pages with {t.qs.length} questions along the way. {passMark('mission')} right first time to pass.
+          {passed ? ` Passed (best ${Math.round((best ?? 0) * 100)}%).` : best ? ` Best so far ${Math.round(best * 100)}%.` : ''}
+        </p>
+        <button className="btn big" onClick={start}>
+          {passed ? 'Practise again' : 'Start'}
+        </button>
+      </div>
     </>
-  );
-}
-
-/** Lesson text: "Why…?" lines become tip boxes, "a → b" lines become rows, the rest are paragraphs. */
-function LearnText({ text }: { text: string }) {
-  return (
-    <div className="learntext">
-      {text.split('\n').map((l, i) => {
-        if (/^Why\b/.test(l)) {
-          const [q, ...rest] = l.split('?');
-          return (
-            <p key={i} className="tip">
-              <b>💡 {q}?</b> {rest.join('?').trim()}
-            </p>
-          );
-        }
-        if (l.includes(' → ')) {
-          const [a, ...b] = l.split(' → ');
-          return (
-            <div key={i} className="rrow">
-              <b>{a}</b>
-              <span aria-hidden="true">→</span>
-              <span>{b.join(' → ')}</span>
-            </div>
-          );
-        }
-        return <p key={i}>{l}</p>;
-      })}
-    </div>
   );
 }

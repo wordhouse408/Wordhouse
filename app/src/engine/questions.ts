@@ -1,4 +1,4 @@
-import type { LessonTopic, Word } from '../content/types';
+import type { LessonTopic, NuanceSet, Word } from '../content/types';
 import type { QuestionKind } from './mastery';
 import { shuffle, type Question } from './session';
 
@@ -33,8 +33,33 @@ function distractors(w: Word, pool: Word[], n: number, key: (x: Word) => string,
 
 const hasGap = (w: Word) => /_{2,}/.test(w.cloze);
 
+const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * Compare (LC, MA-7 comparison): which of several close words fits? Options come only from the word's own
+ * close-word table, so every option is a real near-synonym and only one fits the situation given.
+ * Uses a hand-written situation when one exists, otherwise the table's own "when to use" line.
+ */
+export function compareQuestion(w: Word, set: NuanceSet | undefined, seed: string): Question | null {
+  if (!set || set.words.length < 2) return null;
+  const me = set.words.find((x) => x.word.toLowerCase() === w.word.toLowerCase());
+  if (!me) return null;
+  const rand = rng(seed);
+  const others = shuffle(set.words.filter((x) => x !== me), rand).slice(0, 3);
+  const options = shuffle([me.word, ...others.map((x) => x.word)], rand);
+  const pick = set.picks.find((p) => p.answer.toLowerCase() === me.word.toLowerCase());
+  const contrast = others.map((x) => `${x.word}: ${x.when}`).join(' ');
+  if (pick) return { id: seed, kind: 'best-word', sense: w.sense, prompt: pick.situation, options, answer: me.word, why: `${pick.why} ${contrast}` };
+  const when = me.when.replace(new RegExp(`\\b${esc(me.word)}\\b`, 'gi'), 'this word');
+  return { id: seed, kind: 'best-word', sense: w.sense, prompt: `Close words for "${set.idea}". Which one is this? ${when}`, options, answer: me.word, why: `${me.word}: ${me.when} Example: ${me.example} ${contrast}` };
+}
+
 /** One question of the given kind for a word. Falls back to pick-word when a kind has no data. */
-export function wordQuestion(w: Word, kind: QuestionKind, pool: Word[], seed: string): Question {
+export function wordQuestion(w: Word, kind: QuestionKind, pool: Word[], seed: string, nuance?: Map<string, NuanceSet>): Question {
+  if (kind === 'best-word') {
+    const q = compareQuestion(w, nuance?.get(w.nuance), seed);
+    if (q) return q;
+  }
   const rand = rng(seed);
   if (kind === 'fill-gap' && hasGap(w)) {
     return { id: seed, kind, sense: w.sense, prompt: w.cloze.replace(/_{2,}/, '_____'), options: shuffle([w.word, ...distractors(w, pool, 3, (x) => x.word, rand)], rand), answer: w.word, why: why(w) };
@@ -46,9 +71,9 @@ export function wordQuestion(w: Word, kind: QuestionKind, pool: Word[], seed: st
 }
 
 /** A mixed set: recognition first, then recall and context, so each word is met in more than one way. */
-export function wordSet(words: Word[], pool: Word[], seed: string, kinds: QuestionKind[]): Question[] {
+export function wordSet(words: Word[], pool: Word[], seed: string, kinds: QuestionKind[], nuance?: Map<string, NuanceSet>): Question[] {
   const qs: Question[] = [];
-  kinds.forEach((k, ki) => words.forEach((w) => qs.push(wordQuestion(w, k, pool, `${seed}:${ki}:${w.sense}`))));
+  kinds.forEach((k, ki) => words.forEach((w) => qs.push(wordQuestion(w, k, pool, `${seed}:${ki}:${w.sense}`, nuance))));
   return qs;
 }
 
@@ -63,4 +88,17 @@ export function lessonQuestions(course: string, t: LessonTopic, seed: string): Q
     answer: q.a,
     why: q.y,
   }));
+}
+
+/** A lesson as one flow: the intro, then each page followed by a few of its questions, so you use what you just read. */
+export function lessonSteps(course: string, t: LessonTopic, seed: string): import('./flow').Step[] {
+  const qs = lessonQuestions(course, t, seed);
+  const pages = t.learn.length ? t.learn : [[t.title, t.intro, []] as [string, string, string[]]];
+  const per = Math.ceil(qs.length / pages.length);
+  const steps: import('./flow').Step[] = [{ type: 'teach', teach: { kind: 'page', title: t.title, text: t.intro, examples: [] } }];
+  pages.forEach(([title, text, examples], i) => {
+    steps.push({ type: 'teach', teach: { kind: 'page', title, text, examples } });
+    qs.slice(i * per, (i + 1) * per).forEach((q) => steps.push({ type: 'ask', q }));
+  });
+  return steps;
 }

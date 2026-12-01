@@ -7,6 +7,7 @@ export interface TestResult {
   score: number; // 0..1
   passed: boolean;
   needed: number; // pass mark 0..1
+  parts?: { label: string; right: number; total: number; passed: boolean }[]; // dual-pass missions
 }
 
 /** Score a test with the one rule book. Placement has no pass mark: it recommends a level instead. */
@@ -14,6 +15,19 @@ export function scoreTest(kind: Exclude<TestKind, 'placement'>, right: number, t
   const score = total === 0 ? 0 : right / total;
   const needed = THRESHOLDS[kind];
   return { right, total, score, passed: score >= needed - 1e-9, needed };
+}
+
+/**
+ * Cumulative mission (AS-5): the final mixes this mission's new words with earlier words from the district.
+ * It passes only when new words reach 80% AND the whole challenge reaches 80%, so old words cannot carry
+ * weak new ones, and the other way round.
+ */
+export function scoreMission(newRight: number, newTotal: number, right: number, total: number): TestResult {
+  const all = scoreTest('mission', right, total);
+  const fresh = scoreTest('mission', newRight, newTotal);
+  const parts = [{ label: 'New words', right: newRight, total: newTotal, passed: fresh.passed }];
+  if (total > newTotal) parts.push({ label: 'Everything', right, total, passed: all.passed });
+  return { ...all, passed: all.passed && fresh.passed, parts };
 }
 
 /** Plain-language pass mark, e.g. "80%". */
